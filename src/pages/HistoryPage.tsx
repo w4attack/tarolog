@@ -1,0 +1,125 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { getSpread } from '../content/spreads'
+import { buildReading } from '../engine/reading'
+import type { HistoryApi, HistoryRow } from '../api/history'
+import { useLang, type Lang } from '../i18n/lang'
+import { strings } from '../i18n/strings'
+import { NotFound } from '../ui/NotFound'
+import { ReadingView } from '../ui/ReadingView'
+
+function formatDate(iso: string, lang: Lang): string {
+  return new Date(iso).toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-GB', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  })
+}
+
+function GuestHint() {
+  const { lang } = useLang()
+  const t = strings[lang]
+  return (
+    <section data-testid="history">
+      <h1>{t.historyTitle}</h1>
+      <p>{t.historySignIn}</p>
+    </section>
+  )
+}
+
+export function HistoryListPage({ history, signedIn = false }: { history?: HistoryApi; signedIn?: boolean }) {
+  const { lang } = useLang()
+  const t = strings[lang]
+  const [rows, setRows] = useState<HistoryRow[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!signedIn || !history) return
+    let cancelled = false
+    history.listReadings().then((result) => {
+      if (cancelled) return
+      if (result.error) setError(result.error)
+      else setRows(result.rows)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [history, signedIn])
+
+  if (!signedIn) return <GuestHint />
+
+  async function handleClear() {
+    if (!history) return
+    const result = await history.clearHistory()
+    if (result.ok) setRows([])
+    else setError(result.error ?? 'error')
+  }
+
+  return (
+    <section data-testid="history">
+      <h1>{t.historyTitle}</h1>
+      {error && <p role="alert">{error}</p>}
+      {rows === null && !error && <p>{t.historyLoading}</p>}
+      {rows !== null && rows.length === 0 && (
+        <p>{t.historyEmpty}</p>
+      )}
+      {rows !== null && rows.length > 0 && (
+        <>
+          <ul>
+            {rows.map((row) => {
+              const spread = getSpread(row.spreadKey)
+              const name = spread ? (lang === 'ru' ? spread.nameRu : spread.nameEn) : row.spreadKey
+              return (
+                <li key={row.id}>
+                  <Link to={`/history/${row.id}`}>{name}</Link>
+                  <span> — {formatDate(row.createdAt, lang)}</span>
+                </li>
+              )
+            })}
+          </ul>
+          <button type="button" onClick={handleClear}>
+            {t.historyClear}
+          </button>
+        </>
+      )}
+    </section>
+  )
+}
+
+export function HistoryReadingPage({ history, signedIn = false }: { history?: HistoryApi; signedIn?: boolean }) {
+  const { id } = useParams()
+  const { lang } = useLang()
+  const t = strings[lang]
+  const [row, setRow] = useState<HistoryRow | null | undefined>(undefined)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!signedIn || !history) return
+    let cancelled = false
+    history.listReadings().then((result) => {
+      if (cancelled) return
+      if (result.error) {
+        setError(result.error)
+        return
+      }
+      setRow(result.rows.find((candidate) => candidate.id === id) ?? null)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [history, signedIn, id])
+
+  if (!signedIn) return <GuestHint />
+  if (error) return <p role="alert">{error}</p>
+  if (row === undefined) return <p>{t.historyLoading}</p>
+  if (row === null) return <NotFound />
+
+  const reading = buildReading({ spreadKey: row.spreadKey, cards: row.cards }, lang)
+  return (
+    <article data-testid="history-reading">
+      <Link to="/history">{t.historyTitle}</Link>
+      <h1>{reading.spreadName}</h1>
+      <ReadingView reading={reading} />
+    </article>
+  )
+}

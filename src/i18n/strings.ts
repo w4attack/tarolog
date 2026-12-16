@@ -11,6 +11,11 @@ export interface Strings {
   redrawButton: string
   orientationUpright: string
   orientationReversed: string
+  historyTitle: string
+  historySignIn: string
+  historyEmpty: string
+  historyClear: string
+  historyLoading: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -25,6 +30,11 @@ export const strings: Record<Lang, Strings> = {
     redrawButton: 'Ещё раз',
     orientationUpright: 'Прямо',
     orientationReversed: 'Перевёрнуто',
+    historyTitle: 'История',
+    historySignIn: 'Войдите, чтобы увидеть историю раскладов.',
+    historyEmpty: 'Пока нет раскладов.',
+    historyClear: 'Очистить историю',
+    historyLoading: 'Загрузка…',
   },
   en: {
     appTitle: 'Tarolog',
@@ -37,5 +47,10 @@ export const strings: Record<Lang, Strings> = {
     redrawButton: 'Draw again',
     orientationUpright: 'Upright',
     orientationReversed: 'Reversed',
+    historyTitle: 'History',
+    historySignIn: 'Sign in to see your reading history.',
+    historyEmpty: 'No readings yet.',
+    historyClear: 'Clear history',
+    historyLoading: 'Loading…',
   },
 }

@@ -1,10 +1,12 @@
-import { HashRouter, Route, Routes } from 'react-router-dom'
+import { HashRouter, Link, Route, Routes } from 'react-router-dom'
 import { LangProvider, useLang, type Lang } from './i18n/lang'
 import { strings } from './i18n/strings'
 import { CatalogPage } from './pages/CatalogPage'
 import { SpreadDetailPage } from './pages/SpreadDetailPage'
+import { HistoryListPage, HistoryReadingPage } from './pages/HistoryPage'
 import { NotFound } from './ui/NotFound'
 import type { CatalogSource } from './catalog/data'
+import type { HistoryApi } from './api/history'
 
 function Header() {
   const { lang, setLang } = useLang()
@@ -16,19 +18,29 @@ function Header() {
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
+        gap: '1rem',
         padding: '0.75rem 1rem',
         borderBottom: '1px solid #333',
       }}
     >
       <strong>{t.appTitle}</strong>
-      <button type="button" aria-label={next.toUpperCase()} onClick={() => setLang(next)}>
-        {next.toUpperCase()}
-      </button>
+      <nav style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+        <Link to="/history">{t.historyTitle}</Link>
+        <button type="button" aria-label={next.toUpperCase()} onClick={() => setLang(next)}>
+          {next.toUpperCase()}
+        </button>
+      </nav>
     </header>
   )
 }
 
-export function AppRoutes({ source }: { source?: CatalogSource } = {}) {
+interface AppRoutesProps {
+  source?: CatalogSource
+  history?: HistoryApi
+  signedIn?: boolean
+}
+
+export function AppRoutes({ source, history, signedIn = false }: AppRoutesProps = {}) {
   return (
     <>
       <Header />
@@ -36,6 +48,8 @@ export function AppRoutes({ source }: { source?: CatalogSource } = {}) {
         <Routes>
           <Route path="/" element={<CatalogPage source={source} />} />
           <Route path="/spread/:key" element={<SpreadDetailPage source={source} />} />
+          <Route path="/history" element={<HistoryListPage history={history} signedIn={signedIn} />} />
+          <Route path="/history/:id" element={<HistoryReadingPage history={history} signedIn={signedIn} />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
