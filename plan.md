@@ -67,7 +67,7 @@
   - Refs: FR-5, FR-6 | Size: L (split: T-031 draw+result, T-032 history) | Parallel-safe: no | Depends on: T-013, T-014, T-030
   - Tests to write first: reading flow renders cards and interpretation
   - Done when: green + manual draw works
-- [ ] **T-032** Reading history (list, open old reading, clear)
+- [x] **T-032** Reading history (list, open old reading, clear)
   - Refs: FR-2 | Size: S | Parallel-safe: yes | Depends on: T-031
   - Done when: history reads/writes through API; tests green
 - [ ] **T-033** Purchase demo flow: buy button → demo placeholder gateway → order + entitlement recorded (idempotent), unlock; guest → sign-in prompt

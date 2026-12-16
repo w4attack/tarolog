@@ -3,9 +3,9 @@
 
 ## Current state
 - Project: Tarolog | Phase: M3 in progress | Autonomy: B
-- Current milestone: M3 | Current task: T-031 done, T-032 next
-- Last commit: d7fa7af | Last stable tag: stable-M2
-- Tests: 90 passing (content, engine, migration RLS, auth, seed, i18n, catalog, reading flow); typecheck and build pass
+- Current milestone: M3 | Current task: T-032 done, T-033 next
+- Last commit: 0fd9e57 | Last stable tag: stable-M2
+- Tests: 110 passing (content, engine, migration RLS, auth, seed, i18n, catalog, reading flow, history); typecheck and build pass
 
 ## Tasks
 | ID | Name | Status | Commit |
@@ -23,14 +23,13 @@
 | T-022 | Seed generation (deck/spreads/flags/config) | done | baf7039 |
 | T-030 | Catalog UI (list, detail, 404, RU/EN) | done | d7fa7af |
 | T-031 | Reading flow UI (draw + result) | done | 5f7fff9 |
+| T-032 | Reading history (list, open, clear) | done | 0fd9e57 |
 
 ## Next steps (max 3)
-1. T-032: reading history (list, open old reading, clear).
-2. T-033: purchase demo flow (idempotent order → entitlement unlock).
-3. T-034..T-036 (weekly free, favorites, stars), then M3 gate → tag `stable-M3`.
+1. T-033: purchase demo flow (idempotent order → entitlement unlock).
+2. T-034..T-036 (weekly free, favorites, stars), then M3 gate → tag `stable-M3`.
 
 ## Blocked / waiting for the Owner
-- M2 gate approval to proceed to M3.
 - A real Supabase project (URL/anon key) is needed to run auth against live data.
 
 ## Known issues
@@ -44,11 +43,13 @@
 
 ## Handoff block (for a new chat or another model)
 - Read first: `AGENTS.md`, `progress.md`, `plan.md`, `spec.md`, `decisions.md`.
-- Where we stopped: T-031 reading flow done (90 tests green, visual check clean). Next: T-032 reading history.
+- Where we stopped: T-032 reading history done (110 tests green, visual check clean). Next: T-033 purchase demo flow.
+- Watch out: app runs as guest (`signedIn=false`); auto-save of readings to history is deferred until auth UI wiring exists (no numbered plan task for sign-in screen yet). History UI shows guest hint until then.
 - Do NOT: edit `spec.md` without the Owner's OK; run `git reset --hard`; delete docs.
 - Watch out: git repo was initialized inside the project folder (`C:\Users\msale\Desktop\tarolog`) — the parent home dir has its own unrelated git repo, do not mix them. Windows case-insensitive filesystem: AGENTS.md / agents.md are the same file — keep the name `AGENTS.md`.
 
 ## Session log (newest first)
+- 2026-12-16 opencode: T-032 reading history — HistoryService (list/open/clear over HistoryApi), createSupabaseHistoryDb adapter (readings + reading_cards batch insert, nested select), ReadingView extracted (testid reading-entries), HistoryListPage/HistoryReadingPage (guest hint, empty/error/loading, unknown id → NotFound, rebuild via buildReading), routes /history + /history/:id, header link. Visual check mobile+desktop RU+EN, console clean, screenshots in `artifacts/`. 110 tests green.
 - 2026-12-16 opencode: T-031 reading flow — ReadingFlow (draw → localized reading, redraw, injectable drawFn), flip animation with prefers-reduced-motion, wired into spread detail. Visual check mobile+desktop, redraw verified (new cards), screenshots in `artifacts/`. 90 tests green.
 - 2026-12-16 opencode: T-030 catalog UI — LangProvider (RU/EN toggle), format helpers (RU plurals, prices), buildCatalog (inactive hidden, prices), pages + HashRouter routes (list/detail/404), visual check mobile+desktop, screenshots in `artifacts/`. New deps: react-router-dom@6, @testing-library/react+dom. 83 tests green.
 - 2026-12-16 opencode: M2 complete — T-020 schema/RLS migration (15 tables, owner protection trigger, guest-denied policies, 9 tests), T-021 Supabase client + AuthService (13 tests), T-022 generated seed.sql from M1 content (4 tests). New deps: @supabase/supabase-js, @types/node. 61 tests green. Tagged `stable-M2`.
