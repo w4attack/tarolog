@@ -2,10 +2,10 @@
 > Update after EVERY task. This file lets any chat/model/agent continue with zero loss.
 
 ## Current state
-- Project: Tarolog | Phase: M1 Done | Autonomy: B
-- Current milestone: M1 complete | Current task: M1 gate
-- Last commit: f7dcfd9 | Last stable tag: stable-M1
-- Tests: 32 passing (deck, meanings, spreads, draw, reading, smoke); typecheck and build pass
+- Project: Tarolog | Phase: M2 Done | Autonomy: B
+- Current milestone: M2 complete | Current task: M2 gate
+- Last commit: (M2 commit) | Last stable tag: stable-M2
+- Tests: 61 passing (content, engine, migration RLS, auth, seed); typecheck and build pass
 
 ## Tasks
 | ID | Name | Status | Commit |
@@ -18,14 +18,18 @@
 | T-012 | Five canonical spreads | done | 8644424 |
 | T-013 | Drawing engine (seeded, canon orientation) | done | 159a6b4 |
 | T-014 | Interpretation builder | done | f7dcfd9 |
+| T-020 | Supabase schema + RLS migration | done | 5a0d414 |
+| T-021 | Supabase client + AuthService | done | 5811a2d |
+| T-022 | Seed generation (deck/spreads/flags/config) | done | baf7039 |
 
 ## Next steps (max 3)
-1. Await Owner approval for M2 (mode B).
-2. M2: Supabase backend foundation (T-020..T-022): schema+RLS, client/auth, seeds.
-3. M3: core user features (catalog, reading flow, purchases).
+1. Await Owner approval for M3 (mode B).
+2. M3: core user features (T-030 catalog UI, T-031 draw flow, ...).
+3. Apply migration+seed to a real Supabase project when the Owner provides one (open: Q-1 keys).
 
 ## Blocked / waiting for the Owner
-- M1 gate approval to proceed to M2.
+- M2 gate approval to proceed to M3.
+- A real Supabase project (URL/anon key) is needed to run auth against live data.
 
 ## Known issues
 - None.
@@ -38,11 +42,12 @@
 
 ## Handoff block (for a new chat or another model)
 - Read first: `AGENTS.md`, `progress.md`, `plan.md`, `spec.md`, `decisions.md`.
-- Where we stopped: M1 complete (deck/meanings/spreads content + seeded drawing engine + interpretation builder, 32 tests green). Awaiting Owner approval to proceed to M2.
+- Where we stopped: M2 complete (Supabase schema+RLS, AuthService, generated seed; 61 tests green). Awaiting Owner approval to proceed to M3.
 - Do NOT: edit `spec.md` without the Owner's OK; run `git reset --hard`; delete docs.
 - Watch out: git repo was initialized inside the project folder (`C:\Users\msale\Desktop\tarolog`) — the parent home dir has its own unrelated git repo, do not mix them. Windows case-insensitive filesystem: AGENTS.md / agents.md are the same file — keep the name `AGENTS.md`.
 
 ## Session log (newest first)
+- 2026-12-16 opencode: M2 complete — T-020 schema/RLS migration (15 tables, owner protection trigger, guest-denied policies, 9 tests), T-021 Supabase client + AuthService (13 tests), T-022 generated seed.sql from M1 content (4 tests). New deps: @supabase/supabase-js, @types/node. 61 tests green. Tagged `stable-M2`.
 - 2026-12-16 opencode: M1 complete — T-010 deck (78 cards), T-011 meanings RU/EN, T-012 five spreads, T-013 seeded draw engine (≈1/3 reversed, tolerance-tested), T-014 reading builder. 32 tests green, typecheck+build pass. Tagged `stable-M1`.
 - 2026-12-16 opencode: M0 finished — build artifacts kept out of git (`tsBuildInfoFile`/`outDir` in `node_modules/.tmp`), `typecheck` fixed, tests and build green, untracked root emit files removed. Tagged `stable-M0`.
 - 2026-12-16 nemotron-3-ultra: M0 complete — Vite+React+TS scaffolded, Vitest + happy-dom configured, smoke test passes, build succeeds. Ready for `stable-M0` tag.

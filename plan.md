@@ -45,14 +45,14 @@
 > Milestone gate M1: tag `stable-M1`, full suite, report, approval.
 
 ## M2: Backend foundation (Supabase)
-- [ ] **T-020** Define Supabase SQL schema + RLS policies for all tables (profiles, roles, readings, favorites, orders, entitlements, weekly_claims, star_ledger, transaction_log, feature_flags, app_config). Migration file in the repo.
+- [x] **T-020** Define Supabase SQL schema + RLS policies for all tables (profiles, roles, readings, favorites, orders, entitlements, weekly_claims, star_ledger, transaction_log, feature_flags, app_config). Migration file in the repo.
   - Refs: FR-1..FR-17 | Size: L | Parallel-safe: no | Depends on: T-002
   - Done when: schema file reviewed; RLS denies guest reads on private tables
-- [ ] **T-021** Supabase client setup + auth (sign up / sign in / sign out) with typed API layer; tests mock the client
+- [x] **T-021** Supabase client setup + auth (sign up / sign in / sign out) with typed API layer; tests mock the client
   - Refs: FR-1 | Size: M | Parallel-safe: no | Depends on: T-020
   - Tests to write first: auth service calls and session state transitions
   - Done when: auth service tests green; committed
-- [ ] **T-022** Seed the DB with deck, meanings, spreads, default feature flags and app config via migration/seed script
+- [x] **T-022** Seed the DB with deck, meanings, spreads, default feature flags and app config via migration/seed script
   - Refs: FR-3, FR-4, FR-14 | Size: M | Parallel-safe: yes | Depends on: T-020
   - Done when: seed runs; counts match M1 data
 
