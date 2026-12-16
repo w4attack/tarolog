@@ -4,14 +4,14 @@
 ## Current state
 - Project: Tarolog | Phase: M0 Done | Autonomy: B
 - Current milestone: M0 complete | Current task: M0 gate
-- Last commit: (M0 commit) | Last stable tag: stable-M0
+- Last commit: 4dc9e2d | Last stable tag: stable-M0
 - Tests: 1 passing (smoke); typecheck and build pass
 
 ## Tasks
 | ID | Name | Status | Commit |
 |---|---|---|---|
 | T-001 | Init git, structure, .gitignore, .env.example | done | cf6e4e3 |
-| T-002 | Vite+React+TS scaffold + Vitest smoke test | done | M0 commit |
+| T-002 | Vite+React+TS scaffold + Vitest smoke test | done | 4dc9e2d |
 | T-003 | README skeleton | done | cf6e4e3 |
 
 ## Next steps (max 3)
