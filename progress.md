@@ -2,10 +2,10 @@
 > Update after EVERY task. This file lets any chat/model/agent continue with zero loss.
 
 ## Current state
-- Project: Tarolog | Phase: M2 Done | Autonomy: B
-- Current milestone: M2 complete | Current task: M2 gate
-- Last commit: baf7039 | Last stable tag: stable-M2
-- Tests: 61 passing (content, engine, migration RLS, auth, seed); typecheck and build pass
+- Project: Tarolog | Phase: M3 in progress | Autonomy: B
+- Current milestone: M3 | Current task: T-030 done, T-031 next
+- Last commit: (T-030) | Last stable tag: stable-M2
+- Tests: 83 passing (content, engine, migration RLS, auth, seed, i18n format, catalog, catalog UI); typecheck and build pass
 
 ## Tasks
 | ID | Name | Status | Commit |
@@ -21,11 +21,12 @@
 | T-020 | Supabase schema + RLS migration | done | 5a0d414 |
 | T-021 | Supabase client + AuthService | done | 5811a2d |
 | T-022 | Seed generation (deck/spreads/flags/config) | done | baf7039 |
+| T-030 | Catalog UI (list, detail, 404, RU/EN) | done | (T-030) |
 
 ## Next steps (max 3)
-1. Await Owner approval for M3 (mode B).
-2. M3: core user features (T-030 catalog UI, T-031 draw flow, ...).
-3. Apply migration+seed to a real Supabase project when the Owner provides one (open: Q-1 keys).
+1. T-031: reading flow UI (draw button → cards flip → full reading result).
+2. T-032: reading history; then T-033 purchase demo.
+3. M3 gate after T-036 → tag `stable-M3`, report, approval.
 
 ## Blocked / waiting for the Owner
 - M2 gate approval to proceed to M3.
@@ -42,11 +43,12 @@
 
 ## Handoff block (for a new chat or another model)
 - Read first: `AGENTS.md`, `progress.md`, `plan.md`, `spec.md`, `decisions.md`.
-- Where we stopped: M2 complete (Supabase schema+RLS, AuthService, generated seed; 61 tests green). Awaiting Owner approval to proceed to M3.
+- Where we stopped: T-030 catalog UI done (83 tests green, visual check clean). Next: T-031 reading flow UI.
 - Do NOT: edit `spec.md` without the Owner's OK; run `git reset --hard`; delete docs.
 - Watch out: git repo was initialized inside the project folder (`C:\Users\msale\Desktop\tarolog`) — the parent home dir has its own unrelated git repo, do not mix them. Windows case-insensitive filesystem: AGENTS.md / agents.md are the same file — keep the name `AGENTS.md`.
 
 ## Session log (newest first)
+- 2026-12-16 opencode: T-030 catalog UI — LangProvider (RU/EN toggle), format helpers (RU plurals, prices), buildCatalog (inactive hidden, prices), pages + HashRouter routes (list/detail/404), visual check mobile+desktop, screenshots in `artifacts/`. New deps: react-router-dom@6, @testing-library/react+dom. 83 tests green.
 - 2026-12-16 opencode: M2 complete — T-020 schema/RLS migration (15 tables, owner protection trigger, guest-denied policies, 9 tests), T-021 Supabase client + AuthService (13 tests), T-022 generated seed.sql from M1 content (4 tests). New deps: @supabase/supabase-js, @types/node. 61 tests green. Tagged `stable-M2`.
 - 2026-12-16 opencode: M1 complete — T-010 deck (78 cards), T-011 meanings RU/EN, T-012 five spreads, T-013 seeded draw engine (≈1/3 reversed, tolerance-tested), T-014 reading builder. 32 tests green, typecheck+build pass. Tagged `stable-M1`.
 - 2026-12-16 opencode: M0 finished — build artifacts kept out of git (`tsBuildInfoFile`/`outDir` in `node_modules/.tmp`), `typecheck` fixed, tests and build green, untracked root emit files removed. Tagged `stable-M0`.

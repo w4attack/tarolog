@@ -59,7 +59,7 @@
 > Milestone gate M2: tag `stable-M2`, report, approval.
 
 ## M3: Core user features
-- [ ] **T-030** Catalog UI: list spreads, detail page with positions & price; inactive spreads hidden; empty state; 404 for unknown id
+- [x] **T-030** Catalog UI: list spreads, detail page with positions & price; inactive spreads hidden; empty state; 404 for unknown id
   - Refs: FR-4 | Size: M | Parallel-safe: yes | Depends on: T-021, T-022
   - Tests to write first: component renders spread list/detail from fixtures
   - Done when: tests green; UI logic works with mocked data
