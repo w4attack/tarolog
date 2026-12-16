@@ -17,6 +17,11 @@ build/
 .next/
 coverage/
 
+# TypeScript build artifacts
+*.tsbuildinfo
+/vite.config.js
+/vite.config.d.ts
+
 # Logs, temp, OS junk
 *.log
 tmp/

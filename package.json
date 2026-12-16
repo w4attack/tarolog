@@ -1,0 +1,30 @@
+{
+  "name": "tarolog",
+  "version": "1.0.0",
+  "description": "Tarot reading web service (RU/EN): canonical spreads (Card of the Day, Three-Card, Celtic Cross, Horseshoe, Single Pull), one free spread per week for registered users, a Tarot Consultant tab, paid (demo) spreads, an in-app \"stars\" token, and a role-based admin panel. Mobile-first, dark and light themes. Hosted on GitHub Pages with a Supabase backend.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -b"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "happy-dom": "^14.12.3",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.21",
+    "vitest": "^2.1.9"
+  }
+}

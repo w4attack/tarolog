@@ -8,14 +8,14 @@
 - "Parallel-safe": yes = touches independent files/modules (can go to a sub-agent / worktree)
 
 ## M0: Project setup (always first)
-- [ ] **T-001** Initialize Git repo in the project folder, `.gitignore`, base folder structure, `.env.example`
+- [x] **T-001** Initialize Git repo in the project folder, `.gitignore`, base folder structure, `.env.example`
   - Size: S | Parallel-safe: no
   - Done when: `git log` shows the initial commit; project tree is clean; `.env` is ignored
-- [ ] **T-002** Scaffold Vite + React + TypeScript app that builds; set up Vitest + happy-dom test runner with a trivial passing test; document run/test commands in `agents.md`
+- [x] **T-002** Scaffold Vite + React + TypeScript app that builds; set up Vitest + happy-dom test runner with a trivial passing test; document run/test commands in `agents.md`
   - Size: M | Parallel-safe: no | Depends on: T-001
   - Tests to write first: trivial `1 + 1 = 2` smoke test
   - Done when: `npm test` is green, `npm run build` succeeds
-- [ ] **T-003** Create `README.md` skeleton (aimed at phase M-final to finish)
+- [x] **T-003** Create `README.md` skeleton (aimed at phase M-final to finish)
   - Size: S | Parallel-safe: yes | Depends on: T-001
 
 > Milestone gate M0: tag `stable-M0`, report, approval (mode B).
