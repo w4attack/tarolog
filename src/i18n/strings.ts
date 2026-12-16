@@ -7,6 +7,10 @@ export interface Strings {
   empty: string
   notFound: string
   backHome: string
+  drawButton: string
+  redrawButton: string
+  orientationUpright: string
+  orientationReversed: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -17,6 +21,10 @@ export const strings: Record<Lang, Strings> = {
     empty: 'Расклады скоро появятся — загляните позже.',
     notFound: 'Страница не найдена',
     backHome: 'На главную',
+    drawButton: 'Сделать расклад',
+    redrawButton: 'Ещё раз',
+    orientationUpright: 'Прямо',
+    orientationReversed: 'Перевёрнуто',
   },
   en: {
     appTitle: 'Tarolog',
@@ -25,5 +33,9 @@ export const strings: Record<Lang, Strings> = {
     empty: 'Spreads coming soon — check back later.',
     notFound: 'Page not found',
     backHome: 'Back home',
+    drawButton: 'Draw cards',
+    redrawButton: 'Draw again',
+    orientationUpright: 'Upright',
+    orientationReversed: 'Reversed',
   },
 }

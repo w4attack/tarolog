@@ -1,0 +1,56 @@
+.reading-entry {
+  border: 1px solid #8884;
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+  animation: reading-flip 0.45s ease both;
+}
+
+@keyframes reading-flip {
+  from {
+    transform: rotateY(90deg);
+    opacity: 0;
+  }
+  to {
+    transform: rotateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reading-entry {
+    animation: none;
+  }
+}
+
+.reading-position {
+  font-size: 0.85rem;
+  opacity: 0.7;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.reading-card {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  margin-top: 0.25rem;
+}
+
+.reading-orientation {
+  font-size: 0.8rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0 0.5rem;
+}
+
+.reading-orientation--reversed {
+  opacity: 0.75;
+  text-decoration: line-through;
+}
+
+.reading-keyword {
+  margin-top: 0.25rem;
+  font-style: italic;
+  opacity: 0.85;
+}

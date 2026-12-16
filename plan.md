@@ -63,7 +63,7 @@
   - Refs: FR-4 | Size: M | Parallel-safe: yes | Depends on: T-021, T-022
   - Tests to write first: component renders spread list/detail from fixtures
   - Done when: tests green; UI logic works with mocked data
-- [ ] **T-031** Reading flow UI: draw button → cards flip/animate → full reading result; history save when signed in
+- [x] **T-031** Reading flow UI: draw button → cards flip/animate → full reading result; history save when signed in
   - Refs: FR-5, FR-6 | Size: L (split: T-031 draw+result, T-032 history) | Parallel-safe: no | Depends on: T-013, T-014, T-030
   - Tests to write first: reading flow renders cards and interpretation
   - Done when: green + manual draw works
