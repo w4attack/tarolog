@@ -1,0 +1,170 @@
+# plan.md: Development plan — Tarolog
+
+> HOW and in WHAT ORDER. Derived from `spec.md`. One task at a time. Size > M must be split.
+> Status legend: [ ] todo | [~] in progress | [x] done | [!] blocked
+
+## Conventions
+- Task ID: `T-001`... | Size: S (<30 min) / M (<2 h) / L (split it!)
+- "Parallel-safe": yes = touches independent files/modules (can go to a sub-agent / worktree)
+
+## M0: Project setup (always first)
+- [ ] **T-001** Initialize Git repo in the project folder, `.gitignore`, base folder structure, `.env.example`
+  - Size: S | Parallel-safe: no
+  - Done when: `git log` shows the initial commit; project tree is clean; `.env` is ignored
+- [ ] **T-002** Scaffold Vite + React + TypeScript app that builds; set up Vitest + happy-dom test runner with a trivial passing test; document run/test commands in `agents.md`
+  - Size: M | Parallel-safe: no | Depends on: T-001
+  - Tests to write first: trivial `1 + 1 = 2` smoke test
+  - Done when: `npm test` is green, `npm run build` succeeds
+- [ ] **T-003** Create `README.md` skeleton (aimed at phase M-final to finish)
+  - Size: S | Parallel-safe: yes | Depends on: T-001
+
+> Milestone gate M0: tag `stable-M0`, report, approval (mode B).
+
+## M1: Canonical content + engine (pure logic, TDD-first)
+- [ ] **T-010** Canonical deck data: 78 Rider-Waite cards (name, RU/EN, arcana, suit, number). Validation test: exactly 78 cards, unique keys, required fields present.
+  - Refs: FR-3 | Size: L | Parallel-safe: no | Depends on: T-002
+  - Tests to write first: deck has 78 unique cards; each has required fields
+  - Done when: deck data passes validation tests; full suite green; committed
+- [ ] **T-011** Card meanings content: upright + reversed interpretations RU/EN for all 78 cards (keyword short + paragraph long forms)
+  - Refs: FR-3 | Size: L | Parallel-safe: yes | Depends on: T-010
+  - Tests to write first: every card has upright/reversed RU+EN; lengths valid
+  - Done when: content validation tests green; committed
+- [ ] **T-012** Spread definitions: Card of the Day (1), Three-Card (3), Celtic Cross (10), Horseshoe (7), Single Pull (1) with position names/meanings RU/EN
+  - Refs: FR-4 | Size: M | Parallel-safe: yes | Depends on: T-010
+  - Tests to write first: each spread has the right number of positions per canon; RU/EN present
+  - Done when: validation green; committed
+- [ ] **T-013** Drawing engine: shuffle, draw without replacement, canonical orientation ratio (≈⅓ reversed), per-position assignment, idempotent spread generation, randomness test
+  - Refs: FR-5 | Size: M | Parallel-safe: no | Depends on: T-010
+  - Tests to write first: counts correct; no duplicates; orientation within canon tolerance; two draws differ
+  - Done when: engine tests green; committed
+- [ ] **T-014** Interpretation builder: combines card + position + orientation into a structured reading (RU/EN), never mixes positions
+  - Refs: FR-5, FR-6 | Size: M | Parallel-safe: no | Depends on: T-011, T-012, T-013
+  - Tests to write first: each reading position maps to the correct card & text; order preserved
+  - Done when: builder tests green; committed
+
+> Milestone gate M1: tag `stable-M1`, full suite, report, approval.
+
+## M2: Backend foundation (Supabase)
+- [ ] **T-020** Define Supabase SQL schema + RLS policies for all tables (profiles, roles, readings, favorites, orders, entitlements, weekly_claims, star_ledger, transaction_log, feature_flags, app_config). Migration file in the repo.
+  - Refs: FR-1..FR-17 | Size: L | Parallel-safe: no | Depends on: T-002
+  - Done when: schema file reviewed; RLS denies guest reads on private tables
+- [ ] **T-021** Supabase client setup + auth (sign up / sign in / sign out) with typed API layer; tests mock the client
+  - Refs: FR-1 | Size: M | Parallel-safe: no | Depends on: T-020
+  - Tests to write first: auth service calls and session state transitions
+  - Done when: auth service tests green; committed
+- [ ] **T-022** Seed the DB with deck, meanings, spreads, default feature flags and app config via migration/seed script
+  - Refs: FR-3, FR-4, FR-14 | Size: M | Parallel-safe: yes | Depends on: T-020
+  - Done when: seed runs; counts match M1 data
+
+> Milestone gate M2: tag `stable-M2`, report, approval.
+
+## M3: Core user features
+- [ ] **T-030** Catalog UI: list spreads, detail page with positions & price; inactive spreads hidden; empty state; 404 for unknown id
+  - Refs: FR-4 | Size: M | Parallel-safe: yes | Depends on: T-021, T-022
+  - Tests to write first: component renders spread list/detail from fixtures
+  - Done when: tests green; UI logic works with mocked data
+- [ ] **T-031** Reading flow UI: draw button → cards flip/animate → full reading result; history save when signed in
+  - Refs: FR-5, FR-6 | Size: L (split: T-031 draw+result, T-032 history) | Parallel-safe: no | Depends on: T-013, T-014, T-030
+  - Tests to write first: reading flow renders cards and interpretation
+  - Done when: green + manual draw works
+- [ ] **T-032** Reading history (list, open old reading, clear)
+  - Refs: FR-2 | Size: S | Parallel-safe: yes | Depends on: T-031
+  - Done when: history reads/writes through API; tests green
+- [ ] **T-033** Purchase demo flow: buy button → demo placeholder gateway → order + entitlement recorded (idempotent), unlock; guest → sign-in prompt
+  - Refs: FR-7 | Size: M | Parallel-safe: no | Depends on: T-021, T-022, T-030
+  - Tests to write first: order created once; entitlement unlocks; double-tap = one order
+  - Done when: tests green; a paid spread unlocks after demo buy
+- [ ] **T-034** Weekly free spread (server-side atomic): two admin modes (spread-of-the-week / any-spread), week reset, per-user claim count; tests
+  - Refs: FR-8 | Size: M | Parallel-safe: no | Depends on: T-033
+  - Tests to write first: second claim in a week blocked; first claim succeeds; week rollover resets; cross-device consistent
+  - Done when: tests green; claim works against mock API
+- [ ] **T-035** Favorites: add/remove spread/reading, list, idempotent toggle
+  - Refs: FR-9 | Size: M | Parallel-safe: yes | Depends on: T-021, T-030
+  - Tests to write first: toggle adds/removes once; list reflects state
+  - Done when: tests green
+- [ ] **T-036** Stars: balance shown in profile; ledger entries; admin issue/adjust with no-negative rule (edge tested); spending UI greyed off
+  - Refs: FR-17 | Size: M | Parallel-safe: no | Depends on: T-021, T-022
+  - Tests to write first: issue adds; adjust below 0 rejected; ledger history
+  - Done when: tests green
+
+> Milestone gate M3: tag `stable-M3`, report, approval.
+
+## M4: Tarot Consultant tab
+- [ ] **T-040** Consultant UI: ask question (optional), choose card count, draw, structured reading tying question+cards+positions; save to history
+  - Refs: FR-6 | Size: M | Parallel-safe: yes | Depends on: T-031
+  - Tests to write first: flow renders; count respected; question shown in reading
+  - Done when: tests green; manual scenario works
+- [ ] **T-041** Consultant edge cases: empty question hint, long-question limit, repeated draws, guest-save prompt
+  - Refs: FR-6 | Size: S | Parallel-safe: yes | Depends on: T-040
+  - Done when: edge tests green
+
+> Milestone gate M4: tag `stable-M4`, report, approval.
+
+## M5: Admin panel
+- [ ] **T-050** Admin shell + RBAC: route guard by role (owner/admin/moderator/support); nav; unauthorized → 403; route split/lazy
+  - Refs: FR-10 | Size: M | Parallel-safe: no | Depends on: T-021, T-020 (RLS)
+  - Tests to write first: guard blocks non-staff; role list per user
+  - Done when: tests green
+- [ ] **T-051** Role management (owner unique, admin manages mod/support; revoke = instant loss of access)
+  - Refs: FR-10 | Size: M | Parallel-safe: yes | Depends on: T-050
+  - Done when: tests green
+- [ ] **T-052** Users management: list, search, block/unblock (owner unblockable)
+  - Refs: FR-11 | Size: M | Parallel-safe: yes | Depends on: T-050
+  - Done when: tests green
+- [ ] **T-053** Manual spread grant (idempotent, logged)
+  - Refs: FR-12 | Size: S | Parallel-safe: yes | Depends on: T-033, T-050
+  - Done when: tests green
+- [ ] **T-054** Content management: edit card meanings; activate/deactivate spreads; feature toggles (greyed "in development"); save-through-to-engine
+  - Refs: FR-14 | Size: L (split: T-054 deck content editor, T-055 toggles/spreads) | Parallel-safe: no | Depends on: T-050
+  - Done when: edited meaning used by the engine; inactive spread hidden; toggles grey items
+- [ ] **T-055** Feature toggles UI + greyed inactive features throughout the user app
+  - Refs: FR-14 | Size: M | Parallel-safe: yes | Depends on: T-054
+  - Done when: greyed states render app-wide
+- [ ] **T-056** Pricing & subscription config: prices/labels, subscription model data (charging remains demo/disabled)
+  - Refs: FR-15 | Size: M | Parallel-safe: yes | Depends on: T-050
+  - Done when: catalog shows configured prices
+- [ ] **T-057** Transactions log: filter by type/user, paginated, empty state
+  - Refs: FR-16 | Size: M | Parallel-safe: yes | Depends on: T-050, T-053, T-036
+  - Done when: tests green
+- [ ] **T-058** Stats dashboard: revenue-like totals (demo label), active users, popular spreads, draw counts, period selector
+  - Refs: FR-13 | Size: M | Parallel-safe: no | Depends on: T-050, T-022
+  - Done when: metrics render; zeros on empty data
+- [ ] **T-059** CSV export of stats/logs
+  - Refs: FR-13, FR-16 | Size: S | Parallel-safe: yes | Depends on: T-058
+  - Done when: valid CSV downloads
+
+> Milestone gate M5: tag `stable-M5`, report, approval.
+
+## M6: Themes, i18n, responsive UI, visual verification
+- [ ] **T-060** Theme system: CSS variables, dark/light, OS default, per-account persistence, no flash on load
+  - Refs: FR-18 | Size: M | Parallel-safe: yes | Depends on: T-030 (exists into main UI)
+  - Done when: toggle + persistence work in test and browser
+- [ ] **T-061** i18n (RU/EN): full string catalog, switcher, default RU, persistence, fallback, no mixed-language screens
+  - Refs: FR-19 | Size: L (split: T-061 i18n infra, T-062 translate all strings) | Parallel-safe: yes | Depends on: T-060
+  - Done when: language toggle switch works app-wide
+- [ ] **T-062** Complete RU/EN translation pass over all screens/admin
+  - Refs: FR-19 | Size: M | Parallel-safe: yes | Depends on: T-061
+  - Done when: no untranslated strings in both languages
+- [ ] **T-063** Responsive pass: mobile (390x844) + desktop layouts per-screen; touch targets; no horizontal overflow
+  - Refs: FR-20 | Size: M | Parallel-safe: yes | Depends on: T-061
+  - Done when: browser check on mobile+desktop passes
+- [ ] **T-064** Visual verification run in browser (Playwright/browser tool): primary flows mobile+desktop, console clean; fix found issues
+  - Refs: FR-20, DoD | Size: M | Parallel-safe: no | Depends on: T-063
+  - Done when: manual/E2E scenario walkthrough green; screenshots recorded
+
+> Milestone gate M6: tag `stable-M6`, report, approval.
+
+## M7: Polish and release
+- [ ] **T-900** Edge-case sweep from `spec.md` section 9 (tests for each: empty, wrong input, no internet, large data, repeated actions, concurrent use, unknown id)
+- [ ] **T-910** Full suite + lint/type-check + security pass: `.env` ignored, no secrets/debug leftovers, dependency review, input validation
+- [ ] **T-920** Independent review (new chat, `prompts/REVIEWER.md`); fix findings as new tasks
+- [ ] **T-930** Final visual run + Lighthouse performance check (mobile target ≥90 where practical)
+- [ ] **T-940** Final README, `progress.md` final, handover note, tag `v1.0.0`
+
+## Parallel work map (only if orchestration is used)
+| Group | Tasks | Touch (files/modules) | Conflicts with |
+|---|---|---|---|
+| G1 (content) | T-011, T-012, T-022 | `src/content/*`, seeds | none |
+| G2 (user UI) | T-030, T-031, T-032, T-035, T-040 | `src/ui/user/*` | none |
+| G3 (admin UI) | T-051..T-057 | `src/ui/admin/*` | none |
+| G4 (theme/i18n) | T-060, T-061, T-062, T-063 | `src/theme*`, `src/i18n/*` | all UI tasks (apply after) |
