@@ -4,7 +4,7 @@
 ## Current state
 - Project: Tarolog | Phase: M2 Done | Autonomy: B
 - Current milestone: M2 complete | Current task: M2 gate
-- Last commit: (M2 commit) | Last stable tag: stable-M2
+- Last commit: baf7039 | Last stable tag: stable-M2
 - Tests: 61 passing (content, engine, migration RLS, auth, seed); typecheck and build pass
 
 ## Tasks
