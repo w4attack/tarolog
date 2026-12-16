@@ -4,7 +4,7 @@
 ## Current state
 - Project: Tarolog | Phase: M3 in progress | Autonomy: B
 - Current milestone: M3 | Current task: T-030 done, T-031 next
-- Last commit: (T-030) | Last stable tag: stable-M2
+- Last commit: d7fa7af | Last stable tag: stable-M2
 - Tests: 83 passing (content, engine, migration RLS, auth, seed, i18n format, catalog, catalog UI); typecheck and build pass
 
 ## Tasks
@@ -21,7 +21,7 @@
 | T-020 | Supabase schema + RLS migration | done | 5a0d414 |
 | T-021 | Supabase client + AuthService | done | 5811a2d |
 | T-022 | Seed generation (deck/spreads/flags/config) | done | baf7039 |
-| T-030 | Catalog UI (list, detail, 404, RU/EN) | done | (T-030) |
+| T-030 | Catalog UI (list, detail, 404, RU/EN) | done | d7fa7af |
 
 ## Next steps (max 3)
 1. T-031: reading flow UI (draw button → cards flip → full reading result).
