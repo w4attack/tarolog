@@ -7,6 +7,7 @@ import { HistoryListPage, HistoryReadingPage } from './pages/HistoryPage'
 import { NotFound } from './ui/NotFound'
 import type { CatalogSource } from './catalog/data'
 import type { HistoryApi } from './api/history'
+import type { PurchaseApi } from './api/purchase'
 
 function Header() {
   const { lang, setLang } = useLang()
@@ -37,17 +38,21 @@ function Header() {
 interface AppRoutesProps {
   source?: CatalogSource
   history?: HistoryApi
+  purchase?: PurchaseApi
   signedIn?: boolean
 }
 
-export function AppRoutes({ source, history, signedIn = false }: AppRoutesProps = {}) {
+export function AppRoutes({ source, history, purchase, signedIn = false }: AppRoutesProps = {}) {
   return (
     <>
       <Header />
       <main style={{ padding: '1rem', maxWidth: 720, margin: '0 auto' }}>
         <Routes>
           <Route path="/" element={<CatalogPage source={source} />} />
-          <Route path="/spread/:key" element={<SpreadDetailPage source={source} />} />
+          <Route
+            path="/spread/:key"
+            element={<SpreadDetailPage source={source} signedIn={signedIn} purchase={purchase} />}
+          />
           <Route path="/history" element={<HistoryListPage history={history} signedIn={signedIn} />} />
           <Route path="/history/:id" element={<HistoryReadingPage history={history} signedIn={signedIn} />} />
           <Route path="*" element={<NotFound />} />

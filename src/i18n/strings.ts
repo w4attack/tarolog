@@ -16,6 +16,12 @@ export interface Strings {
   historyEmpty: string
   historyClear: string
   historyLoading: string
+  purchaseSignIn: string
+  purchaseBuy: string
+  purchasePending: string
+  purchaseConfirm: string
+  purchaseError: string
+  purchaseLoading: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -35,6 +41,12 @@ export const strings: Record<Lang, Strings> = {
     historyEmpty: 'Пока нет раскладов.',
     historyClear: 'Очистить историю',
     historyLoading: 'Загрузка…',
+    purchaseSignIn: 'Войдите, чтобы купить этот расклад.',
+    purchaseBuy: 'Купить',
+    purchasePending: 'Оформляем…',
+    purchaseConfirm: 'Расклад разблокирован — можно делать.',
+    purchaseError: 'Не удалось оформить покупку. Попробуйте ещё раз.',
+    purchaseLoading: 'Загрузка…',
   },
   en: {
     appTitle: 'Tarolog',
@@ -52,5 +64,11 @@ export const strings: Record<Lang, Strings> = {
     historyEmpty: 'No readings yet.',
     historyClear: 'Clear history',
     historyLoading: 'Loading…',
+    purchaseSignIn: 'Sign in to buy this spread.',
+    purchaseBuy: 'Buy',
+    purchasePending: 'Processing…',
+    purchaseConfirm: 'Spread unlocked — you can draw now.',
+    purchaseError: 'Purchase failed. Try again.',
+    purchaseLoading: 'Loading…',
   },
 }

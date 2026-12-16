@@ -328,9 +328,23 @@ create policy "orders: staff read"
     where p.id = auth.uid() and p.role in ('owner', 'admin', 'moderator')
   ));
 
--- entitlements: owner reads own unlocks; writes are server-side only (RPC/service).
+-- entitlements: owner reads own unlocks. A purchase grant is client-driven
+-- (demo checkout): allowed only when the same user has a paid order for the
+-- same spread; orders.idempotency_key unique keeps double-tap to one order.
 create policy "entitlements: own rows"
   on entitlements for select using (auth.uid() = user_id);
+create policy "entitlements: purchase insert"
+  on entitlements for insert
+  with check (
+    auth.uid() = user_id
+    and source = 'purchase'
+    and exists (
+      select 1 from orders o
+      where o.user_id = auth.uid()
+        and o.spread_key = entitlements.spread_key
+        and o.status = 'paid'
+    )
+  );
 create policy "entitlements: staff read"
   on entitlements for select
   using (exists (

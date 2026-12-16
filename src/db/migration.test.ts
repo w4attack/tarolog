@@ -90,4 +90,16 @@ describe('schema + RLS migration (T-020)', () => {
       expect(hasGuard, `unguarded select policy: ${p.slice(0, 90)}`).toBe(true)
     }
   })
+
+  it('purchase unlock requires a matching paid order of the same user (T-033)', () => {
+    const policy = sql.match(/create policy "entitlements: purchase insert"[^;]*;/i)
+    expect(policy, 'missing entitlements purchase insert policy').not.toBeNull()
+    const p = policy![0]
+    expect(p).toMatch(/for insert/i)
+    expect(p).toMatch(/auth\.uid\(\)\s*=\s*user_id/i)
+    expect(p).toMatch(/source\s*=\s*'purchase'/i)
+    expect(p).toMatch(/from orders/i)
+    expect(p).toMatch(/o\.spread_key\s*=\s*entitlements\.spread_key/i)
+    expect(p).toMatch(/o\.status\s*=\s*'paid'/i)
+  })
 })
