@@ -70,7 +70,7 @@
 - [x] **T-032** Reading history (list, open old reading, clear)
   - Refs: FR-2 | Size: S | Parallel-safe: yes | Depends on: T-031
   - Done when: history reads/writes through API; tests green
-- [ ] **T-033** Purchase demo flow: buy button → demo placeholder gateway → order + entitlement recorded (idempotent), unlock; guest → sign-in prompt
+- [x] **T-033** Purchase demo flow: buy button → demo placeholder gateway → order + entitlement recorded (idempotent), unlock; guest → sign-in prompt
   - Refs: FR-7 | Size: M | Parallel-safe: no | Depends on: T-021, T-022, T-030
   - Tests to write first: order created once; entitlement unlocks; double-tap = one order
   - Done when: tests green; a paid spread unlocks after demo buy
