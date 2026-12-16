@@ -4,7 +4,7 @@
 ## Current state
 - Project: Tarolog | Phase: M1 Done | Autonomy: B
 - Current milestone: M1 complete | Current task: M1 gate
-- Last commit: (M1 commit) | Last stable tag: stable-M1
+- Last commit: f7dcfd9 | Last stable tag: stable-M1
 - Tests: 32 passing (deck, meanings, spreads, draw, reading, smoke); typecheck and build pass
 
 ## Tasks
