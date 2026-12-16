@@ -21,23 +21,23 @@
 > Milestone gate M0: tag `stable-M0`, report, approval (mode B).
 
 ## M1: Canonical content + engine (pure logic, TDD-first)
-- [ ] **T-010** Canonical deck data: 78 Rider-Waite cards (name, RU/EN, arcana, suit, number). Validation test: exactly 78 cards, unique keys, required fields present.
+- [x] **T-010** Canonical deck data: 78 Rider-Waite cards (name, RU/EN, arcana, suit, number). Validation test: exactly 78 cards, unique keys, required fields present.
   - Refs: FR-3 | Size: L | Parallel-safe: no | Depends on: T-002
   - Tests to write first: deck has 78 unique cards; each has required fields
   - Done when: deck data passes validation tests; full suite green; committed
-- [ ] **T-011** Card meanings content: upright + reversed interpretations RU/EN for all 78 cards (keyword short + paragraph long forms)
+- [x] **T-011** Card meanings content: upright + reversed interpretations RU/EN for all 78 cards (keyword short + paragraph long forms)
   - Refs: FR-3 | Size: L | Parallel-safe: yes | Depends on: T-010
   - Tests to write first: every card has upright/reversed RU+EN; lengths valid
   - Done when: content validation tests green; committed
-- [ ] **T-012** Spread definitions: Card of the Day (1), Three-Card (3), Celtic Cross (10), Horseshoe (7), Single Pull (1) with position names/meanings RU/EN
+- [x] **T-012** Spread definitions: Card of the Day (1), Three-Card (3), Celtic Cross (10), Horseshoe (7), Single Pull (1) with position names/meanings RU/EN
   - Refs: FR-4 | Size: M | Parallel-safe: yes | Depends on: T-010
   - Tests to write first: each spread has the right number of positions per canon; RU/EN present
   - Done when: validation green; committed
-- [ ] **T-013** Drawing engine: shuffle, draw without replacement, canonical orientation ratio (≈⅓ reversed), per-position assignment, idempotent spread generation, randomness test
+- [x] **T-013** Drawing engine: shuffle, draw without replacement, canonical orientation ratio (≈⅓ reversed), per-position assignment, idempotent spread generation, randomness test
   - Refs: FR-5 | Size: M | Parallel-safe: no | Depends on: T-010
   - Tests to write first: counts correct; no duplicates; orientation within canon tolerance; two draws differ
   - Done when: engine tests green; committed
-- [ ] **T-014** Interpretation builder: combines card + position + orientation into a structured reading (RU/EN), never mixes positions
+- [x] **T-014** Interpretation builder: combines card + position + orientation into a structured reading (RU/EN), never mixes positions
   - Refs: FR-5, FR-6 | Size: M | Parallel-safe: no | Depends on: T-011, T-012, T-013
   - Tests to write first: each reading position maps to the correct card & text; order preserved
   - Done when: builder tests green; committed
