@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { HashRouter, Link, Route, Routes } from 'react-router-dom'
 import { LangProvider, useLang } from './i18n/lang'
 import { strings } from './i18n/strings'
@@ -8,12 +9,17 @@ import { FavoritesPage } from './pages/FavoritesPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { NotFound } from './ui/NotFound'
 import { LangSwitcher } from './ui/LangSwitcher'
+import { StaffGuard } from './ui/StaffGuard'
 import type { CatalogSource } from './catalog/data'
 import type { HistoryApi } from './api/history'
 import type { PurchaseApi } from './api/purchase'
 import type { WeeklyApi } from './api/weekly'
 import type { FavoritesApi } from './api/favorites'
 import type { StarsApi } from './api/stars'
+import type { RoleApi } from './api/roles'
+
+// Admin code is a separate chunk: fetched only when a staff member opens /admin (T-050).
+const AdminSection = lazy(() => import('./ui/admin/AdminSection'))
 
 function Header() {
   const { lang } = useLang()
@@ -47,6 +53,7 @@ interface AppRoutesProps {
   weekly?: WeeklyApi
   favorites?: FavoritesApi
   stars?: StarsApi
+  roles?: RoleApi
   signedIn?: boolean
   spendEnabled?: boolean
 }
@@ -58,9 +65,12 @@ export function AppRoutes({
   weekly,
   favorites,
   stars,
+  roles,
   signedIn = false,
   spendEnabled = false,
 }: AppRoutesProps = {}) {
+  const { lang } = useLang()
+  const t = strings[lang]
   return (
     <>
       <Header />
@@ -88,6 +98,16 @@ export function AppRoutes({
           <Route
             path="/profile"
             element={<ProfilePage stars={stars} signedIn={signedIn} spendEnabled={spendEnabled} />}
+          />
+          <Route
+            path="/admin/*"
+            element={
+              <StaffGuard roles={roles}>
+                <Suspense fallback={<p data-testid="admin-chunk-loading">{t.adminLoading}</p>}>
+                  <AdminSection />
+                </Suspense>
+              </StaffGuard>
+            }
           />
           <Route path="*" element={<NotFound />} />
         </Routes>
