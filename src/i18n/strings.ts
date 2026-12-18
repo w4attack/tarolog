@@ -69,6 +69,34 @@ export interface Strings {
   adminNavPricing: string
   adminNavTransactions: string
   adminNavStats: string
+  adminRolesTitle: string
+  adminRolesSearchLabel: string
+  adminRolesSearchPlaceholder: string
+  adminRolesRoleLabel: string
+  adminRolesEmpty: string
+  adminRolesNoMatch: string
+  adminRolesLoading: string
+  adminRolesLoadError: string
+  adminRolesUnavailable: string
+  adminRolesForbidden: string
+  adminRolesOwnerHint: string
+  adminRolesSaved: string
+  adminRolesError: string
+  adminRolesMakeAdmin: string
+  adminRolesMakeModerator: string
+  adminRolesMakeSupport: string
+  adminRolesRevoke: string
+  adminRolesRoleOwner: string
+  adminRolesRoleAdmin: string
+  adminRolesRoleModerator: string
+  adminRolesRoleSupport: string
+  adminRolesRoleUser: string
+  adminRolesErrForbidden: string
+  adminRolesErrOwnerProtected: string
+  adminRolesErrCannotModifyAdmin: string
+  adminRolesErrSelf: string
+  adminRolesErrInvalidRole: string
+  adminRolesErrUserNotFound: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -141,6 +169,34 @@ export const strings: Record<Lang, Strings> = {
     adminNavPricing: 'Цены',
     adminNavTransactions: 'Транзакции',
     adminNavStats: 'Статистика',
+    adminRolesTitle: 'Управление ролями',
+    adminRolesSearchLabel: 'Поиск пользователей',
+    adminRolesSearchPlaceholder: 'Имя или email',
+    adminRolesRoleLabel: 'Роль',
+    adminRolesEmpty: 'Пользователи не найдены.',
+    adminRolesNoMatch: 'Ничего не найдено.',
+    adminRolesLoading: 'Загрузка…',
+    adminRolesLoadError: 'Не удалось загрузить пользователей.',
+    adminRolesUnavailable: 'Сервис ролей недоступен.',
+    adminRolesForbidden: 'Недостаточно прав для управления ролями.',
+    adminRolesOwnerHint: 'Владельца нельзя изменить или лишить роли.',
+    adminRolesSaved: 'Роль сохранена.',
+    adminRolesError: 'Не удалось сохранить роль.',
+    adminRolesMakeAdmin: 'Назначить админом',
+    adminRolesMakeModerator: 'Назначить модератором',
+    adminRolesMakeSupport: 'Назначить поддержкой',
+    adminRolesRevoke: 'Снять роль',
+    adminRolesRoleOwner: 'Владелец',
+    adminRolesRoleAdmin: 'Админ',
+    adminRolesRoleModerator: 'Модератор',
+    adminRolesRoleSupport: 'Поддержка',
+    adminRolesRoleUser: 'Пользователь',
+    adminRolesErrForbidden: 'Недостаточно прав.',
+    adminRolesErrOwnerProtected: 'Владельца изменить нельзя.',
+    adminRolesErrCannotModifyAdmin: 'Админ не может менять других админов.',
+    adminRolesErrSelf: 'Нельзя менять собственную роль.',
+    adminRolesErrInvalidRole: 'Недопустимая роль.',
+    adminRolesErrUserNotFound: 'Пользователь не найден.',
   },
   en: {
     appTitle: 'Tarolog',
@@ -211,5 +267,33 @@ export const strings: Record<Lang, Strings> = {
     adminNavPricing: 'Pricing',
     adminNavTransactions: 'Transactions',
     adminNavStats: 'Stats',
+    adminRolesTitle: 'Role management',
+    adminRolesSearchLabel: 'Search users',
+    adminRolesSearchPlaceholder: 'Name or email',
+    adminRolesRoleLabel: 'Role',
+    adminRolesEmpty: 'No users yet.',
+    adminRolesNoMatch: 'No users match your search.',
+    adminRolesLoading: 'Loading…',
+    adminRolesLoadError: 'Could not load users.',
+    adminRolesUnavailable: 'Role service is unavailable.',
+    adminRolesForbidden: 'You do not have permission to manage roles.',
+    adminRolesOwnerHint: 'The owner cannot be changed or demoted.',
+    adminRolesSaved: 'Role saved.',
+    adminRolesError: 'Could not save the role.',
+    adminRolesMakeAdmin: 'Make admin',
+    adminRolesMakeModerator: 'Make moderator',
+    adminRolesMakeSupport: 'Make support',
+    adminRolesRevoke: 'Revoke role',
+    adminRolesRoleOwner: 'Owner',
+    adminRolesRoleAdmin: 'Admin',
+    adminRolesRoleModerator: 'Moderator',
+    adminRolesRoleSupport: 'Support',
+    adminRolesRoleUser: 'User',
+    adminRolesErrForbidden: 'Permission denied.',
+    adminRolesErrOwnerProtected: 'The owner cannot be changed.',
+    adminRolesErrCannotModifyAdmin: 'Admins cannot modify other admins.',
+    adminRolesErrSelf: 'You cannot change your own role.',
+    adminRolesErrInvalidRole: 'Invalid role.',
+    adminRolesErrUserNotFound: 'User not found.',
   },
 }
