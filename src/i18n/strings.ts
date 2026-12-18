@@ -44,6 +44,9 @@ export interface Strings {
   starsSignIn: string
   starsError: string
   langSwitchAria: string
+  themeSwitchAria: string
+  themeLight: string
+  themeDark: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -91,6 +94,9 @@ export const strings: Record<Lang, Strings> = {
     starsSignIn: 'Войдите, чтобы увидеть профиль.',
     starsError: 'Не удалось загрузить звёзды.',
     langSwitchAria: 'Сменить язык',
+    themeSwitchAria: 'Сменить тему',
+    themeLight: 'Светлая',
+    themeDark: 'Тёмная',
   },
   en: {
     appTitle: 'Tarolog',
@@ -136,5 +142,8 @@ export const strings: Record<Lang, Strings> = {
     starsSignIn: 'Sign in to see your profile.',
     starsError: 'Could not load stars.',
     langSwitchAria: 'Change language',
+    themeSwitchAria: 'Switch theme',
+    themeLight: 'Light',
+    themeDark: 'Dark',
   },
 }
