@@ -92,6 +92,23 @@ export interface Strings {
   adminPricingForbidden: string
   adminPricingSaveError: string
   adminPricingDemoNote: string
+  adminStatsTitle: string
+  adminStatsPeriod: string
+  adminStatsPeriod7d: string
+  adminStatsPeriod30d: string
+  adminStatsPeriodAll: string
+  adminStatsDemo: string
+  adminStatsRevenue: string
+  adminStatsActiveUsers: string
+  adminStatsDraws: string
+  adminStatsPopular: string
+  adminStatsEmptyPopular: string
+  adminStatsLoading: string
+  adminStatsError: string
+  adminStatsInvalidPeriod: string
+  adminStatsUnavailable: string
+  adminStatsForbiddenHint: string
+  adminStatsAsOf: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -187,6 +204,23 @@ export const strings: Record<Lang, Strings> = {
     adminPricingForbidden: 'Недостаточно прав: сохранять могут только владелец и администратор.',
     adminPricingSaveError: 'Не удалось сохранить настройки.',
     adminPricingDemoNote: 'Оплата подписки в v1 отключена (демо-режим, только данные).',
+    adminStatsTitle: 'Статистика',
+    adminStatsPeriod: 'Период',
+    adminStatsPeriod7d: '7 дней',
+    adminStatsPeriod30d: '30 дней',
+    adminStatsPeriodAll: 'Всё время',
+    adminStatsDemo: 'Демо-данные: суммы не являются реальными платежами.',
+    adminStatsRevenue: 'Выручка (демо)',
+    adminStatsActiveUsers: 'Активные пользователи',
+    adminStatsDraws: 'Расклады',
+    adminStatsPopular: 'Популярные расклады',
+    adminStatsEmptyPopular: 'За выбранный период данных нет.',
+    adminStatsLoading: 'Загрузка…',
+    adminStatsError: 'Не удалось загрузить статистику.',
+    adminStatsInvalidPeriod: 'Некорректный период.',
+    adminStatsUnavailable: 'Статистика недоступна: нет подключения к данным.',
+    adminStatsForbiddenHint: 'Статистика доступна ролям владельца, администратора и модератора.',
+    adminStatsAsOf: 'По состоянию на',
   },
   en: {
     appTitle: 'Tarolog',
@@ -280,5 +314,22 @@ export const strings: Record<Lang, Strings> = {
     adminPricingForbidden: 'Not enough permissions: only the owner and admin can save.',
     adminPricingSaveError: 'Could not save settings.',
     adminPricingDemoNote: 'Subscription charging is disabled in v1 (demo mode, data only).',
+    adminStatsTitle: 'Statistics',
+    adminStatsPeriod: 'Period',
+    adminStatsPeriod7d: '7 days',
+    adminStatsPeriod30d: '30 days',
+    adminStatsPeriodAll: 'All time',
+    adminStatsDemo: 'Demo data: totals are not real payments.',
+    adminStatsRevenue: 'Revenue (demo)',
+    adminStatsActiveUsers: 'Active users',
+    adminStatsDraws: 'Draws',
+    adminStatsPopular: 'Popular spreads',
+    adminStatsEmptyPopular: 'No data for the selected period.',
+    adminStatsLoading: 'Loading…',
+    adminStatsError: 'Could not load stats.',
+    adminStatsInvalidPeriod: 'Invalid period.',
+    adminStatsUnavailable: 'Stats unavailable: no data connection.',
+    adminStatsForbiddenHint: 'Stats are available to owner, admin and moderator roles.',
+    adminStatsAsOf: 'As of',
   },
 }
