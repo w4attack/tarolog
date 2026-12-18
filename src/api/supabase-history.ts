@@ -10,12 +10,12 @@ interface RawReading {
 }
 
 /** Supabase adapter for HistoryDb: maps our shapes onto tables + snake_case columns. */
-export function createSupabaseHistoryDb(client: SupabaseClient): HistoryDb {
+export function createSupabaseHistoryDb(client: SupabaseClient, userId: string): HistoryDb {
   return {
     async insertReading({ spreadKey, lang, seed, question }) {
       const { data, error } = await client
         .from('readings')
-        .insert({ spread_key: spreadKey, lang, seed, question })
+        .insert({ user_id: userId, spread_key: spreadKey, lang, seed, question })
         .select('id')
         .single()
       if (error) return { error: error.message }

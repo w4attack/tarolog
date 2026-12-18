@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+﻿import { describe, it, expect, vi } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createSupabaseFavoritesDb } from './supabase-favorites'
 
@@ -35,7 +35,7 @@ function makeClient(handlers: Handlers) {
 describe('supabase favorites adapter (T-035)', () => {
   it('selectFavorites reads own rows ordered by created_at and maps snake_case', async () => {
     const m = makeClient({})
-    const db = createSupabaseFavoritesDb(m.client)
+    const db = createSupabaseFavoritesDb(m.client, 'u1')
     const result = await db.selectFavorites()
     expect(m.from).toHaveBeenCalledWith('favorites')
     expect(m.select).toHaveBeenCalledWith('target_type, target_key, created_at')
@@ -48,19 +48,20 @@ describe('supabase favorites adapter (T-035)', () => {
 
   it('selectFavorites surfaces db errors with an empty list', async () => {
     const m = makeClient({ select: { data: null, error: { message: 'boom' } } })
-    const result = await createSupabaseFavoritesDb(m.client).selectFavorites()
+    const result = await createSupabaseFavoritesDb(m.client, 'u1').selectFavorites()
     expect(result).toEqual({ rows: [], error: 'boom' })
   })
 
   it('insertFavorite writes snake_case columns', async () => {
     const m = makeClient({})
-    const db = createSupabaseFavoritesDb(m.client)
+    const db = createSupabaseFavoritesDb(m.client, 'u1')
     const result = await db.insertFavorite({
       targetType: 'reading',
       targetKey: 'r1',
       createdAt: '2026-12-18T12:00:00.000Z',
     })
     expect(m.insert).toHaveBeenCalledWith({
+      user_id: 'u1',
       target_type: 'reading',
       target_key: 'r1',
       created_at: '2026-12-18T12:00:00.000Z',
@@ -72,7 +73,7 @@ describe('supabase favorites adapter (T-035)', () => {
     const m = makeClient({
       insert: { data: null, error: { message: 'duplicate key', code: '23505' } },
     })
-    const result = await createSupabaseFavoritesDb(m.client).insertFavorite({
+    const result = await createSupabaseFavoritesDb(m.client, 'u1').insertFavorite({
       targetType: 'spread',
       targetKey: 'three-card',
       createdAt: '2026-12-18T12:00:00.000Z',
@@ -84,7 +85,7 @@ describe('supabase favorites adapter (T-035)', () => {
     const m = makeClient({
       insert: { data: null, error: { message: 'rls denied', code: '42501' } },
     })
-    const result = await createSupabaseFavoritesDb(m.client).insertFavorite({
+    const result = await createSupabaseFavoritesDb(m.client, 'u1').insertFavorite({
       targetType: 'spread',
       targetKey: 'three-card',
       createdAt: '2026-12-18T12:00:00.000Z',
@@ -94,7 +95,7 @@ describe('supabase favorites adapter (T-035)', () => {
 
   it('deleteFavorite filters by target type and key', async () => {
     const m = makeClient({})
-    const db = createSupabaseFavoritesDb(m.client)
+    const db = createSupabaseFavoritesDb(m.client, 'u1')
     const result = await db.deleteFavorite({ targetType: 'spread', targetKey: 'three-card' })
     expect(m.del).toHaveBeenCalled()
     expect(m.eqType).toHaveBeenCalledWith('target_type', 'spread')
@@ -104,7 +105,7 @@ describe('supabase favorites adapter (T-035)', () => {
 
   it('deleteFavorite surfaces db errors', async () => {
     const m = makeClient({ delete: { data: null, error: { message: 'boom' } } })
-    const result = await createSupabaseFavoritesDb(m.client).deleteFavorite({
+    const result = await createSupabaseFavoritesDb(m.client, 'u1').deleteFavorite({
       targetType: 'spread',
       targetKey: 'three-card',
     })

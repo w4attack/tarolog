@@ -8,7 +8,7 @@ interface RawFavorite {
 }
 
 /** Supabase adapter for FavoritesDb: maps our shapes onto the favorites table. */
-export function createSupabaseFavoritesDb(client: SupabaseClient): FavoritesDb {
+export function createSupabaseFavoritesDb(client: SupabaseClient, userId: string): FavoritesDb {
   return {
     async selectFavorites() {
       const { data, error } = await client
@@ -27,7 +27,7 @@ export function createSupabaseFavoritesDb(client: SupabaseClient): FavoritesDb {
     async insertFavorite({ targetType, targetKey, createdAt }) {
       const { error } = await client
         .from('favorites')
-        .insert({ target_type: targetType, target_key: targetKey, created_at: createdAt })
+        .insert({ user_id: userId, target_type: targetType, target_key: targetKey, created_at: createdAt })
       if (!error) return {}
       if (error.code === '23505') return { conflict: true }
       return { error: error.message }

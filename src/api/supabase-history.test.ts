@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+﻿import { describe, it, expect, vi } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createSupabaseHistoryDb } from './supabase-history'
 
@@ -29,10 +29,11 @@ function makeClient(handlers: {
 describe('supabase history adapter (T-032)', () => {
   it('insertReading writes snake_case columns and returns the new id', async () => {
     const m = makeClient({})
-    const db = createSupabaseHistoryDb(m.client)
+    const db = createSupabaseHistoryDb(m.client, 'u1')
     const result = await db.insertReading({ spreadKey: 'three-card', lang: 'ru', seed: 42, question: null })
     expect(m.from).toHaveBeenCalledWith('readings')
     expect(m.readingInsert).toHaveBeenCalledWith({
+      user_id: 'u1',
       spread_key: 'three-card',
       lang: 'ru',
       seed: 42,
@@ -44,14 +45,14 @@ describe('supabase history adapter (T-032)', () => {
 
   it('insertReading surfaces db errors', async () => {
     const m = makeClient({ insertReading: { data: null, error: { message: 'boom' } } })
-    const db = createSupabaseHistoryDb(m.client)
+    const db = createSupabaseHistoryDb(m.client, 'u1')
     const result = await db.insertReading({ spreadKey: 'x', lang: 'en', seed: null, question: 'q' })
     expect(result).toEqual({ error: 'boom' })
   })
 
   it('insertCards maps rows to reading_cards columns', async () => {
     const m = makeClient({})
-    const db = createSupabaseHistoryDb(m.client)
+    const db = createSupabaseHistoryDb(m.client, 'u1')
     await db.insertCards('r1', [
       { positionIndex: 1, cardKey: 'major-00-fool', orientation: 'upright' },
       { positionIndex: 2, cardKey: 'major-01-magician', orientation: 'reversed' },
@@ -81,7 +82,7 @@ describe('supabase history adapter (T-032)', () => {
         error: null,
       },
     })
-    const db = createSupabaseHistoryDb(m.client)
+    const db = createSupabaseHistoryDb(m.client, 'u1')
     const result = await db.selectReadings()
     expect(result.error).toBeUndefined()
     expect(result.rows).toHaveLength(1)
@@ -92,14 +93,14 @@ describe('supabase history adapter (T-032)', () => {
 
   it('selectReadings surfaces db errors', async () => {
     const m = makeClient({ select: { data: null, error: { message: 'denied' } } })
-    const db = createSupabaseHistoryDb(m.client)
+    const db = createSupabaseHistoryDb(m.client, 'u1')
     const result = await db.selectReadings()
     expect(result.error).toBe('denied')
   })
 
   it('deleteReadings issues a delete on readings', async () => {
     const m = makeClient({})
-    const db = createSupabaseHistoryDb(m.client)
+    const db = createSupabaseHistoryDb(m.client, 'u1')
     const result = await db.deleteReadings()
     expect(m.del).toHaveBeenCalled()
     expect(result).toEqual({})
