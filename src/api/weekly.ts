@@ -1,3 +1,4 @@
+import { getSpread } from '../content/spreads'
 import { defaultWeekBoundary, nextWeekResetIso, weekStartIso, type WeekBoundary } from './week'
 
 export type WeeklyMode = 'spread_of_week' | 'any_spread'
@@ -59,12 +60,17 @@ export class WeeklyService implements WeeklyApi {
     return this.config.boundary ?? defaultWeekBoundary
   }
 
+  private isKnownSpread(spreadKey: unknown): spreadKey is string {
+    return typeof spreadKey === 'string' && getSpread(spreadKey) !== undefined
+  }
+
   private eligible(spreadKey: string): boolean {
     if (this.config.mode === 'any_spread') return true
     return this.config.spreadOfWeek !== null && spreadKey === this.config.spreadOfWeek
   }
 
   async getFreeState(spreadKey: string): Promise<WeeklyState> {
+    if (!this.isKnownSpread(spreadKey)) return { status: 'not-eligible' }
     const now = this.now()
     const nextResetAt = nextWeekResetIso(now, this.boundary)
     if (!this.eligible(spreadKey)) return { status: 'not-eligible' }
@@ -77,6 +83,7 @@ export class WeeklyService implements WeeklyApi {
   }
 
   async claim(spreadKey: string): Promise<WeeklyClaimResult> {
+    if (!this.isKnownSpread(spreadKey)) return { status: 'error', error: 'invalid-spread' }
     const now = this.now()
     const weekStart = weekStartIso(now, this.boundary)
     const nextResetAt = nextWeekResetIso(now, this.boundary)

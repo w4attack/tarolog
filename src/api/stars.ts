@@ -40,9 +40,15 @@ export interface StarsApi {
   adjust(delta: number, reason?: string): Promise<ChangeResult>
 }
 
+export const STAR_OPERATION_MAX = 1_000_000
+
 /**
  * No-negative rule: any change that would put the balance below 0 is rejected
  * before a ledger entry is written (FR-17 AC-17.2 edge).
+ *
+ * True atomicity against concurrent writers (two admins adjusting at once)
+ * cannot be guaranteed by this client-side read-modify-write flow; it requires
+ * the server-side RPC for star updates.
  */
 export class StarsService implements StarsApi {
   constructor(
@@ -59,14 +65,14 @@ export class StarsService implements StarsApi {
   }
 
   issue(amount: number, reason = ''): Promise<ChangeResult> {
-    if (!Number.isInteger(amount) || amount <= 0) {
+    if (!Number.isInteger(amount) || amount <= 0 || amount > STAR_OPERATION_MAX) {
       return Promise.resolve({ error: 'invalid-amount' })
     }
     return this.apply(+amount, reason)
   }
 
   adjust(delta: number, reason = ''): Promise<ChangeResult> {
-    if (!Number.isInteger(delta) || delta === 0) {
+    if (!Number.isInteger(delta) || delta === 0 || Math.abs(delta) > STAR_OPERATION_MAX) {
       return Promise.resolve({ error: 'invalid-amount' })
     }
     return this.apply(delta, reason)

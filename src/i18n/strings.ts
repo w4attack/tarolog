@@ -69,6 +69,7 @@ export interface Strings {
   adminNavPricing: string
   adminNavTransactions: string
   adminNavStats: string
+  validationQuestionTooLong: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -141,6 +142,7 @@ export const strings: Record<Lang, Strings> = {
     adminNavPricing: 'Цены',
     adminNavTransactions: 'Транзакции',
     adminNavStats: 'Статистика',
+    validationQuestionTooLong: 'Вопрос слишком длинный: максимум 300 символов.',
   },
   en: {
     appTitle: 'Tarolog',
@@ -211,5 +213,6 @@ export const strings: Record<Lang, Strings> = {
     adminNavPricing: 'Pricing',
     adminNavTransactions: 'Transactions',
     adminNavStats: 'Stats',
+    validationQuestionTooLong: 'Question is too long: maximum 300 characters.',
   },
 }

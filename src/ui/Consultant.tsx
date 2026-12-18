@@ -21,6 +21,16 @@ const COUNT_TO_SPREAD: Record<number, string> = {
   10: 'celtic-cross',
 }
 
+export type ConsultantQuestionValidation =
+  | { ok: true; question: string }
+  | { ok: false; error: 'question-too-long' }
+
+export function validateConsultantQuestion(question: string): ConsultantQuestionValidation {
+  const trimmed = typeof question === 'string' ? question.trim() : ''
+  if (trimmed.length > CONSULTANT_QUESTION_MAX) return { ok: false, error: 'question-too-long' }
+  return { ok: true, question: trimmed }
+}
+
 type DrawFn = (cardCount: number) => SpreadDraw
 
 function defaultDrawFn(cardCount: number): SpreadDraw {
@@ -58,6 +68,11 @@ export function Consultant({ history, signedIn = false, drawFn = defaultDrawFn }
 
   async function handleSave() {
     if (!draw || saving) return
+    const validated = validateConsultantQuestion(drawnQuestion)
+    if (!validated.ok) {
+      setError(t.validationQuestionTooLong)
+      return
+    }
     if (!signedIn) {
       setPrompted(true)
       return
@@ -72,7 +87,7 @@ export function Consultant({ history, signedIn = false, drawFn = defaultDrawFn }
       spreadKey: draw.spreadKey,
       lang,
       seed: null,
-      question: drawnQuestion || null,
+      question: validated.question || null,
       cards: draw.cards.map((card, i) => ({
         positionIndex: i + 1,
         cardKey: card.cardKey,

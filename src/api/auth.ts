@@ -22,11 +22,28 @@ export interface AuthClient {
 
 const EMPTY_FIELDS = 'Email and password are required'
 const INVALID_EMAIL = 'Enter a valid email address'
+const EMAIL_TOO_LONG = 'Email is too long'
+const PASSWORD_TOO_SHORT = 'Password must be at least 6 characters'
+const PASSWORD_TOO_LONG = 'Password must be at most 72 characters'
+const INVALID_CREDENTIALS = 'Invalid login credentials'
 
-function validate(email: string, password: string): AuthResult | null {
-  if (!email.trim() || !password) return { ok: false, error: EMPTY_FIELDS }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+export const AUTH_EMAIL_MAX = 254
+export const AUTH_PASSWORD_MIN = 6
+export const AUTH_PASSWORD_MAX = 72
+
+function validate(email: unknown, password: unknown, requireMinPassword: boolean): AuthResult | null {
+  if (typeof email !== 'string' || typeof password !== 'string') {
+    return { ok: false, error: EMPTY_FIELDS }
+  }
+  const trimmed = email.trim()
+  if (!trimmed || !password) return { ok: false, error: EMPTY_FIELDS }
+  if (trimmed.length > AUTH_EMAIL_MAX) return { ok: false, error: EMAIL_TOO_LONG }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
     return { ok: false, error: INVALID_EMAIL }
+  }
+  if (password.length > AUTH_PASSWORD_MAX) return { ok: false, error: PASSWORD_TOO_LONG }
+  if (password.length < AUTH_PASSWORD_MIN) {
+    return { ok: false, error: requireMinPassword ? PASSWORD_TOO_SHORT : INVALID_CREDENTIALS }
   }
   return null
 }
@@ -59,7 +76,7 @@ export class AuthService {
   }
 
   async signUp(email: string, password: string): Promise<AuthResult> {
-    const invalid = validate(email, password)
+    const invalid = validate(email, password, true)
     if (invalid) return invalid
     const { data, error } = await this.client.signUp({ email: email.trim(), password })
     if (error) {
@@ -75,8 +92,11 @@ export class AuthService {
   }
 
   async signIn(email: string, password: string): Promise<AuthResult> {
-    const invalid = validate(email, password)
-    if (invalid) return invalid
+    const invalid = validate(email, password, false)
+    if (invalid) {
+      this.setStatus('signedOut')
+      return invalid
+    }
     const { data, error } = await this.client.signInWithPassword({ email: email.trim(), password })
     if (error) {
       this.setStatus('signedOut')
