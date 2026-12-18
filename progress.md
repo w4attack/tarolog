@@ -2,10 +2,10 @@
 > Update after EVERY task. This file lets any chat/model/agent continue with zero loss.
 
 ## Current state
-- Project: Tarolog | Phase: M3 complete, gate pending; T-037 (owner-requested) done | Autonomy: B
-- Current milestone: M3 (gate awaiting approval) | Current task: T-037 done → Owner approval for M3, then M4
-- Last commit: 2c674cd | Last stable tag: stable-M3
-- Tests: 232 passing (content, engine, migration RLS, auth, seed, i18n, catalog, reading flow, history, purchase, week math, weekly claim, weekly UI, favorites, stars, lang switcher modes); typecheck and build pass
+- Project: Tarolog | Phase: M3 accepted; M4+M5 starting in parallel waves | Autonomy: **C (autopilot, Owner approved 2026-12-18)**
+- Current milestone: M4 ∥ M5 | Current task: W1 launched — T-040+T-041 (Consultant) ∥ T-050 (Admin shell) as parallel subagents
+- Last commit: 29ff6d3 | Last stable tag: stable-M3
+- Tests: 232 passing; typecheck and build pass (baseline before W1 merges)
 
 ## Tasks
 | ID | Name | Status | Commit |

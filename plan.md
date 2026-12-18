@@ -167,10 +167,15 @@
 - [ ] **T-930** Final visual run + Lighthouse performance check (mobile target ≥90 where practical)
 - [ ] **T-940** Final README, `progress.md` final, handover note, tag `v1.0.0`
 
-## Parallel work map (only if orchestration is used)
-| Group | Tasks | Touch (files/modules) | Conflicts with |
+## Parallel work map (orchestration waves — autopilot, Owner approved 2026-12-18)
+> Each wave = parallel subagents in isolated worktrees; lead merges, runs the full suite, tags milestone ends. Shared files (`src/App.tsx`, `src/i18n/strings.ts`) stay append-only in children.
+
+| Wave | Tasks (parallel) | Touch | After |
 |---|---|---|---|
-| G1 (content) | T-011, T-012, T-022 | `src/content/*`, seeds | none |
-| G2 (user UI) | T-030, T-031, T-032, T-035, T-040 | `src/ui/user/*` | none |
-| G3 (admin UI) | T-051..T-057 | `src/ui/admin/*` | none |
-| G4 (theme/i18n) | T-060, T-061, T-062, T-063 | `src/theme*`, `src/i18n/*` | all UI tasks (apply after) |
+| W1 | T-040+T-041 (Consultant) ∥ T-050 (Admin shell) | consultant UI vs admin shell | — |
+| W2 | T-051, T-052, T-053, T-056 (admin pages) | each its own admin page | T-050 merged |
+| W3 | T-054+T-055 ∥ T-057 ∥ T-058+T-059 | content/log/stats | W2 merged |
+| W4 | T-060 → T-061 → T-062 → T-063 → T-064 | theme/i18n/responsive (G4: applies after all UI) | W3 merged |
+| W5 | T-900, T-910, T-930 (T-920 = separate review chat) | M7 polish | W4 merged |
+
+Old map (historical): G1 content T-011/T-012/T-022 ✅ | G2 user UI T-030..T-035 ✅ | G3 admin T-051..T-057 → W2/W3 | G4 theme/i18n → W4

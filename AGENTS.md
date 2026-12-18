@@ -4,7 +4,7 @@
 
 ## Owner settings
 - Owner language: Russian (code, commits, technical docs: English)
-- Autonomy mode: B  <!-- A step-by-step | B confirm after every milestone | C autopilot -->
+- Autonomy mode: C  <!-- A step-by-step | B confirm after every milestone | C autopilot -->
 - OS / shell: Windows 10/11, PowerShell
 - Explanation level: simple, no jargon
 - Has UI: yes (web app, mobile-first; browser visual checks required)
