@@ -583,5 +583,5 @@ export const meanings: Record<string, CardMeaning> = Object.fromEntries(
 )
 
 export function getMeaning(key: string): CardMeaning | undefined {
-  return meanings[key]
+  return Object.prototype.hasOwnProperty.call(meanings, key) ? meanings[key] : undefined
 }

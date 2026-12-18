@@ -19,5 +19,5 @@ export function useLang(): LangValue {
 }
 
 export function pick(lang: Lang, ru: string, en: string): string {
-  return lang === 'ru' ? ru : en
+  return lang === 'en' ? en : ru
 }
