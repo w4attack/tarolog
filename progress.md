@@ -2,10 +2,10 @@
 > Update after EVERY task. This file lets any chat/model/agent continue with zero loss.
 
 ## Current state
-- Project: Tarolog | Phase: M3 complete, gate pending | Autonomy: B
-- Current milestone: M3 | Current task: T-036 done → M3 gate (tag + report + Owner approval)
-- Last commit: 9063423 | Last stable tag: stable-M2
-- Tests: 222 passing (content, engine, migration RLS, auth, seed, i18n, catalog, reading flow, history, purchase, week math, weekly claim, weekly UI, favorites, stars service/adapter/UI); typecheck and build pass
+- Project: Tarolog | Phase: M3 complete, gate pending; T-037 (owner-requested) done | Autonomy: B
+- Current milestone: M3 (gate awaiting approval) | Current task: T-037 done → Owner approval for M3, then M4
+- Last commit: 2c674cd | Last stable tag: stable-M3
+- Tests: 232 passing (content, engine, migration RLS, auth, seed, i18n, catalog, reading flow, history, purchase, week math, weekly claim, weekly UI, favorites, stars, lang switcher modes); typecheck and build pass
 
 ## Tasks
 | ID | Name | Status | Commit |
@@ -28,10 +28,12 @@
 | T-034 | Weekly free spread (atomic claim) | done | 43656f9 |
 | T-035 | Favorites (add/remove/list, idempotent) | done | 6bdb391 |
 | T-036 | Stars: balance, ledger, no-negative adjust, greyed spend | done | 9063423 |
+| T-037 | Language switcher: menu (default) + toggle modes | done | 2c674cd |
 
 ## Next steps (max 3)
-1. M3 gate: tag `stable-M3`, report, wait for Owner approval (mode B).
+1. M3 gate: wait for Owner approval of `stable-M3` report (sent 2026-12-18).
 2. After "go": T-040 Consultant UI (M4).
+3. T-055 (M5) gets the admin UI for the lang-switcher mode (menu/toggle).
 
 ## Blocked / waiting for the Owner
 - A real Supabase project (URL/anon key) is needed to run auth against live data.
@@ -48,12 +50,13 @@
 
 ## Handoff block (for a new chat or another model)
 - Read first: `AGENTS.md`, `progress.md`, `plan.md`, `spec.md`, `decisions.md`.
-- Where we stopped: T-036 stars done (222 tests green, profile page verified RU/EN mobile+desktop via temporary reverted wiring). M3 complete → tagged `stable-M3`, awaiting Owner approval. Next after "go": T-040 Consultant UI (M4).
+- Where we stopped: T-037 language switcher done (232 tests green; menu mode default verified in browser RU/EN mobile, toggle mode verified via stored setting, desktop no overflow). M3 tagged `stable-M3` — Owner approval still pending. Next after "go": T-040 Consultant UI (M4).
 - Watch out: app runs as guest (`signedIn=false`); auto-save of readings to history and the paid-spread UI are unreachable in the shipped app until auth UI + prices (T-056) exist — purchase, weekly AND profile/stars flows verified in browser via temporary (reverted) wiring + component tests. AC-7.3 (purchase → transaction_log) deferred to the FR-16 audit task (T-050): log is staff-only, needs a server-side write → requires Owner approval for `security definer` or an RPC. Live star issue/adjust has the same blocker (client writes denied by design; `createSupabaseStarsDb.applyChange` returns `server-side-required`). Weekly access does NOT write an entitlement row (claim row is the source of truth; `entitlements.source='weekly'` unused for now). Weekly config comes from code defaults matching seed app_config; app_config loader deferred to T-056.
 - Do NOT: edit `spec.md` without the Owner's OK; run `git reset --hard`; delete docs.
 - Watch out: git repo was initialized inside the project folder (`C:\Users\msale\Desktop\tarolog`) — the parent home dir has its own unrelated git repo, do not mix them. Windows case-insensitive filesystem: AGENTS.md / agents.md are the same file — keep the name `AGENTS.md`.
 
 ## Session log (newest first)
+- 2026-12-18 opencode: T-037 language switcher (Owner-requested, added to plan) — `switcherMode` module (localStorage `tarolog.langSwitcherMode`, default menu, unknown value → menu), `LangSwitcher` component: menu mode = trigger «RU ▾» → popup with RU/EN menuitems (outside-click/Escape close, pick switches + closes), toggle mode = old one-click button showing target lang; header now renders LangSwitcher; 1 i18n key/lang; mode-setting UI assigned to T-055 (admin, M5). Updated one T-030 catalog test («header toggle» → «header menu») because the Owner changed the default behavior — disclosed in report. Visual check: menu RU screenshot + menu EN screenshot (`artifacts/t037-*.png`), toggle mode DOM-verified (stored setting → one click switches, no menu), mobile 390 + desktop 1280 no overflow, no error overlay; screenshot channel died mid-check (2 shots captured). 232 tests green.
 - 2026-12-18 opencode: T-036 stars — StarsDb port + StarsService (issue positive ints only; adjust rejects 0/fractional; no-negative rule: next<0 → `insufficient-stars` + no ledger write; injectable `now`; ledger chains balance_after), createSupabaseStarsDb (reads own `profiles.stars_balance` + `star_ledger` newest-first; `applyChange` → `server-side-required` because RLS/column grants deny client writes — live issuance needs Owner-approved RPC), ProfilePage `/profile` (guest hint, balance AC-17.1, ledger history with ISO dates, spend button disabled + «в разработке» AC-17.3 via `spendEnabled` prop default false, error alert), header link «Профиль» (nav gap 1rem→0.75rem so 4 items fit at 359px), 8 i18n keys/lang, stars+spendEnabled props threaded App→ProfilePage. Visual check via temporary (reverted) in-memory StarsService: RU/EN balance 12 + 2 ledger entries + disabled spend, mobile 390 no h-scroll, desktop 1280, light appearance no breakage, 0 failed resources, console clean (only Router future-flag warnings); 3 screenshots in `artifacts/`. 222 tests green. Note: profile surface built inside T-036 (plan has no separate profile-screen task; AC-17.1/17.3 require it).
 - 2026-12-18 opencode: T-035 favorites — FavoritesDb port + FavoritesService (add/remove idempotent, toggle = read+add/remove, insert 23505 → conflict → favorited, injectable `now`), createSupabaseFavoritesDb (select ordered desc, snake_case, delete by target_type+target_key; RLS `favorites: own rows` already from T-020), FavoriteButton (guest click → sign-in prompt per AC-1.4, pending guard = single toggle on double-tap, error alert keeps state), FavoritesPage (/favorites route: spread links via getSpread, reading links → /history/:id, per-row remove, empty/loading/error/guest states), header link «Избранное», reading toggle on HistoryReadingPage, 8 i18n keys/lang, favorites prop threaded App→pages. Visual check via temporary (reverted) in-memory wiring: RU/EN add→toggle→remove on list, mobile 390px no h-scroll (header fits 3 links), desktop EN, console clean; 3 screenshots in `artifacts/`. 200 tests green.
 - 2026-12-18 opencode: T-034 weekly free spread — week math (`weekStartIso`/`nextWeekResetIso`, injectable boundary default Mon 00:00 UTC), WeeklyService (getFreeState/claim with injectable `now`, eligibility first, 23505 → blocked, missing claim row + no conflict → error), createSupabaseWeeklyDb adapter, new RLS policy `weekly_claims: owner insert` (own user only, no security definer), SpreadDetail weekly gate (free/claimed/spent/guest/claim error, atomic per-week claim), 5 i18n keys/lang, weekly prop threaded App→Page→Detail. Fixed stale `unlockedNow` confirm on spread switch (reset effect on spread.key + regression test). Visual check via temporary (reverted) demo wiring: RU/EN free→claim→draw, spent message with reset date, mobile no h-scroll, dark mode no breakage, console clean; 6 screenshots in `artifacts/`. 174 tests green. Decisions: no entitlement row for weekly (claim row is truth); app_config loader deferred to T-056.

@@ -89,6 +89,12 @@
 
 > Milestone gate M3: tag `stable-M3`, report, approval.
 
+- [x] **T-037** Language switcher: two modes — dropdown menu with RU/EN (default) and direct toggle (current behavior); mode persisted locally; admin mode-setting UI later in T-055
+  - Refs: FR-19 | Size: S | Parallel-safe: yes | Depends on: T-030
+  - Owner-requested 2026-12-18 (not in the original plan)
+  - Tests to write first: menu mode opens two language options and switches; toggle mode switches on one click without a menu; mode read from storage
+  - Done when: tests green; both modes work in the browser
+
 ## M4: Tarot Consultant tab
 - [ ] **T-040** Consultant UI: ask question (optional), choose card count, draw, structured reading tying question+cards+positions; save to history
   - Refs: FR-6 | Size: M | Parallel-safe: yes | Depends on: T-031
@@ -117,8 +123,8 @@
 - [ ] **T-054** Content management: edit card meanings; activate/deactivate spreads; feature toggles (greyed "in development"); save-through-to-engine
   - Refs: FR-14 | Size: L (split: T-054 deck content editor, T-055 toggles/spreads) | Parallel-safe: no | Depends on: T-050
   - Done when: edited meaning used by the engine; inactive spread hidden; toggles grey items
-- [ ] **T-055** Feature toggles UI + greyed inactive features throughout the user app
-  - Refs: FR-14 | Size: M | Parallel-safe: yes | Depends on: T-054
+- [ ] **T-055** Feature toggles UI + greyed inactive features throughout the user app + language-switcher mode setting (menu/toggle)
+  - Refs: FR-14, FR-19 | Size: M | Parallel-safe: yes | Depends on: T-054, T-037
   - Done when: greyed states render app-wide
 - [ ] **T-056** Pricing & subscription config: prices/labels, subscription model data (charging remains demo/disabled)
   - Refs: FR-15 | Size: M | Parallel-safe: yes | Depends on: T-050
