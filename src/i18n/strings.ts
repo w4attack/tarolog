@@ -69,6 +69,28 @@ export interface Strings {
   adminNavPricing: string
   adminNavTransactions: string
   adminNavStats: string
+  adminPricingTitle: string
+  adminPricingLoading: string
+  adminPricingUnavailable: string
+  adminPricingError: string
+  adminPricingSpreads: string
+  adminPricingPrice: string
+  adminPricingCurrency: string
+  adminPricingLabel: string
+  adminPricingNoPriceHint: string
+  adminPricingSubscription: string
+  adminPricingSubscriptionPrice: string
+  adminPricingSubscriptionCurrency: string
+  adminPricingPeriod: string
+  adminPricingPeriodMonth: string
+  adminPricingPeriodYear: string
+  adminPricingSave: string
+  adminPricingSaving: string
+  adminPricingSaved: string
+  adminPricingInvalid: string
+  adminPricingForbidden: string
+  adminPricingSaveError: string
+  adminPricingDemoNote: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -141,6 +163,28 @@ export const strings: Record<Lang, Strings> = {
     adminNavPricing: 'Цены',
     adminNavTransactions: 'Транзакции',
     adminNavStats: 'Статистика',
+    adminPricingTitle: 'Цены и подписка',
+    adminPricingLoading: 'Загрузка настроек цен…',
+    adminPricingUnavailable: 'Настройки цен недоступны: нет подключения к базе.',
+    adminPricingError: 'Не удалось загрузить настройки цен.',
+    adminPricingSpreads: 'Цены раскладов',
+    adminPricingPrice: 'Цена',
+    adminPricingCurrency: 'Валюта',
+    adminPricingLabel: 'Подпись цены',
+    adminPricingNoPriceHint: 'Пусто — цена в каталоге скрыта.',
+    adminPricingSubscription: 'Модель подписки',
+    adminPricingSubscriptionPrice: 'Цена подписки',
+    adminPricingSubscriptionCurrency: 'Валюта подписки',
+    adminPricingPeriod: 'Период',
+    adminPricingPeriodMonth: 'Месяц',
+    adminPricingPeriodYear: 'Год',
+    adminPricingSave: 'Сохранить',
+    adminPricingSaving: 'Сохраняем…',
+    adminPricingSaved: 'Настройки сохранены.',
+    adminPricingInvalid: 'Проверьте цены: сумма от 0 до 1 000 000, не более 2 знаков после запятой, валюта и период из списка.',
+    adminPricingForbidden: 'Недостаточно прав: сохранять могут только владелец и администратор.',
+    adminPricingSaveError: 'Не удалось сохранить настройки.',
+    adminPricingDemoNote: 'Оплата подписки в v1 отключена (демо-режим, только данные).',
   },
   en: {
     appTitle: 'Tarolog',
@@ -211,5 +255,27 @@ export const strings: Record<Lang, Strings> = {
     adminNavPricing: 'Pricing',
     adminNavTransactions: 'Transactions',
     adminNavStats: 'Stats',
+    adminPricingTitle: 'Pricing & subscription',
+    adminPricingLoading: 'Loading pricing settings…',
+    adminPricingUnavailable: 'Pricing settings are unavailable: no database connection.',
+    adminPricingError: 'Could not load pricing settings.',
+    adminPricingSpreads: 'Spread prices',
+    adminPricingPrice: 'Price',
+    adminPricingCurrency: 'Currency',
+    adminPricingLabel: 'Price label',
+    adminPricingNoPriceHint: 'Empty — the price is hidden in the catalog.',
+    adminPricingSubscription: 'Subscription model',
+    adminPricingSubscriptionPrice: 'Subscription price',
+    adminPricingSubscriptionCurrency: 'Subscription currency',
+    adminPricingPeriod: 'Period',
+    adminPricingPeriodMonth: 'Month',
+    adminPricingPeriodYear: 'Year',
+    adminPricingSave: 'Save',
+    adminPricingSaving: 'Saving…',
+    adminPricingSaved: 'Settings saved.',
+    adminPricingInvalid: 'Check the prices: amount from 0 to 1,000,000 with at most 2 decimal places, and a valid currency and period.',
+    adminPricingForbidden: 'Not enough permissions: only the owner and admin can save.',
+    adminPricingSaveError: 'Could not save settings.',
+    adminPricingDemoNote: 'Subscription charging is disabled in v1 (demo mode, data only).',
   },
 }

@@ -26,13 +26,11 @@ function baseConfig(): PricingConfig {
 }
 
 function makeApi(overrides: Partial<PricingAdminApi> = {}) {
-  const getConfig = vi.fn(async () => ({ config: baseConfig() }))
-  const saveConfig = vi.fn(async () => ({ ok: true as const }))
-  const api: PricingAdminApi = {
-    getConfig,
-    saveConfig,
-    ...overrides,
-  }
+  const getConfig: PricingAdminApi['getConfig'] =
+    overrides.getConfig ?? vi.fn(async () => ({ config: baseConfig() }))
+  const saveConfig: PricingAdminApi['saveConfig'] =
+    overrides.saveConfig ?? vi.fn(async () => ({ ok: true as const }))
+  const api: PricingAdminApi = { getConfig, saveConfig }
   return { api, getConfig, saveConfig }
 }
 
