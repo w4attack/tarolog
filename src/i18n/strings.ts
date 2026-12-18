@@ -27,6 +27,14 @@ export interface Strings {
   weeklyUsed: string
   weeklyClaimed: string
   weeklyError: string
+  favTitle: string
+  favAdd: string
+  favRemove: string
+  favSignIn: string
+  favEmpty: string
+  favLoading: string
+  favReading: string
+  favRemoveBtn: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -57,6 +65,14 @@ export const strings: Record<Lang, Strings> = {
     weeklyUsed: 'Бесплатный доступ активирован — можно делать расклад.',
     weeklyClaimed: 'Бесплатный доступ на этой неделе уже использован. Следующий сброс: ',
     weeklyError: 'Не удалось активировать бесплатный доступ.',
+    favTitle: 'Избранное',
+    favAdd: 'В избранное',
+    favRemove: 'Убрать из избранного',
+    favSignIn: 'Войдите, чтобы добавлять в избранное.',
+    favEmpty: 'В избранном пока пусто.',
+    favLoading: 'Загрузка…',
+    favReading: 'Сохранённый расклад',
+    favRemoveBtn: 'Убрать',
   },
   en: {
     appTitle: 'Tarolog',
@@ -85,5 +101,13 @@ export const strings: Record<Lang, Strings> = {
     weeklyUsed: 'Free access activated — you can draw now.',
     weeklyClaimed: 'The weekly free access is already used. Next reset: ',
     weeklyError: 'Could not activate the free access.',
+    favTitle: 'Favorites',
+    favAdd: 'Add to favorites',
+    favRemove: 'Remove from favorites',
+    favSignIn: 'Sign in to save favorites.',
+    favEmpty: 'Nothing in favorites yet.',
+    favLoading: 'Loading…',
+    favReading: 'Saved reading',
+    favRemoveBtn: 'Remove',
   },
 }

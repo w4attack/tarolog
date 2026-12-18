@@ -4,18 +4,21 @@ import { useLang } from '../i18n/lang'
 import { strings } from '../i18n/strings'
 import { formatCardCount, formatPrice } from '../i18n/format'
 import { ReadingFlow } from './ReadingFlow'
+import { FavoriteButton } from './FavoriteButton'
 import type { CatalogSpread } from '../catalog/catalog'
 import type { PurchaseApi } from '../api/purchase'
 import type { WeeklyApi, WeeklyState } from '../api/weekly'
+import type { FavoritesApi } from '../api/favorites'
 
 interface SpreadDetailProps {
   spread: CatalogSpread
   signedIn?: boolean
   purchase?: PurchaseApi
   weekly?: WeeklyApi
+  favorites?: FavoritesApi
 }
 
-export function SpreadDetail({ spread, signedIn = false, purchase, weekly }: SpreadDetailProps) {
+export function SpreadDetail({ spread, signedIn = false, purchase, weekly, favorites }: SpreadDetailProps) {
   const { lang } = useLang()
   const t = strings[lang]
   const price = spread.price
@@ -175,6 +178,7 @@ export function SpreadDetail({ spread, signedIn = false, purchase, weekly }: Spr
           </li>
         ))}
       </ol>
+      <FavoriteButton favorites={favorites} signedIn={signedIn} targetType="spread" targetKey={spread.key} />
       {gate}
     </article>
   )

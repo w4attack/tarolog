@@ -3,10 +3,12 @@ import { Link, useParams } from 'react-router-dom'
 import { getSpread } from '../content/spreads'
 import { buildReading } from '../engine/reading'
 import type { HistoryApi, HistoryRow } from '../api/history'
+import type { FavoritesApi } from '../api/favorites'
 import { useLang, type Lang } from '../i18n/lang'
 import { strings } from '../i18n/strings'
 import { NotFound } from '../ui/NotFound'
 import { ReadingView } from '../ui/ReadingView'
+import { FavoriteButton } from '../ui/FavoriteButton'
 
 function formatDate(iso: string, lang: Lang): string {
   return new Date(iso).toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-GB', {
@@ -86,7 +88,15 @@ export function HistoryListPage({ history, signedIn = false }: { history?: Histo
   )
 }
 
-export function HistoryReadingPage({ history, signedIn = false }: { history?: HistoryApi; signedIn?: boolean }) {
+export function HistoryReadingPage({
+  history,
+  signedIn = false,
+  favorites,
+}: {
+  history?: HistoryApi
+  signedIn?: boolean
+  favorites?: FavoritesApi
+}) {
   const { id } = useParams()
   const { lang } = useLang()
   const t = strings[lang]
@@ -120,6 +130,7 @@ export function HistoryReadingPage({ history, signedIn = false }: { history?: Hi
       <Link to="/history">{t.historyTitle}</Link>
       <h1>{reading.spreadName}</h1>
       <ReadingView reading={reading} />
+      <FavoriteButton favorites={favorites} signedIn={signedIn} targetType="reading" targetKey={row.id} />
     </article>
   )
 }

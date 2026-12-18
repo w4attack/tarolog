@@ -4,11 +4,13 @@ import { strings } from './i18n/strings'
 import { CatalogPage } from './pages/CatalogPage'
 import { SpreadDetailPage } from './pages/SpreadDetailPage'
 import { HistoryListPage, HistoryReadingPage } from './pages/HistoryPage'
+import { FavoritesPage } from './pages/FavoritesPage'
 import { NotFound } from './ui/NotFound'
 import type { CatalogSource } from './catalog/data'
 import type { HistoryApi } from './api/history'
 import type { PurchaseApi } from './api/purchase'
 import type { WeeklyApi } from './api/weekly'
+import type { FavoritesApi } from './api/favorites'
 
 function Header() {
   const { lang, setLang } = useLang()
@@ -27,6 +29,7 @@ function Header() {
     >
       <strong>{t.appTitle}</strong>
       <nav style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+        <Link to="/favorites">{t.favTitle}</Link>
         <Link to="/history">{t.historyTitle}</Link>
         <button type="button" aria-label={next.toUpperCase()} onClick={() => setLang(next)}>
           {next.toUpperCase()}
@@ -41,10 +44,18 @@ interface AppRoutesProps {
   history?: HistoryApi
   purchase?: PurchaseApi
   weekly?: WeeklyApi
+  favorites?: FavoritesApi
   signedIn?: boolean
 }
 
-export function AppRoutes({ source, history, purchase, weekly, signedIn = false }: AppRoutesProps = {}) {
+export function AppRoutes({
+  source,
+  history,
+  purchase,
+  weekly,
+  favorites,
+  signedIn = false,
+}: AppRoutesProps = {}) {
   return (
     <>
       <Header />
@@ -54,11 +65,21 @@ export function AppRoutes({ source, history, purchase, weekly, signedIn = false 
           <Route
             path="/spread/:key"
             element={
-              <SpreadDetailPage source={source} signedIn={signedIn} purchase={purchase} weekly={weekly} />
+              <SpreadDetailPage
+                source={source}
+                signedIn={signedIn}
+                purchase={purchase}
+                weekly={weekly}
+                favorites={favorites}
+              />
             }
           />
           <Route path="/history" element={<HistoryListPage history={history} signedIn={signedIn} />} />
-          <Route path="/history/:id" element={<HistoryReadingPage history={history} signedIn={signedIn} />} />
+          <Route
+            path="/history/:id"
+            element={<HistoryReadingPage history={history} signedIn={signedIn} favorites={favorites} />}
+          />
+          <Route path="/favorites" element={<FavoritesPage favorites={favorites} signedIn={signedIn} />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
