@@ -43,6 +43,7 @@ export interface Strings {
   starsEmpty: string
   starsSignIn: string
   starsError: string
+  langSwitchAria: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -89,6 +90,7 @@ export const strings: Record<Lang, Strings> = {
     starsEmpty: 'Движений пока нет.',
     starsSignIn: 'Войдите, чтобы увидеть профиль.',
     starsError: 'Не удалось загрузить звёзды.',
+    langSwitchAria: 'Сменить язык',
   },
   en: {
     appTitle: 'Tarolog',
@@ -133,5 +135,6 @@ export const strings: Record<Lang, Strings> = {
     starsEmpty: 'No entries yet.',
     starsSignIn: 'Sign in to see your profile.',
     starsError: 'Could not load stars.',
+    langSwitchAria: 'Change language',
   },
 }

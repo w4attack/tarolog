@@ -146,10 +146,11 @@ describe('spread catalog UI (T-030)', () => {
     expect(screen.getByText('Страница не найдена')).toBeTruthy()
   })
 
-  it('switches language via the header toggle', () => {
+  it('switches language via the header menu (T-037 default mode)', () => {
     renderWith(<AppRoutes source={sourceWith()} />)
     expect(screen.getByText('Три карты')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'EN' }))
+    fireEvent.click(screen.getByTestId('lang-switcher'))
+    fireEvent.click(screen.getByTestId('lang-option-en'))
     expect(screen.getByText('Three-Card')).toBeTruthy()
     expect(screen.queryByText('Три карты')).toBeNull()
   })

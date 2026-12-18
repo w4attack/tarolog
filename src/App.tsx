@@ -1,5 +1,5 @@
 import { HashRouter, Link, Route, Routes } from 'react-router-dom'
-import { LangProvider, useLang, type Lang } from './i18n/lang'
+import { LangProvider, useLang } from './i18n/lang'
 import { strings } from './i18n/strings'
 import { CatalogPage } from './pages/CatalogPage'
 import { SpreadDetailPage } from './pages/SpreadDetailPage'
@@ -7,6 +7,7 @@ import { HistoryListPage, HistoryReadingPage } from './pages/HistoryPage'
 import { FavoritesPage } from './pages/FavoritesPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { NotFound } from './ui/NotFound'
+import { LangSwitcher } from './ui/LangSwitcher'
 import type { CatalogSource } from './catalog/data'
 import type { HistoryApi } from './api/history'
 import type { PurchaseApi } from './api/purchase'
@@ -15,9 +16,8 @@ import type { FavoritesApi } from './api/favorites'
 import type { StarsApi } from './api/stars'
 
 function Header() {
-  const { lang, setLang } = useLang()
+  const { lang } = useLang()
   const t = strings[lang]
-  const next: Lang = lang === 'ru' ? 'en' : 'ru'
   return (
     <header
       style={{
@@ -34,9 +34,7 @@ function Header() {
         <Link to="/profile">{t.profileTitle}</Link>
         <Link to="/favorites">{t.favTitle}</Link>
         <Link to="/history">{t.historyTitle}</Link>
-        <button type="button" aria-label={next.toUpperCase()} onClick={() => setLang(next)}>
-          {next.toUpperCase()}
-        </button>
+        <LangSwitcher />
       </nav>
     </header>
   )
