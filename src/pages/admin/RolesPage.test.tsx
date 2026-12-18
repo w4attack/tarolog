@@ -61,7 +61,7 @@ function actionIds(container: HTMLElement): string[] {
 
 describe('RolesPage: states and safe defaults (T-051)', () => {
   it('renders the root and a loading state while users load', () => {
-    const api = makeApi({ listUsers: vi.fn(() => new Promise(() => {})) })
+    const api = makeApi({ listUsers: vi.fn(() => new Promise<never>(() => {})) })
     renderPage({ api })
     expect(screen.getByTestId('roles-page')).toBeTruthy()
     expect(screen.getByTestId('roles-loading').textContent).toContain('Загрузка')
@@ -186,7 +186,7 @@ describe('RolesPage: search, save and errors (T-051)', () => {
     await screen.findByTestId('role-user-u-user')
 
     const search = screen.getByLabelText('Поиск пользователей') as HTMLInputElement
-    fireEvent.change(search, { target: { value: 'ALEX@' } })
+    fireEvent.change(search, { target: { value: 'ADMIN' } })
     expect(screen.queryByTestId('role-user-u-user')).toBeNull()
     expect(screen.getByTestId('role-user-u-admin')).toBeTruthy()
     expect(screen.getByTestId('role-user-u-admin2')).toBeTruthy()

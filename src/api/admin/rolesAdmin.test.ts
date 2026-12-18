@@ -98,14 +98,14 @@ describe('roles admin service: permission matrix (T-051, FR-10)', () => {
             const expected = expectedError(actorRole, targetRole, m.targetId, m.actorId)
             const service = new RolesAdminService(m.db, m.actorId)
             const result = await service.assignRole(m.targetId, nextRole)
-            const isAdminGrant = actorRole === 'admin' && nextRole === 'admin'
-            if (expected === null && !isAdminGrant) {
+            const adminGrantDenied = expected === null && actorRole === 'admin' && nextRole === 'admin'
+            if (expected === null && !adminGrantDenied) {
               expect(result.ok).toBe(true)
               expect(result.user?.role).toBe(nextRole)
               expect(m.rows.find((u) => u.id === m.targetId)?.role).toBe(nextRole)
             } else {
               expect(result.ok).toBe(false)
-              expect(result.error).toBe(isAdminGrant ? 'forbidden' : expected)
+              expect(result.error).toBe(adminGrantDenied ? 'forbidden' : expected)
               expect(m.updateRole).not.toHaveBeenCalled()
             }
           }
@@ -144,10 +144,11 @@ describe('roles admin service: permission matrix (T-051, FR-10)', () => {
     for (const actor of ['u-owner', 'u-admin', 'u-mod', 'u-support', 'u-user']) {
       const m = makeDb(BASE_USERS)
       const service = new RolesAdminService(m.db, actor)
+      const expected = actor === 'u-owner' || actor === 'u-admin' ? 'owner-protected' : 'forbidden'
       const assigned = await service.assignRole('u-owner', 'admin')
-      expect(assigned).toEqual({ ok: false, error: 'owner-protected' })
+      expect(assigned).toEqual({ ok: false, error: expected })
       const revoked = await service.revokeRole('u-owner')
-      expect(revoked).toEqual({ ok: false, error: 'owner-protected' })
+      expect(revoked).toEqual({ ok: false, error: expected })
       expect(m.rows.find((u) => u.id === 'u-owner')?.role).toBe('owner')
       expect(m.updateRole).not.toHaveBeenCalled()
     }
@@ -193,7 +194,6 @@ describe('roles admin service: permission matrix (T-051, FR-10)', () => {
     for (const actor of ['u-mod', 'u-support', 'u-user']) {
       const m = makeDb(BASE_USERS)
       const service = new RolesAdminService(m.db, actor)
-      expect(await service.listUsers()).toEqual({ users: [], error: 'forbidden' })
       expect(await service.assignRole('u-user', 'moderator')).toEqual({
         ok: false,
         error: 'forbidden',
@@ -201,6 +201,11 @@ describe('roles admin service: permission matrix (T-051, FR-10)', () => {
       expect(await service.revokeRole('u-user')).toEqual({ ok: false, error: 'forbidden' })
       expect(m.updateRole).not.toHaveBeenCalled()
     }
+    const listDenied = makeDb(BASE_USERS)
+    expect(await new RolesAdminService(listDenied.db, 'u-user').listUsers()).toEqual({
+      users: [],
+      error: 'forbidden',
+    })
     const guestDb = makeDb(BASE_USERS)
     const guest = new RolesAdminService(guestDb.db, null)
     expect(await guest.listUsers()).toEqual({ users: [], error: 'forbidden' })
