@@ -17,6 +17,15 @@ const DRAW_A: SpreadDraw = {
   ],
 }
 
+const DRAW_B: SpreadDraw = {
+  spreadKey: 'three-card',
+  cards: [
+    { cardKey: 'major-03-empress', orientation: 'upright' },
+    { cardKey: 'major-04-emperor', orientation: 'upright' },
+    { cardKey: 'major-05-hierophant', orientation: 'reversed' },
+  ],
+}
+
 function makeHistory(overrides: Partial<HistoryApi> = {}): HistoryApi {
   return {
     saveReading: vi.fn().mockResolvedValue({ ok: true, id: 'r1' }),
@@ -99,5 +108,53 @@ describe('consultant UI (T-040)', () => {
     expect(input.cards).toHaveLength(3)
     expect(input.cards[0]).toEqual({ positionIndex: 1, cardKey: 'major-00-fool', orientation: 'upright' })
     expect(await screen.findByTestId('consultant-saved')).toBeTruthy()
+  })
+})
+
+describe('consultant edge cases (T-041)', () => {
+  it('shows an empty-question hint and still allows drawing (AC-6.3)', () => {
+    renderConsultant({ drawFn: () => DRAW_A })
+    expect(screen.getByTestId('consultant-empty-hint').textContent).toContain('Вопрос необязателен')
+    fireEvent.change(screen.getByLabelText('Ваш вопрос'), { target: { value: 'Мой вопрос' } })
+    expect(screen.queryByTestId('consultant-empty-hint')).toBeNull()
+    fireEvent.change(screen.getByLabelText('Ваш вопрос'), { target: { value: '' } })
+    expect(screen.getByTestId('consultant-empty-hint')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Сделать расклад' }))
+    expect(screen.getByTestId('reading-entries').querySelectorAll('li')).toHaveLength(3)
+    expect(screen.queryByTestId('consultant-question')).toBeNull()
+  })
+
+  it('limits the question to 300 characters (schema readings.question)', () => {
+    renderConsultant()
+    const input = screen.getByLabelText('Ваш вопрос') as HTMLTextAreaElement
+    expect(input.getAttribute('maxlength')).toBe('300')
+    fireEvent.change(input, { target: { value: 'а'.repeat(301) } })
+    expect((screen.getByLabelText('Ваш вопрос') as HTMLTextAreaElement).value).toHaveLength(300)
+  })
+
+  it('repeated draws redraw with new cards and reset the saved state', async () => {
+    const drawFn = vi.fn().mockReturnValueOnce(DRAW_A).mockReturnValueOnce(DRAW_B)
+    const history = makeHistory()
+    renderConsultant({ history, drawFn })
+    fireEvent.click(screen.getByRole('button', { name: 'Сделать расклад' }))
+    expect(screen.getByText('Шут')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Сохранить в историю' }))
+    await screen.findByTestId('consultant-saved')
+    fireEvent.click(screen.getByRole('button', { name: 'Ещё раз' }))
+    expect(drawFn).toHaveBeenCalledTimes(2)
+    expect(screen.getByText('Императрица')).toBeTruthy()
+    expect(screen.queryByText('Шут')).toBeNull()
+    expect(screen.queryByTestId('consultant-saved')).toBeNull()
+    expect(history.saveReading).toHaveBeenCalledTimes(1)
+  })
+
+  it('a guest clicking save sees a sign-in hint without any API call', () => {
+    const history = makeHistory()
+    renderConsultant({ history, signedIn: false, drawFn: () => DRAW_A })
+    fireEvent.click(screen.getByRole('button', { name: 'Сделать расклад' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Сохранить в историю' }))
+    expect(screen.getByTestId('consultant-signin').textContent).toContain('Войдите, чтобы сохранять расклады.')
+    expect(history.saveReading).not.toHaveBeenCalled()
+    expect(screen.queryByTestId('consultant-saved')).toBeNull()
   })
 })

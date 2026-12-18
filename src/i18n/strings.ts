@@ -51,6 +51,8 @@ export interface Strings {
   consultantSave: string
   consultantSaved: string
   consultantSaveError: string
+  consultantQuestionHint: string
+  consultantSignIn: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -105,6 +107,8 @@ export const strings: Record<Lang, Strings> = {
     consultantSave: 'Сохранить в историю',
     consultantSaved: 'Расклад сохранён в истории.',
     consultantSaveError: 'Не удалось сохранить расклад.',
+    consultantQuestionHint: 'Вопрос необязателен, но с вопросом расклад точнее.',
+    consultantSignIn: 'Войдите, чтобы сохранять расклады.',
   },
   en: {
     appTitle: 'Tarolog',
@@ -157,5 +161,7 @@ export const strings: Record<Lang, Strings> = {
     consultantSave: 'Save to history',
     consultantSaved: 'Reading saved to your history.',
     consultantSaveError: 'Could not save the reading.',
+    consultantQuestionHint: 'The question is optional, but a question makes the reading more focused.',
+    consultantSignIn: 'Sign in to save readings.',
   },
 }

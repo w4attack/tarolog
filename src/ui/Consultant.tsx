@@ -11,6 +11,9 @@ import './reading.css'
 /** Canonical card counts the consultant offers (map to canonical spreads). */
 export const CONSULTANT_CARD_COUNTS = [1, 3, 7, 10] as const
 
+/** Same limit as the `readings.question` column check in the schema. */
+export const CONSULTANT_QUESTION_MAX = 300
+
 const COUNT_TO_SPREAD: Record<number, string> = {
   1: 'single-pull',
   3: 'three-card',
@@ -40,6 +43,7 @@ export function Consultant({ history, signedIn = false, drawFn = defaultDrawFn }
   const [drawnQuestion, setDrawnQuestion] = useState('')
   const [saved, setSaved] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [prompted, setPrompted] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const reading = draw ? buildReading(draw, lang) : null
@@ -48,11 +52,16 @@ export function Consultant({ history, signedIn = false, drawFn = defaultDrawFn }
     setDraw(drawFn(cardCount))
     setDrawnQuestion(question.trim())
     setSaved(false)
+    setPrompted(false)
     setError(null)
   }
 
   async function handleSave() {
-    if (!draw || saving || !signedIn) return
+    if (!draw || saving) return
+    if (!signedIn) {
+      setPrompted(true)
+      return
+    }
     if (!history) {
       setError(t.consultantSaveError)
       return
@@ -85,11 +94,13 @@ export function Consultant({ history, signedIn = false, drawFn = defaultDrawFn }
           <textarea
             rows={3}
             value={question}
+            maxLength={CONSULTANT_QUESTION_MAX}
             placeholder={t.consultantQuestionPlaceholder}
-            onChange={(event) => setQuestion(event.target.value)}
+            onChange={(event) => setQuestion(event.target.value.slice(0, CONSULTANT_QUESTION_MAX))}
           />
         </label>
       </p>
+      {question.trim() === '' && <p data-testid="consultant-empty-hint">{t.consultantQuestionHint}</p>}
       <p>
         <label>
           {t.consultantCountLabel}
@@ -118,6 +129,7 @@ export function Consultant({ history, signedIn = false, drawFn = defaultDrawFn }
           <button type="button" disabled={saving} onClick={handleSave}>
             {t.consultantSave}
           </button>
+          {prompted && <span data-testid="consultant-signin"> {t.consultantSignIn}</span>}
           {saved && <p data-testid="consultant-saved">{t.consultantSaved}</p>}
         </div>
       )}
