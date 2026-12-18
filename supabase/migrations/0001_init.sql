@@ -48,7 +48,7 @@ begin
     raise exception 'Owner cannot be demoted';
   end if;
   if tg_op in ('INSERT', 'UPDATE') and new.role = 'owner'
-     and not exists (select 1 from profiles p where p.role = 'owner' and p.id = new.id) then
+     and exists (select 1 from profiles p where p.role = 'owner' and p.id <> new.id) then
     raise exception 'Only one owner account is allowed';
   end if;
   return new;
@@ -58,6 +58,12 @@ $$;
 create trigger prevent_owner_demotion
   before update or delete on profiles
   for each row execute function prevent_owner_demotion();
+
+create trigger prevent_owner_insert
+  before insert on profiles
+  for each row execute function prevent_owner_demotion();
+
+create unique index profiles_single_owner_idx on profiles (role) where role = 'owner';
 
 -- Clients may only write their own profile and only non-privileged columns.
 revoke insert on profiles from anon, authenticated;

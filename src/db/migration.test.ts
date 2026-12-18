@@ -78,6 +78,12 @@ describe('schema + RLS migration (T-020)', () => {
     expect(sql).toMatch(/prevent_owner_demotion\(\)/i)
   })
 
+  it('enforces a single owner on INSERT too (trigger + partial unique index) (T-912)', () => {
+    expect(sql).toMatch(/before insert on profiles/i)
+    expect(sql).toMatch(/create unique index[^;]*\bon profiles\b[^;]*where[^;]*\brole\s*=\s*'owner'/i)
+    expect(sql).not.toMatch(/p\.id\s*=\s*new\.id/i)
+  })
+
   it('anonymous guest cannot read private tables (no anon-granting open policy)', () => {
     // Every select policy on a private table must include a restrictive predicate:
     // auth.uid() equality or staff role check — never unconditional.
