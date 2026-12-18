@@ -22,6 +22,11 @@ export interface Strings {
   purchaseConfirm: string
   purchaseError: string
   purchaseLoading: string
+  weeklyFree: string
+  weeklyPending: string
+  weeklyUsed: string
+  weeklyClaimed: string
+  weeklyError: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -47,6 +52,11 @@ export const strings: Record<Lang, Strings> = {
     purchaseConfirm: 'Расклад разблокирован — можно делать.',
     purchaseError: 'Не удалось оформить покупку. Попробуйте ещё раз.',
     purchaseLoading: 'Загрузка…',
+    weeklyFree: 'Бесплатно на этой неделе',
+    weeklyPending: 'Активируем…',
+    weeklyUsed: 'Бесплатный доступ активирован — можно делать расклад.',
+    weeklyClaimed: 'Бесплатный доступ на этой неделе уже использован. Следующий сброс: ',
+    weeklyError: 'Не удалось активировать бесплатный доступ.',
   },
   en: {
     appTitle: 'Tarolog',
@@ -70,5 +80,10 @@ export const strings: Record<Lang, Strings> = {
     purchaseConfirm: 'Spread unlocked — you can draw now.',
     purchaseError: 'Purchase failed. Try again.',
     purchaseLoading: 'Loading…',
+    weeklyFree: 'Free this week',
+    weeklyPending: 'Claiming…',
+    weeklyUsed: 'Free access activated — you can draw now.',
+    weeklyClaimed: 'The weekly free access is already used. Next reset: ',
+    weeklyError: 'Could not activate the free access.',
   },
 }

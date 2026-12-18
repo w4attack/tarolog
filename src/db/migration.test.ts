@@ -102,4 +102,15 @@ describe('schema + RLS migration (T-020)', () => {
     expect(p).toMatch(/o\.spread_key\s*=\s*entitlements\.spread_key/i)
     expect(p).toMatch(/o\.status\s*=\s*'paid'/i)
   })
+
+  it('weekly claim insert is owner-only and atomic on (user_id, week_start) (T-034)', () => {
+    const policy = sql.match(/create policy "weekly_claims: owner insert"[^;]*;/i)
+    expect(policy, 'missing weekly_claims owner insert policy').not.toBeNull()
+    const p = policy![0]
+    expect(p).toMatch(/for insert/i)
+    expect(p).toMatch(/with check/i)
+    expect(p).toMatch(/auth\.uid\(\)\s*=\s*user_id/i)
+    // atomicity: the primary key makes a second claim in the same week a unique violation
+    expect(sql).toMatch(/create table weekly_claims[\s\S]*?primary key \(user_id, week_start\)/i)
+  })
 })

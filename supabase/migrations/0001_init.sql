@@ -352,9 +352,15 @@ create policy "entitlements: staff read"
     where p.id = auth.uid() and p.role in ('owner', 'admin', 'moderator')
   ));
 
--- weekly_claims: owner reads own claims; the atomic claim runs server-side later.
+-- weekly_claims: owner reads own claims; the owner inserts their own claim.
+-- Atomicity comes from the primary key (user_id, week_start): a second
+-- insert in the same week fails with a unique violation and is treated as
+-- a blocked claim (FR-8, AC-8.2/8.3).
 create policy "weekly_claims: own rows"
   on weekly_claims for select using (auth.uid() = user_id);
+create policy "weekly_claims: owner insert"
+  on weekly_claims for insert
+  with check (auth.uid() = user_id);
 create policy "weekly_claims: staff read"
   on weekly_claims for select
   using (exists (
