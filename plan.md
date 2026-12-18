@@ -169,13 +169,42 @@
 
 ## Parallel work map (orchestration waves — autopilot, Owner approved 2026-12-18)
 > Each wave = parallel subagents in isolated worktrees; lead merges, runs the full suite, tags milestone ends. Shared files (`src/App.tsx`, `src/i18n/strings.ts`) stay append-only in children.
+> Each job owns ONLY its listed files. Delegate run limit ≈10 min → commit early, resume if cut.
 
-| Wave | Tasks (parallel) | Touch | After |
+### Fine-grained split (fine jobs, file ownership)
+| Job | Task | Own files (only these) | Depends on |
 |---|---|---|---|
-| W1 | T-040+T-041 (Consultant) ∥ T-050 (Admin shell) | consultant UI vs admin shell | — |
-| W2 | T-051, T-052, T-053, T-056 (admin pages) | each its own admin page | T-050 merged |
-| W3 | T-054+T-055 ∥ T-057 ∥ T-058+T-059 | content/log/stats | W2 merged |
-| W4 | T-060 → T-061 → T-062 → T-063 → T-064 | theme/i18n/responsive (G4: applies after all UI) | W3 merged |
-| W5 | T-900, T-910, T-930 (T-920 = separate review chat) | M7 polish | W4 merged |
+| W1a Consultant | T-040+T-041 | `src/pages/ConsultantPage.tsx`, `src/ui/Consultant*.tsx`, `src/ui/consultant.test.tsx` | — |
+| W1b Admin shell + RBAC | T-050 | `src/api/roles*`, `src/ui/StaffGuard.tsx`, `src/ui/Forbidden.tsx`, `src/ui/admin/*` | — |
+| W1c Theme system | T-060 | `src/theme/*`, `src/ui/ThemeToggle*.tsx`, theme CSS | — |
+| W1d Audit (read-only) | T-910 | none | — |
+| W2a Role management | T-051 | `src/api/admin/roles-mgmt*`, `src/pages/admin/RolesPage*` | T-050 |
+| W2b Users management | T-052 | `src/api/admin/users*`, `src/pages/admin/UsersPage*` | T-050 |
+| W2c Manual grant | T-053 | `src/api/admin/grants*`, `src/pages/admin/GrantPage*` | T-050 |
+| W2d Pricing & subscription config | T-056 | `src/api/admin/pricing*`, `src/pages/admin/PricingPage*` | T-050 |
+| W2e Stats dashboard | T-058 | `src/api/admin/stats*`, `src/pages/admin/StatsPage*` | T-050 |
+| W3a Meanings/content editor | T-054a | `src/api/admin/content*`, `src/pages/admin/ContentPage*` | T-050 |
+| W3b Spreads active + price labels | T-054b | `src/api/admin/spreads-admin*`, `src/pages/admin/SpreadsAdminPage*` | T-050 |
+| W3c Toggles + greyed states + lang-switcher mode | T-055 | `src/api/admin/toggles*`, `src/pages/admin/TogglesPage*`, feature-flag UI | T-054, T-037 |
+| W3d Transactions log | T-057 | `src/api/admin/transactions*`, `src/pages/admin/TransactionsPage*` | T-053, T-036 |
+| W3e CSV export | T-059 | `src/ui/csv*` | T-058 |
+| W4a i18n infra/fallback | T-061 | `src/i18n/*` | T-060 |
+| W4b Translation pass | T-062 | `src/i18n/strings.ts` + screen strings | T-061 |
+| W4c Responsive pass | T-063 | CSS/screens | T-061 |
+| W4d Visual verification (lead browser) | T-064 | `artifacts/` | T-063 |
+| W5a Edge sweep: engine/content/i18n | T-900a | new `*.edge.test.ts` | can start now |
+| W5b Edge sweep: api services | T-900b | new `*.edge.test.ts` | can start now |
+| W5c Edge sweep: UI screens | T-900c | new `*.edge.test.tsx` | can start now |
+| W5d Edge sweep part 2 (new UI/admin) | T-900d | new tests | all UI |
+| W5e Final hygiene / Lighthouse / README | T-910, T-930, T-940 | docs | all |
+
+### Wave overview
+| Wave | Jobs (parallel) | After |
+|---|---|---|
+| W1 | W1a, W1b, W1c, W1d | — |
+| W2 | W2a, W2b, W2c, W2d, W2e | T-050 merged |
+| W3 | W3a, W3b, W3c, W3d, W3e | W2 merged |
+| W4 | W4a → W4b, W4c → W4d | W3 merged |
+| W5 | W5a, W5b, W5c (now) → W5d, W5e | all UI |
 
 Old map (historical): G1 content T-011/T-012/T-022 ✅ | G2 user UI T-030..T-035 ✅ | G3 admin T-051..T-057 → W2/W3 | G4 theme/i18n → W4
