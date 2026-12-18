@@ -50,7 +50,9 @@ describe('admin users page (T-052)', () => {
   })
 
   it('shows a loading state while users are being fetched', () => {
-    const pending = makeApi({ listUsers: vi.fn(() => new Promise(() => {})) })
+    const pending = makeApi({
+      listUsers: vi.fn(() => new Promise<{ rows: AdminUser[] }>(() => {})),
+    })
     renderPage({ api: pending })
     expect(screen.getByText('Загрузка…')).toBeTruthy()
   })
