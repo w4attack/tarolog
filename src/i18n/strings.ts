@@ -109,6 +109,23 @@ export interface Strings {
   adminStatsUnavailable: string
   adminStatsForbiddenHint: string
   adminStatsAsOf: string
+  adminUsersTitle: string
+  adminUsersSearchLabel: string
+  adminUsersSearchPlaceholder: string
+  adminUsersLoading: string
+  adminUsersEmpty: string
+  adminUsersError: string
+  adminUsersNoApi: string
+  adminUsersActionError: string
+  adminUsersBlocked: string
+  adminUsersActive: string
+  adminUsersBlock: string
+  adminUsersUnblock: string
+  adminUsersRoleOwner: string
+  adminUsersRoleAdmin: string
+  adminUsersRoleModerator: string
+  adminUsersRoleSupport: string
+  adminUsersRoleUser: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -221,6 +238,23 @@ export const strings: Record<Lang, Strings> = {
     adminStatsUnavailable: 'Статистика недоступна: нет подключения к данным.',
     adminStatsForbiddenHint: 'Статистика доступна ролям владельца, администратора и модератора.',
     adminStatsAsOf: 'По состоянию на',
+    adminUsersTitle: 'Пользователи',
+    adminUsersSearchLabel: 'Поиск по имени или email',
+    adminUsersSearchPlaceholder: 'Имя или email',
+    adminUsersLoading: 'Загрузка…',
+    adminUsersEmpty: 'Пользователи не найдены.',
+    adminUsersError: 'Не удалось загрузить пользователей.',
+    adminUsersNoApi: 'Сервис управления пользователями не подключён.',
+    adminUsersActionError: 'Не удалось изменить статус пользователя.',
+    adminUsersBlocked: 'Заблокирован',
+    adminUsersActive: 'Активен',
+    adminUsersBlock: 'Заблокировать',
+    adminUsersUnblock: 'Разблокировать',
+    adminUsersRoleOwner: 'Владелец',
+    adminUsersRoleAdmin: 'Администратор',
+    adminUsersRoleModerator: 'Модератор',
+    adminUsersRoleSupport: 'Поддержка',
+    adminUsersRoleUser: 'Пользователь',
   },
   en: {
     appTitle: 'Tarolog',
@@ -331,5 +365,22 @@ export const strings: Record<Lang, Strings> = {
     adminStatsUnavailable: 'Stats unavailable: no data connection.',
     adminStatsForbiddenHint: 'Stats are available to owner, admin and moderator roles.',
     adminStatsAsOf: 'As of',
+    adminUsersTitle: 'Users',
+    adminUsersSearchLabel: 'Search by name or email',
+    adminUsersSearchPlaceholder: 'Name or email',
+    adminUsersLoading: 'Loading…',
+    adminUsersEmpty: 'No users found.',
+    adminUsersError: 'Could not load users.',
+    adminUsersNoApi: 'User management service is not connected.',
+    adminUsersActionError: 'Could not change the user status.',
+    adminUsersBlocked: 'Blocked',
+    adminUsersActive: 'Active',
+    adminUsersBlock: 'Block',
+    adminUsersUnblock: 'Unblock',
+    adminUsersRoleOwner: 'Owner',
+    adminUsersRoleAdmin: 'Admin',
+    adminUsersRoleModerator: 'Moderator',
+    adminUsersRoleSupport: 'Support',
+    adminUsersRoleUser: 'User',
   },
 }
