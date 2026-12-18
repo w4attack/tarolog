@@ -32,13 +32,26 @@ export function SpreadDetail({ spread, signedIn = false, purchase, weekly, favor
   const [buying, setBuying] = useState(false)
   const [claiming, setClaiming] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [retry, setRetry] = useState<{ run: () => void } | null>(null)
   const [unlockedNow, setUnlockedNow] = useState(false)
+  const [purchaseAttempt, setPurchaseAttempt] = useState(0)
+  const [weeklyAttempt, setWeeklyAttempt] = useState(0)
 
   const checking = canBuy && (!purchaseChecked || !weeklyChecked)
+
+  function retryChecks() {
+    setError(null)
+    setRetry(null)
+    setPurchaseChecked(false)
+    setWeeklyChecked(!weekly)
+    setPurchaseAttempt((attempt) => attempt + 1)
+    if (weekly) setWeeklyAttempt((attempt) => attempt + 1)
+  }
 
   useEffect(() => {
     setUnlockedNow(false)
     setError(null)
+    setRetry(null)
     setEntitled(false)
     setWeeklyState(null)
     setPurchaseChecked(!purchase)
@@ -59,11 +72,13 @@ export function SpreadDetail({ spread, signedIn = false, purchase, weekly, favor
         if (cancelled) return
         setEntitled(false)
         setPurchaseChecked(true)
+        setError(t.uxNetworkError)
+        setRetry({ run: retryChecks })
       })
     return () => {
       cancelled = true
     }
-  }, [canBuy, purchase, spread.key])
+  }, [canBuy, purchase, spread.key, purchaseAttempt])
 
   useEffect(() => {
     if (!canBuy || !weekly) return
@@ -79,27 +94,42 @@ export function SpreadDetail({ spread, signedIn = false, purchase, weekly, favor
         if (cancelled) return
         setWeeklyState({ status: 'not-eligible' })
         setWeeklyChecked(true)
+        setError(t.uxNetworkError)
+        setRetry({ run: retryChecks })
       })
     return () => {
       cancelled = true
     }
-  }, [canBuy, weekly, spread.key])
+  }, [canBuy, weekly, spread.key, weeklyAttempt])
 
   async function handleBuy() {
     if (!purchase || !price || buying || claiming) return
     setBuying(true)
     setError(null)
-    const result = await purchase.purchase({
-      spreadKey: spread.key,
-      amount: price.amount,
-      currency: price.currency,
-    })
-    setBuying(false)
-    if (result.status === 'unlocked') {
-      setEntitled(true)
-      setUnlockedNow(true)
-    } else {
-      setError(result.error ?? t.purchaseError)
+    setRetry(null)
+    const retryBuy = () => {
+      setError(null)
+      setRetry(null)
+      void handleBuy()
+    }
+    try {
+      const result = await purchase.purchase({
+        spreadKey: spread.key,
+        amount: price.amount,
+        currency: price.currency,
+      })
+      if (result.status === 'unlocked') {
+        setEntitled(true)
+        setUnlockedNow(true)
+      } else {
+        setError(result.error ?? t.purchaseError)
+        setRetry({ run: retryBuy })
+      }
+    } catch {
+      setError(t.uxNetworkError)
+      setRetry({ run: retryBuy })
+    } finally {
+      setBuying(false)
     }
   }
 
@@ -107,19 +137,32 @@ export function SpreadDetail({ spread, signedIn = false, purchase, weekly, favor
     if (!weekly || buying || claiming) return
     setClaiming(true)
     setError(null)
-    const result = await weekly.claim(spread.key)
-    setClaiming(false)
-    if (result.status === 'claimed') {
-      setWeeklyState({ status: 'claimed', nextResetAt: result.nextResetAt })
-      setUnlockedNow(true)
-    } else if (result.status === 'blocked') {
-      setWeeklyState(
-        result.reason === 'not-eligible'
-          ? { status: 'not-eligible' }
-          : { status: 'spent', nextResetAt: result.nextResetAt },
-      )
-    } else {
-      setError(result.error ?? t.weeklyError)
+    setRetry(null)
+    const retryClaim = () => {
+      setError(null)
+      setRetry(null)
+      void handleClaim()
+    }
+    try {
+      const result = await weekly.claim(spread.key)
+      if (result.status === 'claimed') {
+        setWeeklyState({ status: 'claimed', nextResetAt: result.nextResetAt })
+        setUnlockedNow(true)
+      } else if (result.status === 'blocked') {
+        setWeeklyState(
+          result.reason === 'not-eligible'
+            ? { status: 'not-eligible' }
+            : { status: 'spent', nextResetAt: result.nextResetAt },
+        )
+      } else {
+        setError(result.error ?? t.weeklyError)
+        setRetry({ run: retryClaim })
+      }
+    } catch {
+      setError(t.uxNetworkError)
+      setRetry({ run: retryClaim })
+    } finally {
+      setClaiming(false)
     }
   }
 
@@ -136,6 +179,19 @@ export function SpreadDetail({ spread, signedIn = false, purchase, weekly, favor
     gate = (
       <div>
         {error && <p role="alert">{error}</p>}
+        {error && retry && (
+          <button
+            type="button"
+            onClick={() => {
+              const action = retry
+              setError(null)
+              setRetry(null)
+              action.run()
+            }}
+          >
+            {t.uxRetry}
+          </button>
+        )}
         {weeklyState?.status === 'spent' && (
           <p>
             {t.weeklyClaimed}

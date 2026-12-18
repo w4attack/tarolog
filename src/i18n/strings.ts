@@ -69,6 +69,12 @@ export interface Strings {
   adminNavPricing: string
   adminNavTransactions: string
   adminNavStats: string
+  uxRetry: string
+  uxBackCatalog: string
+  uxCatalogEmptyAction: string
+  uxLedgerEmptyHint: string
+  uxReadingUnavailable: string
+  uxNetworkError: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -141,6 +147,12 @@ export const strings: Record<Lang, Strings> = {
     adminNavPricing: 'Цены',
     adminNavTransactions: 'Транзакции',
     adminNavStats: 'Статистика',
+    uxRetry: 'Повторить',
+    uxBackCatalog: 'К каталогу',
+    uxCatalogEmptyAction: 'Открыть Консультанта',
+    uxLedgerEmptyHint: 'Звёзды появятся здесь после первых начислений.',
+    uxReadingUnavailable: 'Расклад больше недоступен — прочтение не удалось восстановить.',
+    uxNetworkError: 'Не удалось подключиться. Проверьте соединение и попробуйте ещё раз.',
   },
   en: {
     appTitle: 'Tarolog',
@@ -211,5 +223,11 @@ export const strings: Record<Lang, Strings> = {
     adminNavPricing: 'Pricing',
     adminNavTransactions: 'Transactions',
     adminNavStats: 'Stats',
+    uxRetry: 'Retry',
+    uxBackCatalog: 'Back to catalog',
+    uxCatalogEmptyAction: 'Open the Consultant',
+    uxLedgerEmptyHint: 'Stars will appear here once issued.',
+    uxReadingUnavailable: 'This spread is no longer available — the reading could not be restored.',
+    uxNetworkError: 'Could not connect. Check your connection and try again.',
   },
 }

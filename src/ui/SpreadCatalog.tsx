@@ -11,7 +11,10 @@ export function SpreadCatalog({ spreads }: { spreads: CatalogSpread[] }) {
     <section data-testid="catalog">
       <h1>{t.catalogTitle}</h1>
       {spreads.length === 0 ? (
-        <p>{t.empty}</p>
+        <>
+          <p>{t.empty}</p>
+          <Link to="/consultant">{t.uxCatalogEmptyAction}</Link>
+        </>
       ) : (
         <ul>
           {spreads.map((spread) => (
