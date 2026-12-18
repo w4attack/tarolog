@@ -54,10 +54,11 @@ function renderPage({
 }
 
 describe('StatsPage (T-058)', () => {
-  it('renders the root container and title', () => {
+  it('renders the root container and title', async () => {
     renderPage({ api: apiFor() })
     expect(screen.getByTestId('stats-page')).toBeTruthy()
     expect(screen.getByText(strings.ru.adminStatsTitle)).toBeTruthy()
+    expect(await screen.findByTestId('stats-revenue-value')).toBeTruthy()
   })
 
   it.each<[string, Role | null]>([
