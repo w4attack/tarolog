@@ -4,8 +4,8 @@
 ## Current state
 - Project: Tarolog | Phase: W1 complete & merged (M4 done, T-050 shell, T-060 theme, audit fixes) | Autonomy: **C (autopilot, Owner approved 2026-12-18)**
 - Current milestone: M4 (done, tag `stable-M4` with docs commit) | Current task: W2 in flight — 7 worktree subagents (T-051, T-052, T-053, T-056, T-058, T-913, T-916) + T-900b resumed in its worktree
-- Last commit: `33cf433` (test align) + docs commit | Last stable tag: stable-M4
-- Tests: 354 passing (44 files); typecheck and build pass
+- Last commit: `8089617` (merge T-913) | Last stable tag: stable-M4
+- Tests: 390 passing (49 files); typecheck and build pass
 - Merge/commit log since M3: T-911 `4279cbf`, T-912 `9f8a408`, T-040/T-041 merge `09682cf` (base `4e65822`,`3bc73cf`), T-060 merge `6a426c3` (`29074ec`), T-050 merge `65dcb89` (`3278a06`), T-900a merge `45b26a7` (`d7651bb`), T-900c merge `03309c6` (`c8fad63`), stale-test fix `33cf433`
 
 ## Tasks
@@ -40,6 +40,7 @@
 | T-910 | Security/dependency audit (read-only) | partial (audit done, fixes T-913..T-915 pending) | — |
 | T-911 | `user_id` in favorites/readings Supabase inserts | done | 4279cbf |
 | T-912 | Single owner on INSERT (trigger + partial unique index) + .gitattributes | done | 9f8a408 |
+| T-913 | Input validation hardening (consultant 300, favorites keys, weekly spread whitelist, stars bounds, auth email/password bounds) | done | 8089617 (5636e86, cd4c29e) |
 
 ## Next steps (max 3)
 1. Resume T-900b (`t3_thread_send`, ECONNRESET) and launch W2 (W2a T-051 … W2e T-058) + T-913..T-916 as parallel worktree subagents (≈10-min run limit → commit early).
@@ -66,7 +67,6 @@
 | W2c | T-053 manual grant | `t3/admin-manual-spread-grant` (`t3-5847070b`) | `538ec09b-e87d-4b78-b67c-1b5d668da1ee` |
 | W2d | T-056 pricing/subscription | `t3/admin-pricing-subscription-config` (`t3-027d6b51`) | `bc542fcd-e667-44a2-9ad3-8820ce894586` |
 | W2e | T-058 stats dashboard | `t3/t058-admin-stats-dashboard` (`t3-b871f45b`) | `a991dfa3-16b2-40f4-ac2b-423640232e76` |
-| Fix | T-913 input validation | `t3/input-validation-hardening` (`t3-d91485c4`) | `8e53c670-56fd-4132-9f9b-df18f554d2a5` |
 | Fix | T-916 UI edge fixes | `t3/df540954` (`t3-df540954`) | `31ffa825-e63c-4395-9104-355e1d6dfffd` |
 | W5b | T-900b API edge tests | `t3/a374f853` (`t3-a374f853`, resumed) | `c1621326-cbd9-49fb-b3c5-461d9f7b4d2c` |
 > Children append only to `src/i18n/strings.ts` (prefixes: adminRoles, adminUsers, adminGrant, adminPricing, adminStats, validation, ux); they do NOT wire routes. After merges, lead wires `src/pages/admin/*Page.tsx` into `src/ui/admin/AdminSection.tsx` (+ `App.tsx` if needed) and re-runs tests+build+browser.
@@ -87,6 +87,7 @@
 - Watch out: git repo was initialized inside the project folder (`C:\Users\msale\Desktop\tarolog`) — the parent home dir has its own unrelated git repo, do not mix them. Windows case-insensitive filesystem: AGENTS.md / agents.md are the same file — keep the name `AGENTS.md`.
 
 ## Session log (newest first)
+- 2026-12-18 opencode: T-913 merged (`8089617`, base `5636e86`+`cd4c29e`); 36 validation tests added (consultant question ≤300 trimmed + `validationQuestionTooLong`, favorites targetType/targetKey, weekly known spread keys, stars operation bounds max 1e6, auth email/password 6–72 bounds). Full suite 390/390 (49 files), typecheck+build green. Stars concurrency atomicity still requires Owner-approved server RPC. Bot PID 21916 alive, dev server 200. Waiting on remaining W2 children + T-916 + T-900b.
 - 2026-12-18 opencode: W1 merge + audit fixes — T-911 (user_id in favorites/readings inserts, `4279cbf`), T-912 (owner INSERT trigger + partial unique index, `9f8a408`) + `.gitattributes` (LF). Merged branches: T-040+041 `09682cf`, T-060 `6a426c3` (resolved App.tsx/strings.ts append conflicts), T-050 `65dcb89` (same conflicts), T-900a `45b26a7`, T-900c `03309c6`. One stale test (T-900c expected `/admin` → 404) aligned with T-050 fail-closed 403 (`33cf433`, disclosed; D-012). 354 tests / 44 files green, typecheck + build green (lazy `AdminSection` chunk 1.94 kB). Browser check 390x844 + 1440x900: nav 5 items wraps mobile / one row desktop, no horizontal overflow, theme light↔dark persists after reload, consultant 3-card draw + guest save hint, guest `/admin` 403 («Доступ запрещён»), RU/EN switch; screenshots `artifacts/m4-*.png`. Audit findings turned into T-913..T-915, edge findings into T-916. `.gitattributes` added.
 - 2026-12-18 opencode: T-037 language switcher (Owner-requested, added to plan) — `switcherMode` module (localStorage `tarolog.langSwitcherMode`, default menu, unknown value → menu), `LangSwitcher` component: menu mode = trigger «RU ▾» → popup with RU/EN menuitems (outside-click/Escape close, pick switches + closes), toggle mode = old one-click button showing target lang; header now renders LangSwitcher; 1 i18n key/lang; mode-setting UI assigned to T-055 (admin, M5). Updated one T-030 catalog test («header toggle» → «header menu») because the Owner changed the default behavior — disclosed in report. Visual check: menu RU screenshot + menu EN screenshot (`artifacts/t037-*.png`), toggle mode DOM-verified (stored setting → one click switches, no menu), mobile 390 + desktop 1280 no overflow, no error overlay; screenshot channel died mid-check (2 shots captured). 232 tests green.
 - 2026-12-18 opencode: T-036 stars — StarsDb port + StarsService (issue positive ints only; adjust rejects 0/fractional; no-negative rule: next<0 → `insufficient-stars` + no ledger write; injectable `now`; ledger chains balance_after), createSupabaseStarsDb (reads own `profiles.stars_balance` + `star_ledger` newest-first; `applyChange` → `server-side-required` because RLS/column grants deny client writes — live issuance needs Owner-approved RPC), ProfilePage `/profile` (guest hint, balance AC-17.1, ledger history with ISO dates, spend button disabled + «в разработке» AC-17.3 via `spendEnabled` prop default false, error alert), header link «Профиль» (nav gap 1rem→0.75rem so 4 items fit at 359px), 8 i18n keys/lang, stars+spendEnabled props threaded App→ProfilePage. Visual check via temporary (reverted) in-memory StarsService: RU/EN balance 12 + 2 ledger entries + disabled spend, mobile 390 no h-scroll, desktop 1280, light appearance no breakage, 0 failed resources, console clean (only Router future-flag warnings); 3 screenshots in `artifacts/`. 222 tests green. Note: profile surface built inside T-036 (plan has no separate profile-screen task; AC-17.1/17.3 require it).

@@ -170,9 +170,9 @@
 ### Audit / edge-sweep fixes (from T-910 audit + T-900 sweeps)
 - [x] **T-911** Favorites + readings Supabase adapters must persist `user_id` on insert (audit #1 HIGH) — done `4279cbf`
 - [x] **T-912** DB: enforce single owner on INSERT (trigger + partial unique index; fix broken UPDATE predicate) (audit #2 HIGH) + `.gitattributes` LF — done `9f8a408`
-- [~] **T-913** Input validation hardening (audit MEDIUM): client question max length (300) instead of raw DB error; validate `favorites.targetKey`/`targetType`; weekly `spreadKey` whitelist; stars issue/adjust bounds (int, max) + atomic apply; auth password min/max bounds. Tests first.
+- [x] **T-913** Input validation hardening (audit MEDIUM): client question max length (300) instead of raw DB error; validate `favorites.targetKey`/`targetType`; weekly `spreadKey` whitelist; stars issue/adjust bounds (int, max) + atomic apply; auth password min/max bounds. Tests first.
   - Refs: FR-1, FR-6, FR-8, FR-9, FR-17 | Size: M | Parallel-safe: yes | Depends: none (T-050 merged)
-  - Done when: tests cover invalid/long/boundary inputs on services + UI and pass
+  - Done when: tests cover invalid/long/boundary inputs on services + UI and pass (merged 8089617; 36 new tests; stars atomicity still needs server RPC)
 - [ ] **T-914** Dependency review/upgrade + pin exact versions (audit #3 HIGH, #8): `react-router-dom` v7 (or documented mitigation), dev-chain vulns (vitest/vite/happy-dom/esbuild), exact pins per AGENTS pin rule; major upgrade needs Owner OK before merge.
   - Refs: DoD security | Size: M | Parallel-safe: no | Depends: Owner OK
   - Done when: `npm audit` clean or documented accepted risks; suite green
