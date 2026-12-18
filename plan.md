@@ -78,7 +78,7 @@
   - Refs: FR-8 | Size: M | Parallel-safe: no | Depends on: T-033
   - Tests to write first: second claim in a week blocked; first claim succeeds; week rollover resets; cross-device consistent
   - Done when: tests green; claim works against mock API
-- [ ] **T-035** Favorites: add/remove spread/reading, list, idempotent toggle
+- [x] **T-035** Favorites: add/remove spread/reading, list, idempotent toggle
   - Refs: FR-9 | Size: M | Parallel-safe: yes | Depends on: T-021, T-030
   - Tests to write first: toggle adds/removes once; list reflects state
   - Done when: tests green
