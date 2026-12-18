@@ -35,6 +35,14 @@ export interface Strings {
   favLoading: string
   favReading: string
   favRemoveBtn: string
+  profileTitle: string
+  starsLabel: string
+  starsSpend: string
+  starsSoon: string
+  starsLedger: string
+  starsEmpty: string
+  starsSignIn: string
+  starsError: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -73,6 +81,14 @@ export const strings: Record<Lang, Strings> = {
     favLoading: 'Загрузка…',
     favReading: 'Сохранённый расклад',
     favRemoveBtn: 'Убрать',
+    profileTitle: 'Профиль',
+    starsLabel: 'Звёзды',
+    starsSpend: 'Потратить звёзды',
+    starsSoon: 'в разработке',
+    starsLedger: 'История звёзд',
+    starsEmpty: 'Движений пока нет.',
+    starsSignIn: 'Войдите, чтобы увидеть профиль.',
+    starsError: 'Не удалось загрузить звёзды.',
   },
   en: {
     appTitle: 'Tarolog',
@@ -109,5 +125,13 @@ export const strings: Record<Lang, Strings> = {
     favLoading: 'Loading…',
     favReading: 'Saved reading',
     favRemoveBtn: 'Remove',
+    profileTitle: 'Profile',
+    starsLabel: 'Stars',
+    starsSpend: 'Spend stars',
+    starsSoon: 'in development',
+    starsLedger: 'Stars history',
+    starsEmpty: 'No entries yet.',
+    starsSignIn: 'Sign in to see your profile.',
+    starsError: 'Could not load stars.',
   },
 }
