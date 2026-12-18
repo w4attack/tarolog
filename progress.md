@@ -3,7 +3,7 @@
 
 ## Current state
 - Project: Tarolog | Phase: W1 complete & merged (M4 done, T-050 shell, T-060 theme, audit fixes) | Autonomy: **C (autopilot, Owner approved 2026-12-18)**
-- Current milestone: M4 (done, tag `stable-M4` with docs commit) | Current task: launch W2 (T-051, T-052, T-053, T-056, T-058) ∥ T-913..T-916 ∥ resume T-900b
+- Current milestone: M4 (done, tag `stable-M4` with docs commit) | Current task: W2 in flight — 7 worktree subagents (T-051, T-052, T-053, T-056, T-058, T-913, T-916) + T-900b resumed in its worktree
 - Last commit: `33cf433` (test align) + docs commit | Last stable tag: stable-M4
 - Tests: 354 passing (44 files); typecheck and build pass
 - Merge/commit log since M3: T-911 `4279cbf`, T-912 `9f8a408`, T-040/T-041 merge `09682cf` (base `4e65822`,`3bc73cf`), T-060 merge `6a426c3` (`29074ec`), T-050 merge `65dcb89` (`3278a06`), T-900a merge `45b26a7` (`d7651bb`), T-900c merge `03309c6` (`c8fad63`), stale-test fix `33cf433`
@@ -57,6 +57,20 @@
 - T-911/T-912 DB fixes are in `supabase/migrations/0001_init.sql` but not applied to any live DB.
 - `seed.test.ts` CRLF flakiness mitigated by `.gitattributes` (LF); fresh Windows checkouts should now be LF.
 - Alert bot `@ahsksbdbdn_bot` (C:\Users\msale\Desktop\alertBOT) running, remembers subscribers; token was pasted in chat → Owner advised to revoke via BotFather.
+
+## In-flight subagents (2026-12-18, worktree branches off f57bf0d — merge when done)
+| Job | Task | Branch / worktree | Child thread (delegate-task id) |
+|---|---|---|---|
+| W2a | T-051 role management | `t3/admin-role-management` (`t3-3d12d570`) | `a7c17814-bb59-4c66-b5be-535109b6c6df` |
+| W2b | T-052 users management | `t3/admin-users-management` (`t3-c9654103`) | `8ebe07cb-7428-4885-8edc-7f165a568229` |
+| W2c | T-053 manual grant | `t3/admin-manual-spread-grant` (`t3-5847070b`) | `538ec09b-e87d-4b78-b67c-1b5d668da1ee` |
+| W2d | T-056 pricing/subscription | `t3/admin-pricing-subscription-config` (`t3-027d6b51`) | `bc542fcd-e667-44a2-9ad3-8820ce894586` |
+| W2e | T-058 stats dashboard | `t3/t058-admin-stats-dashboard` (`t3-b871f45b`) | `a991dfa3-16b2-40f4-ac2b-423640232e76` |
+| Fix | T-913 input validation | `t3/input-validation-hardening` (`t3-d91485c4`) | `8e53c670-56fd-4132-9f9b-df18f554d2a5` |
+| Fix | T-916 UI edge fixes | `t3/df540954` (`t3-df540954`) | `31ffa825-e63c-4395-9104-355e1d6dfffd` |
+| W5b | T-900b API edge tests | `t3/a374f853` (`t3-a374f853`, resumed) | `c1621326-cbd9-49fb-b3c5-461d9f7b4d2c` |
+> Children append only to `src/i18n/strings.ts` (prefixes: adminRoles, adminUsers, adminGrant, adminPricing, adminStats, validation, ux); they do NOT wire routes. After merges, lead wires `src/pages/admin/*Page.tsx` into `src/ui/admin/AdminSection.tsx` (+ `App.tsx` if needed) and re-runs tests+build+browser.
+> Delegation UUIDs are full thread ids `thread:delegated-task:command%3Amcp%3A484d0646-a2c4-4a39-acd9-279e37d4baf3%3Adelegate-task%3A<id>`.
 
 ## How to run (current)
 - Install: `npm install`

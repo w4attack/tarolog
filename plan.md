@@ -111,13 +111,13 @@
   - Refs: FR-10 | Size: M | Parallel-safe: no | Depends on: T-021, T-020 (RLS)
   - Tests to write first: guard blocks non-staff; role list per user
   - Done when: tests green (merged 65dcb89; lazy AdminSection chunk confirmed; browser guest → 403)
-- [ ] **T-051** Role management (owner unique, admin manages mod/support; revoke = instant loss of access)
+- [~] **T-051** Role management (owner unique, admin manages mod/support; revoke = instant loss of access)
   - Refs: FR-10 | Size: M | Parallel-safe: yes | Depends on: T-050
   - Done when: tests green
-- [ ] **T-052** Users management: list, search, block/unblock (owner unblockable)
+- [~] **T-052** Users management: list, search, block/unblock (owner unblockable)
   - Refs: FR-11 | Size: M | Parallel-safe: yes | Depends on: T-050
   - Done when: tests green
-- [ ] **T-053** Manual spread grant (idempotent, logged)
+- [~] **T-053** Manual spread grant (idempotent, logged)
   - Refs: FR-12 | Size: S | Parallel-safe: yes | Depends on: T-033, T-050
   - Done when: tests green
 - [ ] **T-054** Content management: edit card meanings; activate/deactivate spreads; feature toggles (greyed "in development"); save-through-to-engine
@@ -126,13 +126,13 @@
 - [ ] **T-055** Feature toggles UI + greyed inactive features throughout the user app + language-switcher mode setting (menu/toggle)
   - Refs: FR-14, FR-19 | Size: M | Parallel-safe: yes | Depends on: T-054, T-037
   - Done when: greyed states render app-wide
-- [ ] **T-056** Pricing & subscription config: prices/labels, subscription model data (charging remains demo/disabled)
+- [~] **T-056** Pricing & subscription config: prices/labels, subscription model data (charging remains demo/disabled)
   - Refs: FR-15 | Size: M | Parallel-safe: yes | Depends on: T-050
   - Done when: catalog shows configured prices
 - [ ] **T-057** Transactions log: filter by type/user, paginated, empty state
   - Refs: FR-16 | Size: M | Parallel-safe: yes | Depends on: T-050, T-053, T-036
   - Done when: tests green
-- [ ] **T-058** Stats dashboard: revenue-like totals (demo label), active users, popular spreads, draw counts, period selector
+- [~] **T-058** Stats dashboard: revenue-like totals (demo label), active users, popular spreads, draw counts, period selector
   - Refs: FR-13 | Size: M | Parallel-safe: no | Depends on: T-050, T-022
   - Done when: metrics render; zeros on empty data
 - [ ] **T-059** CSV export of stats/logs
@@ -170,7 +170,7 @@
 ### Audit / edge-sweep fixes (from T-910 audit + T-900 sweeps)
 - [x] **T-911** Favorites + readings Supabase adapters must persist `user_id` on insert (audit #1 HIGH) — done `4279cbf`
 - [x] **T-912** DB: enforce single owner on INSERT (trigger + partial unique index; fix broken UPDATE predicate) (audit #2 HIGH) + `.gitattributes` LF — done `9f8a408`
-- [ ] **T-913** Input validation hardening (audit MEDIUM): client question max length (300) instead of raw DB error; validate `favorites.targetKey`/`targetType`; weekly `spreadKey` whitelist; stars issue/adjust bounds (int, max) + atomic apply; auth password min/max bounds. Tests first.
+- [~] **T-913** Input validation hardening (audit MEDIUM): client question max length (300) instead of raw DB error; validate `favorites.targetKey`/`targetType`; weekly `spreadKey` whitelist; stars issue/adjust bounds (int, max) + atomic apply; auth password min/max bounds. Tests first.
   - Refs: FR-1, FR-6, FR-8, FR-9, FR-17 | Size: M | Parallel-safe: yes | Depends: none (T-050 merged)
   - Done when: tests cover invalid/long/boundary inputs on services + UI and pass
 - [ ] **T-914** Dependency review/upgrade + pin exact versions (audit #3 HIGH, #8): `react-router-dom` v7 (or documented mitigation), dev-chain vulns (vitest/vite/happy-dom/esbuild), exact pins per AGENTS pin rule; major upgrade needs Owner OK before merge.
@@ -178,7 +178,7 @@
   - Done when: `npm audit` clean or documented accepted risks; suite green
 - [ ] **T-915** Hygiene (audit LOW): add lint script (ESLint or documented decision), production `sourcemap` setting, revoke `profiles` DELETE / review staff read policies, keep `.gitattributes`, verify no secrets. 
   - Refs: DoD | Size: S | Parallel-safe: yes | Depends: none
-- [ ] **T-916** UI edge fixes from T-900c (spec §8/§9): action buttons in empty states; retry action on offline errors; guard HistoryReadingPage against deleted spread (currently `buildReading` throws in render); `.catch` on rejected API promises; pending guard on clear-history/remove-favorite double-tap.
+- [~] **T-916** UI edge fixes from T-900c (spec §8/§9): action buttons in empty states; retry action on offline errors; guard HistoryReadingPage against deleted spread (currently `buildReading` throws in render); `.catch` on rejected API promises; pending guard on clear-history/remove-favorite double-tap.
   - Refs: FR-2, FR-9, §8, §9 | Size: M | Parallel-safe: yes | Depends: none
   - Done when: tests + browser check pass
 - [ ] **T-920** Independent review (new chat, `prompts/REVIEWER.md`); fix findings as new tasks
