@@ -3,9 +3,9 @@
 
 ## Current state
 - Project: Tarolog | Phase: M3 in progress | Autonomy: B
-- Current milestone: M3 | Current task: T-033 done, T-034 next
-- Last commit: 64be23f | Last stable tag: stable-M2
-- Tests: 133 passing (content, engine, migration RLS, auth, seed, i18n, catalog, reading flow, history, purchase); typecheck and build pass
+- Current milestone: M3 | Current task: T-034 done, T-035 next
+- Last commit: 43656f9 | Last stable tag: stable-M2
+- Tests: 174 passing (content, engine, migration RLS, auth, seed, i18n, catalog, reading flow, history, purchase, week math, weekly claim, weekly UI); typecheck and build pass
 
 ## Tasks
 | ID | Name | Status | Commit |
@@ -25,10 +25,11 @@
 | T-031 | Reading flow UI (draw + result) | done | 5f7fff9 |
 | T-032 | Reading history (list, open, clear) | done | 0fd9e57 |
 | T-033 | Purchase demo flow (order + unlock) | done | 64be23f |
+| T-034 | Weekly free spread (atomic claim) | done | 43656f9 |
 
 ## Next steps (max 3)
-1. T-034: weekly free spread (server-side atomic, two admin modes).
-2. T-035..T-036 (favorites, stars), then M3 gate → tag `stable-M3`.
+1. T-035: favorites (add/remove, list).
+2. T-036: stars balance UI, then M3 gate → tag `stable-M3`.
 
 ## Blocked / waiting for the Owner
 - A real Supabase project (URL/anon key) is needed to run auth against live data.
@@ -44,12 +45,13 @@
 
 ## Handoff block (for a new chat or another model)
 - Read first: `AGENTS.md`, `progress.md`, `plan.md`, `spec.md`, `decisions.md`.
-- Where we stopped: T-033 purchase demo done (133 tests green, browser scenario verified RU/EN desktop+mobile). Next: T-034 weekly free spread.
-- Watch out: app runs as guest (`signedIn=false`); auto-save of readings to history and the paid-spread UI are unreachable in the shipped app until auth UI + prices (T-056) exist — purchase flow verified in browser via temporary (reverted) wiring + component tests. AC-7.3 (purchase → transaction_log) deferred to the FR-16 audit task (T-050): log is staff-only, needs a server-side write → requires Owner approval for `security definer` or an RPC.
+- Where we stopped: T-034 weekly free spread done (174 tests green, browser scenario verified RU/EN desktop+mobile+dark). Next: T-035 favorites.
+- Watch out: app runs as guest (`signedIn=false`); auto-save of readings to history and the paid-spread UI are unreachable in the shipped app until auth UI + prices (T-056) exist — purchase AND weekly flows verified in browser via temporary (reverted) wiring + component tests. AC-7.3 (purchase → transaction_log) deferred to the FR-16 audit task (T-050): log is staff-only, needs a server-side write → requires Owner approval for `security definer` or an RPC. Weekly access does NOT write an entitlement row (claim row is the source of truth; `entitlements.source='weekly'` unused for now). Weekly config comes from code defaults matching seed app_config; app_config loader deferred to T-056.
 - Do NOT: edit `spec.md` without the Owner's OK; run `git reset --hard`; delete docs.
 - Watch out: git repo was initialized inside the project folder (`C:\Users\msale\Desktop\tarolog`) — the parent home dir has its own unrelated git repo, do not mix them. Windows case-insensitive filesystem: AGENTS.md / agents.md are the same file — keep the name `AGENTS.md`.
 
 ## Session log (newest first)
+- 2026-12-18 opencode: T-034 weekly free spread — week math (`weekStartIso`/`nextWeekResetIso`, injectable boundary default Mon 00:00 UTC), WeeklyService (getFreeState/claim with injectable `now`, eligibility first, 23505 → blocked, missing claim row + no conflict → error), createSupabaseWeeklyDb adapter, new RLS policy `weekly_claims: owner insert` (own user only, no security definer), SpreadDetail weekly gate (free/claimed/spent/guest/claim error, atomic per-week claim), 5 i18n keys/lang, weekly prop threaded App→Page→Detail. Fixed stale `unlockedNow` confirm on spread switch (reset effect on spread.key + regression test). Visual check via temporary (reverted) demo wiring: RU/EN free→claim→draw, spent message with reset date, mobile no h-scroll, dark mode no breakage, console clean; 6 screenshots in `artifacts/`. 174 tests green. Decisions: no entitlement row for weekly (claim row is truth); app_config loader deferred to T-056.
 - 2026-12-16 opencode: T-033 purchase demo — PaymentGateway interface + DemoGateway (NG-1), PurchaseService (deterministic idempotency key user:spread, double-tap = one order, already-unlocked short-circuit), createSupabasePurchaseDb (orders insert, 23505 → existing row, entitlements grant, 23505 → ok), new RLS policy `entitlements: purchase insert` (own user + paid order for same spread, no security definer), SpreadDetail gates paid spreads (guest prompt / buy button / confirmation / draw), 6 i18n strings. Browser: RU/EN buy→unlock→draw on desktop+mobile, AC-7.2 reopen, no horizontal scroll; screenshot channel died mid-check (3 shots in `artifacts/`, rest verified via DOM). 133 tests green. AC-7.3 → deferred to T-050.
 - 2026-12-16 opencode: T-032 reading history — HistoryService (list/open/clear over HistoryApi), createSupabaseHistoryDb adapter (readings + reading_cards batch insert, nested select), ReadingView extracted (testid reading-entries), HistoryListPage/HistoryReadingPage (guest hint, empty/error/loading, unknown id → NotFound, rebuild via buildReading), routes /history + /history/:id, header link. Visual check mobile+desktop RU+EN, console clean, screenshots in `artifacts/`. 110 tests green.
 - 2026-12-16 opencode: T-031 reading flow — ReadingFlow (draw → localized reading, redraw, injectable drawFn), flip animation with prefers-reduced-motion, wired into spread detail. Visual check mobile+desktop, redraw verified (new cards), screenshots in `artifacts/`. 90 tests green.

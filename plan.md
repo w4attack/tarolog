@@ -74,7 +74,7 @@
   - Refs: FR-7 | Size: M | Parallel-safe: no | Depends on: T-021, T-022, T-030
   - Tests to write first: order created once; entitlement unlocks; double-tap = one order
   - Done when: tests green; a paid spread unlocks after demo buy
-- [ ] **T-034** Weekly free spread (server-side atomic): two admin modes (spread-of-the-week / any-spread), week reset, per-user claim count; tests
+- [x] **T-034** Weekly free spread (server-side atomic): two admin modes (spread-of-the-week / any-spread), week reset, per-user claim count; tests
   - Refs: FR-8 | Size: M | Parallel-safe: no | Depends on: T-033
   - Tests to write first: second claim in a week blocked; first claim succeeds; week rollover resets; cross-device consistent
   - Done when: tests green; claim works against mock API
