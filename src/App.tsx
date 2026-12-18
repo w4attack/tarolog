@@ -6,6 +6,7 @@ import { SpreadDetailPage } from './pages/SpreadDetailPage'
 import { HistoryListPage, HistoryReadingPage } from './pages/HistoryPage'
 import { FavoritesPage } from './pages/FavoritesPage'
 import { ProfilePage } from './pages/ProfilePage'
+import { ConsultantPage } from './pages/ConsultantPage'
 import { NotFound } from './ui/NotFound'
 import { LangSwitcher } from './ui/LangSwitcher'
 import type { CatalogSource } from './catalog/data'
@@ -14,6 +15,7 @@ import type { PurchaseApi } from './api/purchase'
 import type { WeeklyApi } from './api/weekly'
 import type { FavoritesApi } from './api/favorites'
 import type { StarsApi } from './api/stars'
+import type { SpreadDraw } from './engine/draw'
 
 function Header() {
   const { lang } = useLang()
@@ -30,7 +32,8 @@ function Header() {
       }}
     >
       <strong>{t.appTitle}</strong>
-      <nav style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+      <nav style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
+        <Link to="/consultant">{t.consultantTitle}</Link>
         <Link to="/profile">{t.profileTitle}</Link>
         <Link to="/favorites">{t.favTitle}</Link>
         <Link to="/history">{t.historyTitle}</Link>
@@ -49,6 +52,7 @@ interface AppRoutesProps {
   stars?: StarsApi
   signedIn?: boolean
   spendEnabled?: boolean
+  drawFn?: (cardCount: number) => SpreadDraw
 }
 
 export function AppRoutes({
@@ -60,6 +64,7 @@ export function AppRoutes({
   stars,
   signedIn = false,
   spendEnabled = false,
+  drawFn,
 }: AppRoutesProps = {}) {
   return (
     <>
@@ -85,6 +90,10 @@ export function AppRoutes({
             element={<HistoryReadingPage history={history} signedIn={signedIn} favorites={favorites} />}
           />
           <Route path="/favorites" element={<FavoritesPage favorites={favorites} signedIn={signedIn} />} />
+          <Route
+            path="/consultant"
+            element={<ConsultantPage history={history} signedIn={signedIn} drawFn={drawFn} />}
+          />
           <Route
             path="/profile"
             element={<ProfilePage stars={stars} signedIn={signedIn} spendEnabled={spendEnabled} />}

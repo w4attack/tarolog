@@ -44,6 +44,15 @@ export interface Strings {
   starsSignIn: string
   starsError: string
   langSwitchAria: string
+  consultantTitle: string
+  consultantQuestionLabel: string
+  consultantQuestionPlaceholder: string
+  consultantCountLabel: string
+  consultantSave: string
+  consultantSaved: string
+  consultantSaveError: string
+  consultantQuestionHint: string
+  consultantSignIn: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -91,6 +100,15 @@ export const strings: Record<Lang, Strings> = {
     starsSignIn: 'Войдите, чтобы увидеть профиль.',
     starsError: 'Не удалось загрузить звёзды.',
     langSwitchAria: 'Сменить язык',
+    consultantTitle: 'Консультант',
+    consultantQuestionLabel: 'Ваш вопрос',
+    consultantQuestionPlaceholder: 'Например: что мне сейчас важно увидеть?',
+    consultantCountLabel: 'Количество карт',
+    consultantSave: 'Сохранить в историю',
+    consultantSaved: 'Расклад сохранён в истории.',
+    consultantSaveError: 'Не удалось сохранить расклад.',
+    consultantQuestionHint: 'Вопрос необязателен, но с вопросом расклад точнее.',
+    consultantSignIn: 'Войдите, чтобы сохранять расклады.',
   },
   en: {
     appTitle: 'Tarolog',
@@ -136,5 +154,14 @@ export const strings: Record<Lang, Strings> = {
     starsSignIn: 'Sign in to see your profile.',
     starsError: 'Could not load stars.',
     langSwitchAria: 'Change language',
+    consultantTitle: 'Consultant',
+    consultantQuestionLabel: 'Your question',
+    consultantQuestionPlaceholder: 'e.g. What should I focus on right now?',
+    consultantCountLabel: 'Number of cards',
+    consultantSave: 'Save to history',
+    consultantSaved: 'Reading saved to your history.',
+    consultantSaveError: 'Could not save the reading.',
+    consultantQuestionHint: 'The question is optional, but a question makes the reading more focused.',
+    consultantSignIn: 'Sign in to save readings.',
   },
 }
