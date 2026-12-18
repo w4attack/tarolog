@@ -2,10 +2,11 @@
 > Update after EVERY task. This file lets any chat/model/agent continue with zero loss.
 
 ## Current state
-- Project: Tarolog | Phase: M3 accepted; M4+M5 starting in parallel waves | Autonomy: **C (autopilot, Owner approved 2026-12-18)**
-- Current milestone: M4 ∥ M5 | Current task: W1 launched — T-040+T-041 (Consultant) ∥ T-050 (Admin shell) as parallel subagents
-- Last commit: 29ff6d3 | Last stable tag: stable-M3
-- Tests: 232 passing; typecheck and build pass (baseline before W1 merges)
+- Project: Tarolog | Phase: W1 complete & merged (M4 done, T-050 shell, T-060 theme, audit fixes) | Autonomy: **C (autopilot, Owner approved 2026-12-18)**
+- Current milestone: M4 (done, tag `stable-M4` with docs commit) | Current task: launch W2 (T-051, T-052, T-053, T-056, T-058) ∥ T-913..T-916 ∥ resume T-900b
+- Last commit: `33cf433` (test align) + docs commit | Last stable tag: stable-M4
+- Tests: 354 passing (44 files); typecheck and build pass
+- Merge/commit log since M3: T-911 `4279cbf`, T-912 `9f8a408`, T-040/T-041 merge `09682cf` (base `4e65822`,`3bc73cf`), T-060 merge `6a426c3` (`29074ec`), T-050 merge `65dcb89` (`3278a06`), T-900a merge `45b26a7` (`d7651bb`), T-900c merge `03309c6` (`c8fad63`), stale-test fix `33cf433`
 
 ## Tasks
 | ID | Name | Status | Commit |
@@ -29,18 +30,33 @@
 | T-035 | Favorites (add/remove/list, idempotent) | done | 6bdb391 |
 | T-036 | Stars: balance, ledger, no-negative adjust, greyed spend | done | 9063423 |
 | T-037 | Language switcher: menu (default) + toggle modes | done | 2c674cd |
+| T-040 | Consultant UI (question, count 1/3/7/10, draw, save) | done | 09682cf (merge of 4e65822, 3bc73cf) |
+| T-041 | Consultant edge cases (empty hint, 300-char limit, redraw reset, guest save) | done | 09682cf |
+| T-050 | Admin shell + RBAC guard, lazy admin chunk | done | 65dcb89 (3278a06) |
+| T-060 | Theme system (CSS vars, OS default, toggle, reload persistence) | done | 6a426c3 (29074ec) |
+| T-900a | Edge sweep engine/content/i18n + 3 real bug fixes | done | 45b26a7 (d7651bb) |
+| T-900b | Edge sweep API services | pending (failed ECONNRESET, resume) | — |
+| T-900c | Edge sweep UI screens (25 tests) | done | 03309c6 (c8fad63) |
+| T-910 | Security/dependency audit (read-only) | partial (audit done, fixes T-913..T-915 pending) | — |
+| T-911 | `user_id` in favorites/readings Supabase inserts | done | 4279cbf |
+| T-912 | Single owner on INSERT (trigger + partial unique index) + .gitattributes | done | 9f8a408 |
 
 ## Next steps (max 3)
-1. M3 gate: wait for Owner approval of `stable-M3` report (sent 2026-12-18).
-2. After "go": T-040 Consultant UI (M4).
-3. T-055 (M5) gets the admin UI for the lang-switcher mode (menu/toggle).
+1. Resume T-900b (`t3_thread_send`, ECONNRESET) and launch W2 (W2a T-051 … W2e T-058) + T-913..T-916 as parallel worktree subagents (≈10-min run limit → commit early).
+2. Merge W2 branches one by one (resolve `App.tsx`/`strings.ts` append-only conflicts), full suite + typecheck + build + browser check after each; tag `stable-M5` when T-051..T-059 are done.
+3. Launch W3 (T-054a/b, T-055, T-057, T-059) after W2; then W4 (i18n/responsive/visual), W5d, T-920 review, T-930, T-940, tag v1.0.0; send the final report through the alert bot (`C:\Users\msale\Desktop\alertBOT`).
 
 ## Blocked / waiting for the Owner
-- A real Supabase project (URL/anon key) is needed to run auth against live data.
-- Live star issue/adjust (admin) needs a server-side write path: RLS denies client writes to `star_ledger`/`profiles.stars_balance` by design. Needs an Owner-approved SQL RPC migration (SECURITY DEFINER or staff insert policy) — service + tests are ready, admin UI lands with M5.
+- A real Supabase project (URL/anon key) is needed to run auth against live data. App currently renders with defaults (guest; adapters unused).
+- Live star issue/adjust needs a server-side write path (RLS denies client writes) → Owner-approved SQL RPC migration required.
+- T-914: major dependency upgrade (`react-router-dom` v7, dev-chain majors) is breaking → needs Owner OK before merge.
+- AC-7.3 `transaction_log` write path also needs Owner-approved RPC/policy.
 
 ## Known issues
-- None.
+- Pending audit/edge findings, turned into tasks T-913 (input validation), T-914 (deps/pins), T-915 (lint/hygiene), T-916 (empty-state actions, retry on offline error, deleted-spread crash in HistoryReadingPage, unhandled API rejections, double-tap guards).
+- T-911/T-912 DB fixes are in `supabase/migrations/0001_init.sql` but not applied to any live DB.
+- `seed.test.ts` CRLF flakiness mitigated by `.gitattributes` (LF); fresh Windows checkouts should now be LF.
+- Alert bot `@ahsksbdbdn_bot` (C:\Users\msale\Desktop\alertBOT) running, remembers subscribers; token was pasted in chat → Owner advised to revoke via BotFather.
 
 ## How to run (current)
 - Install: `npm install`
@@ -50,12 +66,14 @@
 
 ## Handoff block (for a new chat or another model)
 - Read first: `AGENTS.md`, `progress.md`, `plan.md`, `spec.md`, `decisions.md`.
-- Where we stopped: T-037 language switcher done (232 tests green; menu mode default verified in browser RU/EN mobile, toggle mode verified via stored setting, desktop no overflow). M3 tagged `stable-M3` — Owner approval still pending. Next after "go": T-040 Consultant UI (M4).
+- Where we stopped: W1 merged into master — T-040/T-041 consultant tab, T-050 admin shell + RBAC, T-060 theme, T-900a/T-900c edge sweeps, audit fixes T-911/T-912. 354 tests green, typecheck + build green. Browser check done at 390x844 and 1440x900: 5 nav items wrap cleanly on mobile (no overflow), theme light/dark + persistence across reload, consultant draw + guest save hint, guest `/admin` → 403, RU/EN switching. Tagged `stable-M4`. Next: launch W2 + T-913..T-916, resume T-900b.
+- Watch out: child subagents must not edit `plan.md`/`progress.md`/`spec.md`/`decisions.md`/`AGENTS.md`; lead updates docs and merges. `src/App.tsx` and `src/i18n/strings.ts` are the main merge-conflict spots — children append only. Each delegated run is cut after ~10 min → tell them to commit early. Fresh worktrees on Windows need `npm install`; check for CRLF in `supabase/seed.sql` (`.gitattributes` now pins LF). App runs as guest (`signedIn=false`); adapters exist but unused until auth UI / live Supabase config.
 - Watch out: app runs as guest (`signedIn=false`); auto-save of readings to history and the paid-spread UI are unreachable in the shipped app until auth UI + prices (T-056) exist — purchase, weekly AND profile/stars flows verified in browser via temporary (reverted) wiring + component tests. AC-7.3 (purchase → transaction_log) deferred to the FR-16 audit task (T-050): log is staff-only, needs a server-side write → requires Owner approval for `security definer` or an RPC. Live star issue/adjust has the same blocker (client writes denied by design; `createSupabaseStarsDb.applyChange` returns `server-side-required`). Weekly access does NOT write an entitlement row (claim row is the source of truth; `entitlements.source='weekly'` unused for now). Weekly config comes from code defaults matching seed app_config; app_config loader deferred to T-056.
 - Do NOT: edit `spec.md` without the Owner's OK; run `git reset --hard`; delete docs.
 - Watch out: git repo was initialized inside the project folder (`C:\Users\msale\Desktop\tarolog`) — the parent home dir has its own unrelated git repo, do not mix them. Windows case-insensitive filesystem: AGENTS.md / agents.md are the same file — keep the name `AGENTS.md`.
 
 ## Session log (newest first)
+- 2026-12-18 opencode: W1 merge + audit fixes — T-911 (user_id in favorites/readings inserts, `4279cbf`), T-912 (owner INSERT trigger + partial unique index, `9f8a408`) + `.gitattributes` (LF). Merged branches: T-040+041 `09682cf`, T-060 `6a426c3` (resolved App.tsx/strings.ts append conflicts), T-050 `65dcb89` (same conflicts), T-900a `45b26a7`, T-900c `03309c6`. One stale test (T-900c expected `/admin` → 404) aligned with T-050 fail-closed 403 (`33cf433`, disclosed; D-012). 354 tests / 44 files green, typecheck + build green (lazy `AdminSection` chunk 1.94 kB). Browser check 390x844 + 1440x900: nav 5 items wraps mobile / one row desktop, no horizontal overflow, theme light↔dark persists after reload, consultant 3-card draw + guest save hint, guest `/admin` 403 («Доступ запрещён»), RU/EN switch; screenshots `artifacts/m4-*.png`. Audit findings turned into T-913..T-915, edge findings into T-916. `.gitattributes` added.
 - 2026-12-18 opencode: T-037 language switcher (Owner-requested, added to plan) — `switcherMode` module (localStorage `tarolog.langSwitcherMode`, default menu, unknown value → menu), `LangSwitcher` component: menu mode = trigger «RU ▾» → popup with RU/EN menuitems (outside-click/Escape close, pick switches + closes), toggle mode = old one-click button showing target lang; header now renders LangSwitcher; 1 i18n key/lang; mode-setting UI assigned to T-055 (admin, M5). Updated one T-030 catalog test («header toggle» → «header menu») because the Owner changed the default behavior — disclosed in report. Visual check: menu RU screenshot + menu EN screenshot (`artifacts/t037-*.png`), toggle mode DOM-verified (stored setting → one click switches, no menu), mobile 390 + desktop 1280 no overflow, no error overlay; screenshot channel died mid-check (2 shots captured). 232 tests green.
 - 2026-12-18 opencode: T-036 stars — StarsDb port + StarsService (issue positive ints only; adjust rejects 0/fractional; no-negative rule: next<0 → `insufficient-stars` + no ledger write; injectable `now`; ledger chains balance_after), createSupabaseStarsDb (reads own `profiles.stars_balance` + `star_ledger` newest-first; `applyChange` → `server-side-required` because RLS/column grants deny client writes — live issuance needs Owner-approved RPC), ProfilePage `/profile` (guest hint, balance AC-17.1, ledger history with ISO dates, spend button disabled + «в разработке» AC-17.3 via `spendEnabled` prop default false, error alert), header link «Профиль» (nav gap 1rem→0.75rem so 4 items fit at 359px), 8 i18n keys/lang, stars+spendEnabled props threaded App→ProfilePage. Visual check via temporary (reverted) in-memory StarsService: RU/EN balance 12 + 2 ledger entries + disabled spend, mobile 390 no h-scroll, desktop 1280, light appearance no breakage, 0 failed resources, console clean (only Router future-flag warnings); 3 screenshots in `artifacts/`. 222 tests green. Note: profile surface built inside T-036 (plan has no separate profile-screen task; AC-17.1/17.3 require it).
 - 2026-12-18 opencode: T-035 favorites — FavoritesDb port + FavoritesService (add/remove idempotent, toggle = read+add/remove, insert 23505 → conflict → favorited, injectable `now`), createSupabaseFavoritesDb (select ordered desc, snake_case, delete by target_type+target_key; RLS `favorites: own rows` already from T-020), FavoriteButton (guest click → sign-in prompt per AC-1.4, pending guard = single toggle on double-tap, error alert keeps state), FavoritesPage (/favorites route: spread links via getSpread, reading links → /history/:id, per-row remove, empty/loading/error/guest states), header link «Избранное», reading toggle on HistoryReadingPage, 8 i18n keys/lang, favorites prop threaded App→pages. Visual check via temporary (reverted) in-memory wiring: RU/EN add→toggle→remove on list, mobile 390px no h-scroll (header fits 3 links), desktop EN, console clean; 3 screenshots in `artifacts/`. 200 tests green.

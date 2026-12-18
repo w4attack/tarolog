@@ -68,3 +68,15 @@
 - Date: 2026-12-16 | Decided by: Owner ("да, пока что этого хватит") | Approved by: Owner: yes
 - Decision: Card of the Day (1), Single Pull (1), Three-Card past-present-future (3), Horsehoe (7), Celtic Cross (10); list editable in admin later.
 - Status: active
+
+## D-011 Audit/edge fixes batch (T-911, T-912)
+- Date: 2026-12-18 | Decided by: lead (autopilot C) | Approved by: Owner: pending (in M4 report)
+- Context: T-910 audit found adapters omitting `user_id` and an owner-protection trigger that never fires on INSERT.
+- Decision: T-911 adds `user_id` to favorites/readings inserts (`4279cbf`); T-912 fixes the predicate to `exists (select 1 from profiles p where p.role = 'owner' and p.id <> new.id)`, adds a `before insert` trigger and partial unique index `profiles_single_owner_idx on profiles (role) where role = 'owner'` (`9f8a408`); `.gitattributes` pins LF so the seed test is stable on Windows.
+- Consequence for Owner: updated `0001_init.sql` must be applied when a live Supabase project exists (not applied yet).
+
+## D-012 Stale edge test aligned with T-050
+- Date: 2026-12-18 | Decided by: lead | Approved by: Owner: pending (in M4 report)
+- Context: `src/ui/edge.test.tsx` (T-900c, written before T-050) expected `/admin` → 404; T-050 deliberately makes `/admin/*` fail-closed 403 for guests (FR-10 / AC-10.3).
+- Decision: that one test now asserts guest gets 403 Forbidden and no admin nav; 404 coverage for unknown routes stays. Disclosed to Owner; no other test was edited to pass.
+- Status: active

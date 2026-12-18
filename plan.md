@@ -96,21 +96,21 @@
   - Done when: tests green; both modes work in the browser
 
 ## M4: Tarot Consultant tab
-- [ ] **T-040** Consultant UI: ask question (optional), choose card count, draw, structured reading tying question+cards+positions; save to history
+- [x] **T-040** Consultant UI: ask question (optional), choose card count, draw, structured reading tying question+cards+positions; save to history
   - Refs: FR-6 | Size: M | Parallel-safe: yes | Depends on: T-031
   - Tests to write first: flow renders; count respected; question shown in reading
-  - Done when: tests green; manual scenario works
-- [ ] **T-041** Consultant edge cases: empty question hint, long-question limit, repeated draws, guest-save prompt
+  - Done when: tests green; manual scenario works (merged 09682cf; browser check 2026-12-18)
+- [x] **T-041** Consultant edge cases: empty question hint, long-question limit, repeated draws, guest-save prompt
   - Refs: FR-6 | Size: S | Parallel-safe: yes | Depends on: T-040
-  - Done when: edge tests green
+  - Done when: edge tests green (merged 09682cf)
 
 > Milestone gate M4: tag `stable-M4`, report, approval.
 
 ## M5: Admin panel
-- [ ] **T-050** Admin shell + RBAC: route guard by role (owner/admin/moderator/support); nav; unauthorized → 403; route split/lazy
+- [x] **T-050** Admin shell + RBAC: route guard by role (owner/admin/moderator/support); nav; unauthorized → 403; route split/lazy
   - Refs: FR-10 | Size: M | Parallel-safe: no | Depends on: T-021, T-020 (RLS)
   - Tests to write first: guard blocks non-staff; role list per user
-  - Done when: tests green
+  - Done when: tests green (merged 65dcb89; lazy AdminSection chunk confirmed; browser guest → 403)
 - [ ] **T-051** Role management (owner unique, admin manages mod/support; revoke = instant loss of access)
   - Refs: FR-10 | Size: M | Parallel-safe: yes | Depends on: T-050
   - Done when: tests green
@@ -142,9 +142,9 @@
 > Milestone gate M5: tag `stable-M5`, report, approval.
 
 ## M6: Themes, i18n, responsive UI, visual verification
-- [ ] **T-060** Theme system: CSS variables, dark/light, OS default, per-account persistence, no flash on load
+- [x] **T-060** Theme system: CSS variables, dark/light, OS default, per-account persistence, no flash on load
   - Refs: FR-18 | Size: M | Parallel-safe: yes | Depends on: T-030 (exists into main UI)
-  - Done when: toggle + persistence work in test and browser
+  - Done when: toggle + persistence work in test and browser (merged 6a426c3; light/dark + reload persistence checked)
 - [ ] **T-061** i18n (RU/EN): full string catalog, switcher, default RU, persistence, fallback, no mixed-language screens
   - Refs: FR-19 | Size: L (split: T-061 i18n infra, T-062 translate all strings) | Parallel-safe: yes | Depends on: T-060
   - Done when: language toggle switch works app-wide
@@ -161,8 +161,26 @@
 > Milestone gate M6: tag `stable-M6`, report, approval.
 
 ## M7: Polish and release
-- [ ] **T-900** Edge-case sweep from `spec.md` section 9 (tests for each: empty, wrong input, no internet, large data, repeated actions, concurrent use, unknown id)
-- [ ] **T-910** Full suite + lint/type-check + security pass: `.env` ignored, no secrets/debug leftovers, dependency review, input validation
+- [~] **T-900** Edge-case sweep from `spec.md` section 9 (tests for each: empty, wrong input, no internet, large data, repeated actions, concurrent use, unknown id)
+  - Status 2026-12-18: engine/content/i18n (T-900a) + UI screens (T-900c) merged (`45b26a7`, `03309c6`); T-900b (api services) failed with ECONNRESET → resume; T-900d (new UI/admin) later.
+  - Findings from T-900c → covered by T-916.
+- [~] **T-910** Full suite + lint/type-check + security pass: `.env` ignored, no secrets/debug leftovers, dependency review, input validation
+  - 2026-12-18 read-only audit done (findings below); remaining → T-913..T-915.
+
+### Audit / edge-sweep fixes (from T-910 audit + T-900 sweeps)
+- [x] **T-911** Favorites + readings Supabase adapters must persist `user_id` on insert (audit #1 HIGH) — done `4279cbf`
+- [x] **T-912** DB: enforce single owner on INSERT (trigger + partial unique index; fix broken UPDATE predicate) (audit #2 HIGH) + `.gitattributes` LF — done `9f8a408`
+- [ ] **T-913** Input validation hardening (audit MEDIUM): client question max length (300) instead of raw DB error; validate `favorites.targetKey`/`targetType`; weekly `spreadKey` whitelist; stars issue/adjust bounds (int, max) + atomic apply; auth password min/max bounds. Tests first.
+  - Refs: FR-1, FR-6, FR-8, FR-9, FR-17 | Size: M | Parallel-safe: yes | Depends: none (T-050 merged)
+  - Done when: tests cover invalid/long/boundary inputs on services + UI and pass
+- [ ] **T-914** Dependency review/upgrade + pin exact versions (audit #3 HIGH, #8): `react-router-dom` v7 (or documented mitigation), dev-chain vulns (vitest/vite/happy-dom/esbuild), exact pins per AGENTS pin rule; major upgrade needs Owner OK before merge.
+  - Refs: DoD security | Size: M | Parallel-safe: no | Depends: Owner OK
+  - Done when: `npm audit` clean or documented accepted risks; suite green
+- [ ] **T-915** Hygiene (audit LOW): add lint script (ESLint or documented decision), production `sourcemap` setting, revoke `profiles` DELETE / review staff read policies, keep `.gitattributes`, verify no secrets. 
+  - Refs: DoD | Size: S | Parallel-safe: yes | Depends: none
+- [ ] **T-916** UI edge fixes from T-900c (spec §8/§9): action buttons in empty states; retry action on offline errors; guard HistoryReadingPage against deleted spread (currently `buildReading` throws in render); `.catch` on rejected API promises; pending guard on clear-history/remove-favorite double-tap.
+  - Refs: FR-2, FR-9, §8, §9 | Size: M | Parallel-safe: yes | Depends: none
+  - Done when: tests + browser check pass
 - [ ] **T-920** Independent review (new chat, `prompts/REVIEWER.md`); fix findings as new tasks
 - [ ] **T-930** Final visual run + Lighthouse performance check (mobile target ≥90 where practical)
 - [ ] **T-940** Final README, `progress.md` final, handover note, tag `v1.0.0`
@@ -170,6 +188,7 @@
 ## Parallel work map (orchestration waves — autopilot, Owner approved 2026-12-18)
 > Each wave = parallel subagents in isolated worktrees; lead merges, runs the full suite, tags milestone ends. Shared files (`src/App.tsx`, `src/i18n/strings.ts`) stay append-only in children.
 > Each job owns ONLY its listed files. Delegate run limit ≈10 min → commit early, resume if cut.
+> Status 2026-12-18: W1 done & merged (W1a consultant, W1b admin shell, W1c theme, W1d audit; T-911/T-912 fixed). W5a + W5c merged; W5b failed (ECONNRESET) → resume. Next: W2 (W2a..W2e) ∥ T-913..T-916.
 
 ### Fine-grained split (fine jobs, file ownership)
 | Job | Task | Own files (only these) | Depends on |
