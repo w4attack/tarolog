@@ -40,7 +40,7 @@ function randomSeed(): number {
 export function drawSpread(spreadKey: string, seed: number = randomSeed()): SpreadDraw {
   const spread = getSpread(spreadKey)
   if (!spread) throw new Error(`Unknown spread: ${spreadKey}`)
-  if (spread.cardCount < 1 || spread.cardCount > deck.length) {
+  if (!Number.isInteger(spread.cardCount) || spread.cardCount < 1 || spread.cardCount > deck.length) {
     throw new Error(`Invalid card count for spread: ${spreadKey}`)
   }
 

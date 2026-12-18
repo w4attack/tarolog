@@ -26,7 +26,7 @@ export interface Reading {
 }
 
 function pick<T>(lang: Lang, ru: T, en: T): T {
-  return lang === 'ru' ? ru : en
+  return lang === 'en' ? en : ru
 }
 
 function buildEntry(spreadPos: SpreadPosition, card: Card, orientation: Orientation, lang: Lang): ReadingEntry {
