@@ -22,6 +22,13 @@ export interface AuthClient {
 
 const EMPTY_FIELDS = 'Email and password are required'
 const INVALID_EMAIL = 'Enter a valid email address'
+const CONNECTION_ERROR = 'Connection error. Please try again.'
+
+/** Turn a thrown client/network error into a readable message (FR-1 offline edge). */
+function messageOf(error: unknown): string {
+  const message = (error as { message?: unknown } | null | undefined)?.message
+  return typeof message === 'string' && message ? message : CONNECTION_ERROR
+}
 
 function validate(email: string, password: string): AuthResult | null {
   if (!email.trim() || !password) return { ok: false, error: EMPTY_FIELDS }
@@ -61,7 +68,16 @@ export class AuthService {
   async signUp(email: string, password: string): Promise<AuthResult> {
     const invalid = validate(email, password)
     if (invalid) return invalid
-    const { data, error } = await this.client.signUp({ email: email.trim(), password })
+    let data: { user: unknown; session: unknown }
+    let error: { message: string } | null
+    try {
+      const result = await this.client.signUp({ email: email.trim(), password })
+      data = result.data
+      error = result.error
+    } catch (err) {
+      this.setStatus('signedOut')
+      return { ok: false, error: messageOf(err) }
+    }
     if (error) {
       this.setStatus('signedOut')
       return { ok: false, error: error.message }
@@ -77,7 +93,16 @@ export class AuthService {
   async signIn(email: string, password: string): Promise<AuthResult> {
     const invalid = validate(email, password)
     if (invalid) return invalid
-    const { data, error } = await this.client.signInWithPassword({ email: email.trim(), password })
+    let data: { user: unknown; session: unknown }
+    let error: { message: string } | null
+    try {
+      const result = await this.client.signInWithPassword({ email: email.trim(), password })
+      data = result.data
+      error = result.error
+    } catch (err) {
+      this.setStatus('signedOut')
+      return { ok: false, error: messageOf(err) }
+    }
     if (error) {
       this.setStatus('signedOut')
       return { ok: false, error: error.message }
@@ -91,7 +116,13 @@ export class AuthService {
   }
 
   async signOut(): Promise<AuthResult> {
-    const { error } = await this.client.signOut()
+    let error: { message: string } | null
+    try {
+      const result = await this.client.signOut()
+      error = result.error
+    } catch (err) {
+      return { ok: false, error: messageOf(err) }
+    }
     if (error) return { ok: false, error: error.message }
     this.setStatus('signedOut')
     return { ok: true }
@@ -99,7 +130,16 @@ export class AuthService {
 
   /** Reflect the current Supabase session into local status (app start, multi-device). */
   async restore(): Promise<void> {
-    const { data, error } = await this.client.getSession()
+    let data: { session: unknown }
+    let error: { message: string } | null
+    try {
+      const result = await this.client.getSession()
+      data = result.data
+      error = result.error
+    } catch {
+      this.setStatus('signedOut')
+      return
+    }
     if (error) {
       this.setStatus('signedOut')
       return
