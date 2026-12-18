@@ -9,6 +9,9 @@ import { ProfilePage } from './pages/ProfilePage'
 import { ConsultantPage } from './pages/ConsultantPage'
 import { NotFound } from './ui/NotFound'
 import { LangSwitcher } from './ui/LangSwitcher'
+import { ThemeToggle } from './ui/ThemeToggle'
+import { ThemeProvider } from './theme/ThemeProvider'
+import type { ThemeApi } from './api/theme'
 import type { CatalogSource } from './catalog/data'
 import type { HistoryApi } from './api/history'
 import type { PurchaseApi } from './api/purchase'
@@ -28,7 +31,7 @@ function Header() {
         alignItems: 'center',
         gap: '1rem',
         padding: '0.75rem 1rem',
-        borderBottom: '1px solid #333',
+        borderBottom: '1px solid var(--border)',
       }}
     >
       <strong>{t.appTitle}</strong>
@@ -38,6 +41,7 @@ function Header() {
         <Link to="/favorites">{t.favTitle}</Link>
         <Link to="/history">{t.historyTitle}</Link>
         <LangSwitcher />
+        <ThemeToggle />
       </nav>
     </header>
   )
@@ -50,6 +54,7 @@ interface AppRoutesProps {
   weekly?: WeeklyApi
   favorites?: FavoritesApi
   stars?: StarsApi
+  theme?: ThemeApi
   signedIn?: boolean
   spendEnabled?: boolean
   drawFn?: (cardCount: number) => SpreadDraw
@@ -62,11 +67,13 @@ export function AppRoutes({
   weekly,
   favorites,
   stars,
+  theme,
   signedIn = false,
   spendEnabled = false,
   drawFn,
 }: AppRoutesProps = {}) {
   return (
+    <ThemeProvider api={theme} signedIn={signedIn}>
     <>
       <Header />
       <main style={{ padding: '1rem', maxWidth: 720, margin: '0 auto' }}>
@@ -102,6 +109,7 @@ export function AppRoutes({
         </Routes>
       </main>
     </>
+    </ThemeProvider>
   )
 }
 

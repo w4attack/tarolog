@@ -59,9 +59,10 @@ export function LangSwitcher() {
             flexDirection: 'column',
             gap: '0.25rem',
             padding: '0.25rem',
-            border: '1px solid #333',
+            border: '1px solid var(--border)',
             borderRadius: '4px',
-            background: '#111',
+            background: 'var(--surface)',
+            color: 'var(--fg)',
             zIndex: 10,
           }}
         >

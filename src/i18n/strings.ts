@@ -53,6 +53,9 @@ export interface Strings {
   consultantSaveError: string
   consultantQuestionHint: string
   consultantSignIn: string
+  themeSwitchAria: string
+  themeLight: string
+  themeDark: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -109,6 +112,9 @@ export const strings: Record<Lang, Strings> = {
     consultantSaveError: 'Не удалось сохранить расклад.',
     consultantQuestionHint: 'Вопрос необязателен, но с вопросом расклад точнее.',
     consultantSignIn: 'Войдите, чтобы сохранять расклады.',
+    themeSwitchAria: 'Сменить тему',
+    themeLight: 'Светлая',
+    themeDark: 'Тёмная',
   },
   en: {
     appTitle: 'Tarolog',
@@ -163,5 +169,8 @@ export const strings: Record<Lang, Strings> = {
     consultantSaveError: 'Could not save the reading.',
     consultantQuestionHint: 'The question is optional, but a question makes the reading more focused.',
     consultantSignIn: 'Sign in to save readings.',
+    themeSwitchAria: 'Switch theme',
+    themeLight: 'Light',
+    themeDark: 'Dark',
   },
 }
