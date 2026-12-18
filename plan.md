@@ -82,7 +82,7 @@
   - Refs: FR-9 | Size: M | Parallel-safe: yes | Depends on: T-021, T-030
   - Tests to write first: toggle adds/removes once; list reflects state
   - Done when: tests green
-- [ ] **T-036** Stars: balance shown in profile; ledger entries; admin issue/adjust with no-negative rule (edge tested); spending UI greyed off
+- [x] **T-036** Stars: balance shown in profile; ledger entries; admin issue/adjust with no-negative rule (edge tested); spending UI greyed off
   - Refs: FR-17 | Size: M | Parallel-safe: no | Depends on: T-021, T-022
   - Tests to write first: issue adds; adjust below 0 rejected; ledger history
   - Done when: tests green
