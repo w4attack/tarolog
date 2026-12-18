@@ -180,11 +180,11 @@ describe('edge sweep: unknown routes and deleted items (T-900)', () => {
     expect(screen.queryByText('Войдите, чтобы увидеть историю раскладов.')).toBeNull()
   })
 
-  it('an unknown admin-like route renders 404 with a way home', () => {
+  it('an admin route without a staff role fails closed with 403, not 404 (T-050)', async () => {
     renderApp(['/admin'], { source: sourceWith() })
-    expect(screen.getByText('Страница не найдена')).toBeTruthy()
-    const home = screen.getByRole('link', { name: 'На главную' })
-    expect(home.getAttribute('href')).toBe('/')
+    expect(await screen.findByText('Доступ запрещён')).toBeTruthy()
+    expect(screen.queryByText('Страница не найдена')).toBeNull()
+    expect(screen.queryByTestId('admin-nav')).toBeNull()
   })
 
   it('EN 404 page is fully English and links back home', () => {
