@@ -56,6 +56,19 @@ export interface Strings {
   themeSwitchAria: string
   themeLight: string
   themeDark: string
+  adminTitle: string
+  adminHome: string
+  adminHomeHint: string
+  adminForbidden: string
+  adminForbiddenHint: string
+  adminLoading: string
+  adminSoon: string
+  adminNavRoles: string
+  adminNavUsers: string
+  adminNavContent: string
+  adminNavPricing: string
+  adminNavTransactions: string
+  adminNavStats: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -115,6 +128,19 @@ export const strings: Record<Lang, Strings> = {
     themeSwitchAria: 'Сменить тему',
     themeLight: 'Светлая',
     themeDark: 'Тёмная',
+    adminTitle: 'Админ-панель',
+    adminHome: 'Главная',
+    adminHomeHint: 'Разделы админки появятся здесь.',
+    adminForbidden: 'Доступ запрещён',
+    adminForbiddenHint: 'Этот раздел доступен только сотрудникам.',
+    adminLoading: 'Загрузка…',
+    adminSoon: 'в разработке',
+    adminNavRoles: 'Роли',
+    adminNavUsers: 'Пользователи',
+    adminNavContent: 'Контент',
+    adminNavPricing: 'Цены',
+    adminNavTransactions: 'Транзакции',
+    adminNavStats: 'Статистика',
   },
   en: {
     appTitle: 'Tarolog',
@@ -172,5 +198,18 @@ export const strings: Record<Lang, Strings> = {
     themeSwitchAria: 'Switch theme',
     themeLight: 'Light',
     themeDark: 'Dark',
+    adminTitle: 'Admin panel',
+    adminHome: 'Home',
+    adminHomeHint: 'Admin screens will appear here.',
+    adminForbidden: 'Access denied',
+    adminForbiddenHint: 'This section is available to staff only.',
+    adminLoading: 'Loading…',
+    adminSoon: 'in development',
+    adminNavRoles: 'Roles',
+    adminNavUsers: 'Users',
+    adminNavContent: 'Content',
+    adminNavPricing: 'Pricing',
+    adminNavTransactions: 'Transactions',
+    adminNavStats: 'Stats',
   },
 }
