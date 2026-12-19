@@ -423,7 +423,7 @@ describe('transactions CSV builder (T-059)', () => {
   })
 
   it('escapes CSV values via toCsv', () => {
-    const rows = [entry({ id: 'tx-esc', item: 'a,b "c"\nline', amount: 5 })]
+    const rows = [entry({ id: 'tx-esc', item: 'a,b "c"\nline', amount: 5, currency: undefined })]
     const csv = buildTransactionsCsv(rows, 'en')
     expect(csv).toBe(
       'Type,User,Item,Amount,Currency,Created,ID\r\n' +
