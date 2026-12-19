@@ -5,7 +5,7 @@
 - Project: Tarolog | Phase: W2 merged & wired, W3 queued | Autonomy: **C (autopilot, Owner approved 2026-12-18)**
 - Current milestone: M5 in progress (W2 screens built+merged+wired; W3 content/toggles/transactions/CSV + W4 i18n/responsive remain) | Current task: **blocked on Owner decision D-013** (week `claim('')` contract conflict T-913 vs T-900b)
 - Last commit: `08ec302` (merge T-051) + wiring/docs pending | Last stable tag: stable-M4
-- Tests: **948 total — 947 passing, 1 red** (the D-013 conflict); typecheck and build pass
+- Tests: **989 total — 988 passing, 1 red** (the D-013 conflict); typecheck and build pass
 - Merge/commit log since M4: T-911 `4279cbf`, T-912 `9f8a408`, T-913 `8089617`, T-056 `324dd6f`, T-058 `6149cca`, T-052 `4ec1f8b`, T-916 `002923e`, T-053 `43e6a61`, T-900b `1a24836` (+ auth fix `359b2ec`), T-051 `08ec302`; admin wiring in `AdminSection.tsx`/`App.tsx`/`AdminShell.tsx`/`admin.test.tsx`
 
 ## Tasks
@@ -71,13 +71,13 @@
 - Alert bot `@ahsksbdbdn_bot` (C:\Users\msale\Desktop\alertBOT) running, remembers subscribers; token was pasted in chat → Owner advised to revoke via BotFather.
 
 ## In-flight subagents
-- Merged W3 services: T-055 toggles `78868fd` (93b60e9, a4d330d; 23 tests), T-054a content `9d263c5` (fd2cbc2, 5e3118a; 70 tests), T-054b spreads `75a0406` (1f9e2a0, b083dc4; 63 tests). Note: real column is `spreads.active` (not `is_active`); only owner/admin may write.
+- Merged W3 services: T-055 toggles `78868fd` (93b60e9, a4d330d; 23 tests), T-054a content `9d263c5` (fd2cbc2, 5e3118a; 70 tests), T-054b spreads `75a0406` (1f9e2a0, b083dc4; 63 tests), T-057 transactions `858b724` (7ecf9b5, f1d0d0d; 41 tests). Note: real column is `spreads.active` (not `is_active`); owner/admin write for spreads/toggles/content/pricing; transactions view owner/admin/moderator (RLS excludes support).
 | Job | Task | Child id |
 |---|---|---|
-| W3d-1 (running) | T-057 transactions service+adapter | `f107592c-2a93-496a-b571-d3d30195dae6` |
 | W3a-2 (running) | T-054a ContentPage | `50cf57f1-24be-4f9a-8161-93ee03cb34ca` |
 | W3b-2 (running) | T-054b SpreadsAdminPage | `25f55b32-fd22-4a2b-801a-af9fb89cde42` |
 | W3c-2 (running) | T-055 TogglesPage + switcher mode | `83b2dcd0-c5c1-4c39-982e-6ef2bb6d92b7` |
+| W3d-2 (running) | T-057 TransactionsPage + CSV export | `f27b4401-3457-4863-beac-7e2b06b3446a` |
 > Each new worktree child starts from current master (includes merged services). Told: npm install first, TDD, commit early, do NOT touch the known red D-013 test, no route wiring.
 > Lead done: T-059 CSV helpers (`src/ui/csv.ts`, 5 tests, commits `a054ca7`, `a8bd1ad`); export buttons on pages pending. T-054a `applyMeaningOverrides` still needs engine wiring (AC-14.1 end-to-end) when ContentPage lands.
 > Wired admin routes: `/admin` (home placeholder), `/admin/roles` (RolesPage), `/admin/users` (UsersPage), `/admin/grant` (GrantPage, nav item via `adminGrantTitle`), `/admin/pricing` (PricingPage), `/admin/stats` (StatsPage); `/admin/content`, `/admin/transactions`, toggles page still placeholders/not wired until W3 pages merge. `AdminSection` resolves `currentRole` from optional `roles` prop; optional `apis`/`currentUserId` props ready for live adapters. 8 wiring tests in `src/ui/admin.test.tsx`.
