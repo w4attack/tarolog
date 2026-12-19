@@ -515,7 +515,7 @@ describe('weekly service edge cases (T-900b)', () => {
     const service = new WeeklyService(db, MODE_A, () => WED)
 
     expect(await service.getFreeState('')).toEqual({ status: 'not-eligible' })
-    expect(await service.claim('')).toMatchObject({ status: 'blocked', reason: 'not-eligible' })
+    expect(await service.claim('')).toMatchObject({ status: 'error', error: 'invalid-spread' })
     expect(state.insertCalls).toBe(0)
   })
 

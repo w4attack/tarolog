@@ -87,7 +87,8 @@
   - T-913 src/api/weekly.validation.test.ts:30-37 expects {status:'error', error:'invalid-spread'} (unknown/empty keys rejected before DB, any mode; mode `spread_of_week` too at line 48-54);
   - T-900b src/api/edge.test.ts:518 expects {status:'blocked', reason:'not-eligible'} (mode `spread_of_week`).
 - Options: **A (recommended)** keep T-913 strict whitelist (invalid input → error invalid-spread) and allow fixing the one T-900b assertion; **B** keep T-900b semantics (unknown key → not-eligible) and weaken T-913 tests (in `any_spread` mode garbage keys would be accepted on claim).
-- Status: open; 1 test red until Owner answers. No test edited.
+- Decision: **A** — strict input validation wins; empty/invalid spread key on claim → `{status:'error', error:'invalid-spread'}`. Updated `src/api/edge.test.ts:518` to expect `invalid-spread` (Owner approved editing that single assertion on 2026-12-19).
+- Status: closed (2026-12-19); full suite green.
 
 ## D-014 Admin pages wiring without live backend
 - Date: 2026-12-18 | Decided by: lead (autopilot C) | Approved by: Owner: pending
