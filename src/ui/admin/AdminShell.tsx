@@ -11,6 +11,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     { to: '/admin', label: t.adminHome, end: true },
     { to: '/admin/roles', label: t.adminNavRoles },
     { to: '/admin/users', label: t.adminNavUsers },
+    { to: '/admin/grant', label: t.adminGrantTitle },
     { to: '/admin/content', label: t.adminNavContent },
     { to: '/admin/pricing', label: t.adminNavPricing },
     { to: '/admin/transactions', label: t.adminNavTransactions },

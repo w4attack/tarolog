@@ -102,3 +102,33 @@ describe('admin RBAC route guard (T-050)', () => {
     expect(screen.queryByText('Доступ запрещён')).toBeNull()
   })
 })
+
+describe('wired admin pages (W2)', () => {
+  it.each([
+    ['/admin/roles', 'roles-page'],
+    ['/admin/users', 'users-page'],
+    ['/admin/grant', 'grant-page'],
+    ['/admin/pricing', 'pricing-page'],
+    ['/admin/stats', 'stats-page'],
+  ])('renders the %s page for staff', async (path, testId) => {
+    renderAt(path, adminApi)
+    expect(await screen.findByTestId(testId)).toBeTruthy()
+  })
+
+  it('shows a grant link in the admin nav', async () => {
+    renderAt('/admin', ownerApi)
+    expect(await screen.findByTestId('admin-nav')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Ручная выдача расклада' }).getAttribute('href')).toBe(
+      '/admin/grant',
+    )
+  })
+
+  it.each(['/admin/roles', '/admin/users', '/admin/grant', '/admin/pricing', '/admin/stats'])(
+    'blocks a guest from %s with 403',
+    async (path) => {
+      renderAt(path, guestApi)
+      expect(await screen.findByText('Доступ запрещён')).toBeTruthy()
+      expect(screen.queryByTestId(/-(page)$/)).toBeNull()
+    },
+  )
+})

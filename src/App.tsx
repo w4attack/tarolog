@@ -120,7 +120,7 @@ export function AppRoutes({
             element={
               <StaffGuard roles={roles}>
                 <Suspense fallback={<p data-testid="admin-chunk-loading">{t.adminLoading}</p>}>
-                  <AdminSection />
+                  <AdminSection roles={roles} />
                 </Suspense>
               </StaffGuard>
             }
