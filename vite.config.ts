@@ -6,6 +6,6 @@ export default defineConfig({
   base: '/tarolog/',
   build: {
     outDir: 'dist',
-    sourcemap: true,
+    sourcemap: false,
   },
 })

@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "seed:generate": "vite-node scripts/generate-seed.ts",
+    "lint": "tsc -b",
     "typecheck": "tsc -b"
   },
   "keywords": [],
