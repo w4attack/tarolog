@@ -5,7 +5,7 @@
 - Project: Tarolog | Phase: W2 merged & wired, W3 queued | Autonomy: **C (autopilot, Owner approved 2026-12-18)**
 - Current milestone: M5 in progress (W2 screens built+merged+wired; W3 content/toggles/transactions/CSV + W4 i18n/responsive remain) | Current task: **blocked on Owner decision D-013** (week `claim('')` contract conflict T-913 vs T-900b)
 - Last commit: `08ec302` (merge T-051) + wiring/docs pending | Last stable tag: stable-M4
-- Tests: **787 total — 786 passing, 1 red** (the D-013 conflict); typecheck and build pass; no active subagents
+- Tests: **948 total — 947 passing, 1 red** (the D-013 conflict); typecheck and build pass
 - Merge/commit log since M4: T-911 `4279cbf`, T-912 `9f8a408`, T-913 `8089617`, T-056 `324dd6f`, T-058 `6149cca`, T-052 `4ec1f8b`, T-916 `002923e`, T-053 `43e6a61`, T-900b `1a24836` (+ auth fix `359b2ec`), T-051 `08ec302`; admin wiring in `AdminSection.tsx`/`App.tsx`/`AdminShell.tsx`/`admin.test.tsx`
 
 ## Tasks
@@ -71,15 +71,16 @@
 - Alert bot `@ahsksbdbdn_bot` (C:\Users\msale\Desktop\alertBOT) running, remembers subscribers; token was pasted in chat → Owner advised to revoke via BotFather.
 
 ## In-flight subagents
-| Job | Task | Branch/worktree | Child id |
-|---|---|---|---|
-| W3a-1 | T-054a content service+adapter | new worktree | `4972adcd-3a23-442b-94f0-ad67e9538b93` |
-| W3b-1 | T-054b spreads service+adapter | new worktree | `289f15a3-55e9-47bb-82cd-b97c80c20e06` |
-| W3c-1 | T-055 toggles service+adapter | new worktree | `00280b2a-e4b0-4b8a-bdde-d4c101953c54` |
-| W3d-1 | T-057 transactions service+adapter | new worktree | `f107592c-2a93-496a-b571-d3d30195dae6` |
-> Launched after W2 with max 4 parallel (to avoid lag). Each told: npm install first, TDD, commit early, do NOT touch the known red D-013 test, no route wiring.
-> Lead done meanwhile: T-059 CSV helpers (`src/ui/csv.ts`, 5 tests, commits `a054ca7`, `a8bd1ad`); wiring of export buttons to StatsPage/TransactionsPage still pending.
-> Wired admin routes: `/admin` (home placeholder), `/admin/roles` (RolesPage), `/admin/users` (UsersPage), `/admin/grant` (GrantPage, added to nav with `adminGrantTitle`), `/admin/pricing` (PricingPage), `/admin/stats` (StatsPage); `/admin/content` and `/admin/transactions` remain placeholders until W3. `AdminSection` resolves `currentRole` from optional `roles` prop (passed by `AppRoutes`); optional `apis`/`currentUserId` props ready for live adapters. 8 new wiring tests in `src/ui/admin.test.tsx`.
+- Merged W3 services: T-055 toggles `78868fd` (93b60e9, a4d330d; 23 tests), T-054a content `9d263c5` (fd2cbc2, 5e3118a; 70 tests), T-054b spreads `75a0406` (1f9e2a0, b083dc4; 63 tests). Note: real column is `spreads.active` (not `is_active`); only owner/admin may write.
+| Job | Task | Child id |
+|---|---|---|
+| W3d-1 (running) | T-057 transactions service+adapter | `f107592c-2a93-496a-b571-d3d30195dae6` |
+| W3a-2 (running) | T-054a ContentPage | `50cf57f1-24be-4f9a-8161-93ee03cb34ca` |
+| W3b-2 (running) | T-054b SpreadsAdminPage | `25f55b32-fd22-4a2b-801a-af9fb89cde42` |
+| W3c-2 (running) | T-055 TogglesPage + switcher mode | `83b2dcd0-c5c1-4c39-982e-6ef2bb6d92b7` |
+> Each new worktree child starts from current master (includes merged services). Told: npm install first, TDD, commit early, do NOT touch the known red D-013 test, no route wiring.
+> Lead done: T-059 CSV helpers (`src/ui/csv.ts`, 5 tests, commits `a054ca7`, `a8bd1ad`); export buttons on pages pending. T-054a `applyMeaningOverrides` still needs engine wiring (AC-14.1 end-to-end) when ContentPage lands.
+> Wired admin routes: `/admin` (home placeholder), `/admin/roles` (RolesPage), `/admin/users` (UsersPage), `/admin/grant` (GrantPage, nav item via `adminGrantTitle`), `/admin/pricing` (PricingPage), `/admin/stats` (StatsPage); `/admin/content`, `/admin/transactions`, toggles page still placeholders/not wired until W3 pages merge. `AdminSection` resolves `currentRole` from optional `roles` prop; optional `apis`/`currentUserId` props ready for live adapters. 8 wiring tests in `src/ui/admin.test.tsx`.
 - Lesson: child runs stop at ~10 min; split each task into service+adapter and page jobs and tell children to commit immediately after each file group. `App.tsx`/`strings.ts` were the only conflict spots (both sides kept).
 
 ## How to run (current)
@@ -97,6 +98,7 @@
 - Watch out: git repo was initialized inside the project folder (`C:\Users\msale\Desktop\tarolog`) — the parent home dir has its own unrelated git repo, do not mix them. Windows case-insensitive filesystem: AGENTS.md / agents.md are the same file — keep the name `AGENTS.md`.
 
 ## Session log (newest first)
+- 2026-12-18 opencode: W3 services merged — T-055 toggles `78868fd`, T-054a content `9d263c5` (70 tests), T-054b spreads `75a0406` (63 tests). Full suite 948 tests: 947 pass, 1 red D-013; typecheck+build green. Launched 3 small page jobs (ContentPage `50cf57f1`, SpreadsAdminPage `25f55b32`, TogglesPage+switcher mode `83b2dcd0`) while transactions service `f107592c` finishes. Note: schema column is `spreads.active`; owner/admin writes only.
 - 2026-12-18 opencode: W3 started with 4 small service+adapter jobs in parallel (T-054a content `4972adcd`, T-054b spreads `289f15a3`, T-055 toggles `00280b2a`, T-057 transactions `f107592c`; max 4 to avoid lag). Lead added T-059 CSV helpers (`src/ui/csv.ts`: RFC4180 escaping, CRLF rows, safe dated filename, BOM download; 5 tests; commits `a054ca7`, `a8bd1ad`). D-013 still open (1 red test).
 - 2026-12-18 opencode: W2 merged & wired — T-056 `324dd6f`, T-058 `6149cca`, T-052 `4ec1f8b`, T-916 `002923e`, T-053 `43e6a61`, T-900b `1a24836` (auth conflict resolved manually in `359b2ec`, keeping T-913 validation + T-900b offline handling), T-051 `08ec302`. `src/ui/admin/AdminSection.tsx` now lazy-loads 5 pages, resolves `currentRole` from `roles` prop, optional `apis`/`currentUserId`; routes `/admin/roles|users|grant|pricing|stats`; `/admin/grant` added to `AdminShell` nav. Added 8 wiring tests in `src/ui/admin.test.tsx` (23 pass). Full suite 787: 786 pass, **1 red = D-013** (`weekly.validation.test.ts` vs `edge.test.ts:518` on `claim('')`); typecheck+build green. Guest `/admin` re-checked in browser after wiring: «Доступ запрещён», no admin nav, no horizontal overflow. W3 split into smaller jobs in `plan.md`; no active children; waiting for Owner A/B on D-013 and visual check for admin pages blocked by lack of live staff role.
 - 2026-12-18 opencode: T-913 merged (`8089617`, base `5636e86`+`cd4c29e`); 36 validation tests added (consultant question ≤300 trimmed + `validationQuestionTooLong`, favorites targetType/targetKey, weekly known spread keys, stars operation bounds max 1e6, auth email/password 6–72 bounds). Full suite 390/390 (49 files), typecheck+build green. Stars concurrency atomicity still requires Owner-approved server RPC. Bot PID 21916 alive, dev server 200. Waiting on remaining W2 children + T-916 + T-900b.
