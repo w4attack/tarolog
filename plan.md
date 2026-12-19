@@ -135,9 +135,9 @@
 - [x] **T-058** Stats dashboard: revenue-like totals (demo label), active users, popular spreads, draw counts, period selector
   - Refs: FR-13 | Size: M | Parallel-safe: no | Depends on: T-050, T-022
   - Done when: metrics render; zeros on empty data (merged 6149cca; commits 990f60c, b2b0289; StatsPage wired; live counts blocked on RPC)
-- [ ] **T-059** CSV export of stats/logs
-  - Refs: FR-13, FR-16 | Size: S | Parallel-safe: yes | Depends on: T-058
-  - Done when: valid CSV downloads
+- [~] **T-059** CSV export of stats/logs
+  - Refs: FR-13, FR-16 | Size: S | Parallel-safe: yes | Depends: T-058
+  - Done when: valid CSV downloads (helpers done: `src/ui/csv.ts` + 5 tests, commits a054ca7/a8bd1ad; export buttons in StatsPage/TransactionsPage pending)
 
 > Milestone gate M5: tag `stable-M5`, report, approval.
 
