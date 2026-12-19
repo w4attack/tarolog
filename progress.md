@@ -2,11 +2,11 @@
 > Update after EVERY task. This file lets any chat/model/agent continue with zero loss.
 
 ## Current state
-- Project: Tarolog | Phase: W2 merged & wired, W3 queued | Autonomy: **C (autopilot, Owner approved 2026-12-18)**
-- Current milestone: M5 in progress (W2 screens built+merged+wired; W3 content/toggles/transactions/CSV + W4 i18n/responsive remain) | Current task: **blocked on Owner decision D-013** (week `claim('')` contract conflict T-913 vs T-900b)
-- Last commit: `08ec302` (merge T-051) + wiring/docs pending | Last stable tag: stable-M4
-- Tests: **989 total — 988 passing, 1 red** (the D-013 conflict); typecheck and build pass
-- Merge/commit log since M4: T-911 `4279cbf`, T-912 `9f8a408`, T-913 `8089617`, T-056 `324dd6f`, T-058 `6149cca`, T-052 `4ec1f8b`, T-916 `002923e`, T-053 `43e6a61`, T-900b `1a24836` (+ auth fix `359b2ec`), T-051 `08ec302`; admin wiring in `AdminSection.tsx`/`App.tsx`/`AdminShell.tsx`/`admin.test.tsx`
+- Project: Tarolog | Phase: W3 admin pages built, wired & committed; W3 leftovers + W4 i18n/responsive remain | Autonomy: **C (autopilot, Owner approved 2026-12-18)**
+- Current milestone: M5 in progress (W2 + W3 pages built/wired; W3c-3 greyed features, stats CSV export, T-915, browser check, W4 remain) | Current task: **blocked on Owner decision D-015** (CSV fixture `currency` conflict in `TransactionsPage.test.tsx:426`)
+- Last commit: `1c5a0c3` (W3 pages + routes/nav wiring) | Last stable tag: stable-M4
+- Tests: **1099 total — 1098 passing, 1 red** (the D-015 conflict); typecheck and build pass
+- Merge/commit log since M4: T-911 `4279cbf`, T-912 `9f8a408`, T-913 `8089617`, T-056 `324dd6f`, T-058 `6149cca`, T-052 `4ec1f8b`, T-916 `002923e`, T-053 `43e6a61`, T-900b `1a24836` (+ auth fix `359b2ec`), T-051 `08ec302`; W3 services `78868fd`/`9d263c5`/`75a0406`/`858b724`; W3 pages + wiring `1c5a0c3`
 
 ## Tasks
 | ID | Name | Status | Commit |
@@ -47,17 +47,23 @@
 | T-053 | Manual spread grant (idempotent) | done | 43e6a61 (61cd866, cd35461) |
 | T-056 | Pricing & subscription config | done | 324dd6f (b53873b, d147c4e) |
 | T-058 | Stats dashboard | done | 6149cca (990f60c, b2b0289) |
+| T-054a | Content editor page | done (page+tests, wired) | 1c5a0c3 |
+| T-054b | Spreads admin page | done (page+tests, wired) | 1c5a0c3 |
+| T-055 | Feature toggles page + switcher mode | page done + wired; greyed features app-wide (W3c-3) pending | 1c5a0c3 |
+| T-057 | Transactions log page + CSV export | done (page+tests, wired) | 1c5a0c3 |
+| T-059 | CSV export | partial (helpers + transactions export done; stats export pending) | 1c5a0c3 |
 | T-920 | Independent review | pending | — |
 | T-930 | Final visual + Lighthouse | pending | — |
 | T-940 | Final README/handover/tag v1.0.0 | pending | — |
 
 ## Next steps (max 3)
-1. **Owner answers D-013** (A = keep T-913 strict `invalid-spread` + fix 1 assertion in `edge.test.ts:518` with permission; B = keep T-900b not-eligible + weaken T-913 tests). Then resolve the 1 red test and re-run full gates.
-2. Launch W3 as smaller jobs (split in `plan.md` fine-grained table; max 4–5 in parallel to avoid lag): W3a-1/W3a-2 content, W3b-1/W3b-2 spreads, W3c-1/W3c-2/W3c-3 toggles, W3d-1/W3d-2 transactions, W3e CSV, W3f T-915 hygiene. Merge + wire each page into `AdminSection` + tests + build.
-3. After W3: browser check at 390x844/1440x900 (incl. admin pages when a staff role harness exists), tag `stable-M5`; then W4 (T-061→T-062, T-063→T-064), T-920 review, T-930, T-940, tag v1.0.0; send the final report through the alert bot (`C:\Users\msale\Desktop\alertBOT`).
+1. **Owner answers D-015** (A recommended = add `currency: undefined` to the `tx-esc` fixture in `TransactionsPage.test.tsx:426`; B = expect `RUB` there). Then full suite green.
+2. W3 leftovers: W3c-3 greyed inactive features app-wide (T-055), stats CSV export (T-059), T-915 hygiene; then browser check at 390x844/1440x900 (incl. admin pages when a staff role harness exists), tag `stable-M5`.
+3. Then W4 (T-061→T-062, T-063→T-064), T-920 review, T-930, T-940, tag v1.0.0; send the final report through the alert bot (`C:\Users\msale\Desktop\alertBOT`).
 
 ## Blocked / waiting for the Owner
-- **D-013 contract conflict (blocks full-green)**: `src/api/weekly.validation.test.ts` (T-913) expects `claim('')` → `{status:'error', error:'invalid-spread'}`; `src/api/edge.test.ts:518` (T-900b) expects `{status:'blocked', reason:'not-eligible'}` for the same call. Need Owner choice A (recommended: keep T-913 + allow fixing T-900b assertion) or B (keep T-900b + weaken T-913 tests). No test edited.
+- **D-015 CSV fixture conflict (blocks full-green, 1 red)**: `src/pages/admin/TransactionsPage.test.tsx:426` calls `entry({ id:'tx-esc', item:..., amount:5 })`; `entry()` defaults `currency:'RUB'`, yet the expected CSV row has an empty currency cell (`,5,,`). Another test expects `RUB` for the same field, so both cannot pass. Need Owner choice A (recommended: add `currency: undefined` to that `tx-esc` fixture) or B (expect `RUB`). No test edited.
+- D-013 is closed (2026-12-19, Owner approved option A; `edge.test.ts:518` now expects `invalid-spread`).
 - A real Supabase project (URL/anon key) is needed to run auth against live data. App currently renders with defaults (guest; adapters unused; admin pages render localized empty/unavailable states).
 - Live star issue/adjust needs a server-side write path (RLS denies client writes) → Owner-approved SQL RPC migration required.
 - Live admin writes (roles/users block/grant/pricing/stats counts, grant/transaction_log inserts) also need Owner-approved RPC/policies; `profiles` read is own-row only.
@@ -71,16 +77,10 @@
 - Alert bot `@ahsksbdbdn_bot` (C:\Users\msale\Desktop\alertBOT) running, remembers subscribers; token was pasted in chat → Owner advised to revoke via BotFather.
 
 ## In-flight subagents
+- None active. All W3 page jobs ended (some cut off before committing); lead finished the 4 pages locally from their committed test suites: ContentPage (31 tests), SpreadsAdminPage (19), TogglesPage (26), TransactionsPage (19, 1 red D-015 fixture conflict). Commit `1c5a0c3`.
 - Merged W3 services: T-055 toggles `78868fd` (93b60e9, a4d330d; 23 tests), T-054a content `9d263c5` (fd2cbc2, 5e3118a; 70 tests), T-054b spreads `75a0406` (1f9e2a0, b083dc4; 63 tests), T-057 transactions `858b724` (7ecf9b5, f1d0d0d; 41 tests). Note: real column is `spreads.active` (not `is_active`); owner/admin write for spreads/toggles/content/pricing; transactions view owner/admin/moderator (RLS excludes support).
-| Job | Task | Child id |
-|---|---|---|
-| W3a-2 (running) | T-054a ContentPage | `50cf57f1-24be-4f9a-8161-93ee03cb34ca` |
-| W3b-2 (running) | T-054b SpreadsAdminPage | `25f55b32-fd22-4a2b-801a-af9fb89cde42` |
-| W3c-2 (running) | T-055 TogglesPage + switcher mode | `83b2dcd0-c5c1-4c39-982e-6ef2bb6d92b7` |
-| W3d-2 (running) | T-057 TransactionsPage + CSV export | `f27b4401-3457-4863-beac-7e2b06b3446a` |
-> Each new worktree child starts from current master (includes merged services). Told: npm install first, TDD, commit early, do NOT touch the known red D-013 test, no route wiring.
-> Lead done: T-059 CSV helpers (`src/ui/csv.ts`, 5 tests, commits `a054ca7`, `a8bd1ad`); export buttons on pages pending. T-054a `applyMeaningOverrides` still needs engine wiring (AC-14.1 end-to-end) when ContentPage lands.
-> Wired admin routes: `/admin` (home placeholder), `/admin/roles` (RolesPage), `/admin/users` (UsersPage), `/admin/grant` (GrantPage, nav item via `adminGrantTitle`), `/admin/pricing` (PricingPage), `/admin/stats` (StatsPage); `/admin/content`, `/admin/transactions`, toggles page still placeholders/not wired until W3 pages merge. `AdminSection` resolves `currentRole` from optional `roles` prop; optional `apis`/`currentUserId` props ready for live adapters. 8 wiring tests in `src/ui/admin.test.tsx`.
+- Lead done: T-059 CSV helpers (`src/ui/csv.ts`, 5 tests, `a054ca7`, `a8bd1ad`) + transactions export. T-054a `applyMeaningOverrides` still needs engine wiring (AC-14.1 end-to-end).
+- Wired admin routes: `/admin` (home), `/admin/roles`, `/admin/users`, `/admin/grant`, `/admin/content`, `/admin/spreads`, `/admin/toggles`, `/admin/pricing`, `/admin/transactions`, `/admin/stats`; nav has spreads (`adminNavSpreads`) and features (`adminNavFeatures`) links. `AdminSection` resolves `currentRole` from optional `roles` prop; optional `apis`/`currentUserId` props ready for live adapters (`AdminApis` has contentAdmin/spreadsAdmin/togglesAdmin/transactionsAdmin). Wiring tests in `src/ui/admin.test.tsx` (15 pass).
 - Lesson: child runs stop at ~10 min; split each task into service+adapter and page jobs and tell children to commit immediately after each file group. `App.tsx`/`strings.ts` were the only conflict spots (both sides kept).
 
 ## How to run (current)
@@ -91,13 +91,14 @@
 
 ## Handoff block (for a new chat or another model)
 - Read first: `AGENTS.md`, `progress.md`, `plan.md`, `spec.md`, `decisions.md`.
-- Where we stopped: W2 merged & wired (admin shell + RBAC + 5 admin pages: roles, users, grant, pricing, stats) and W1 merged; T-911/T-912/T-913/T-916/T-900a/b/c merged. 787 tests, 786 green; **1 red = D-013 contradiction** (`weekly.validation.test.ts` vs `edge.test.ts:518`) awaiting Owner A/B. Typecheck + build green. Next: Owner decision → launch W3 smaller jobs (max 4–5 parallel) from `plan.md` fine-grained table → wire pages → M5 check + tag → W4 (i18n/responsive/visual) → T-920/T-930/T-940 → v1.0.0 → alert bot report. Admin pages are wired but live data/actions need Owner-approved RPC/policies (RLS own-row profiles, no transaction_log/grant inserts); browser staff view blocked without live role API (guest `/admin` → 403 verified).
+- Where we stopped: W1/W2 merged; W3 services merged and all 4 W3 admin pages (Content, Spreads, Toggles, Transactions) implemented, wired into `AdminSection` + nav, committed `1c5a0c3`. 1099 tests, 1098 green; **1 red = D-015 CSV fixture conflict** (`TransactionsPage.test.tsx:426` expects empty currency but fixture default is `RUB`) awaiting Owner A/B; D-013 closed. Typecheck + build green. Next: Owner decision → W3 leftovers (greyed inactive features app-wide, stats CSV export, T-915) → M5 visual check + tag → W4 (i18n/responsive/visual) → T-920/T-930/T-940 → v1.0.0 → alert bot report. Admin pages are wired but live data/actions need Owner-approved RPC/policies (RLS own-row profiles, no transaction_log/grant inserts); browser staff view blocked without live role API (guest `/admin` → 403 verified).
 - Watch out: child subagents must not edit `plan.md`/`progress.md`/`spec.md`/`decisions.md`/`AGENTS.md`; lead updates docs and merges. `src/App.tsx` and `src/i18n/strings.ts` are the main merge-conflict spots — children append only. Each delegated run is cut after ~10 min → tell them to commit early. Fresh worktrees on Windows need `npm install`; check for CRLF in `supabase/seed.sql` (`.gitattributes` now pins LF). App runs as guest (`signedIn=false`); adapters exist but unused until auth UI / live Supabase config.
 - Watch out: app runs as guest (`signedIn=false`); auto-save of readings to history and the paid-spread UI are unreachable in the shipped app until auth UI + prices (T-056) exist — purchase, weekly AND profile/stars flows verified in browser via temporary (reverted) wiring + component tests. AC-7.3 (purchase → transaction_log) deferred to the FR-16 audit task (T-050): log is staff-only, needs a server-side write → requires Owner approval for `security definer` or an RPC. Live star issue/adjust has the same blocker (client writes denied by design; `createSupabaseStarsDb.applyChange` returns `server-side-required`). Weekly access does NOT write an entitlement row (claim row is the source of truth; `entitlements.source='weekly'` unused for now). Weekly config comes from code defaults matching seed app_config; app_config loader deferred to T-056.
 - Do NOT: edit `spec.md` without the Owner's OK; run `git reset --hard`; delete docs.
 - Watch out: git repo was initialized inside the project folder (`C:\Users\msale\Desktop\tarolog`) — the parent home dir has its own unrelated git repo, do not mix them. Windows case-insensitive filesystem: AGENTS.md / agents.md are the same file — keep the name `AGENTS.md`.
 
 ## Session log (newest first)
+- 2026-12-20 opencode: finished interrupted W3 page jobs locally — ContentPage fixed (moderator can load, save forbidden by API; base-meaning markup matches test; local length validation without `maxLength` truncation), wrote SpreadsAdminPage + TransactionsPage (CSV builder/export via `src/ui/csv.ts`), wired all 4 routes + nav (`/admin/spreads`, `/admin/toggles`), added 7 wiring tests. Commit `1c5a0c3`. Full suite 1099: 1098 pass, 1 red D-015 (test fixture default currency vs expected empty); typecheck + build green. No subagents active.
 - 2026-12-18 opencode: W3 services merged — T-055 toggles `78868fd`, T-054a content `9d263c5` (70 tests), T-054b spreads `75a0406` (63 tests). Full suite 948 tests: 947 pass, 1 red D-013; typecheck+build green. Launched 3 small page jobs (ContentPage `50cf57f1`, SpreadsAdminPage `25f55b32`, TogglesPage+switcher mode `83b2dcd0`) while transactions service `f107592c` finishes. Note: schema column is `spreads.active`; owner/admin writes only.
 - 2026-12-18 opencode: W3 started with 4 small service+adapter jobs in parallel (T-054a content `4972adcd`, T-054b spreads `289f15a3`, T-055 toggles `00280b2a`, T-057 transactions `f107592c`; max 4 to avoid lag). Lead added T-059 CSV helpers (`src/ui/csv.ts`: RFC4180 escaping, CRLF rows, safe dated filename, BOM download; 5 tests; commits `a054ca7`, `a8bd1ad`). D-013 still open (1 red test).
 - 2026-12-18 opencode: W2 merged & wired — T-056 `324dd6f`, T-058 `6149cca`, T-052 `4ec1f8b`, T-916 `002923e`, T-053 `43e6a61`, T-900b `1a24836` (auth conflict resolved manually in `359b2ec`, keeping T-913 validation + T-900b offline handling), T-051 `08ec302`. `src/ui/admin/AdminSection.tsx` now lazy-loads 5 pages, resolves `currentRole` from `roles` prop, optional `apis`/`currentUserId`; routes `/admin/roles|users|grant|pricing|stats`; `/admin/grant` added to `AdminShell` nav. Added 8 wiring tests in `src/ui/admin.test.tsx` (23 pass). Full suite 787: 786 pass, **1 red = D-013** (`weekly.validation.test.ts` vs `edge.test.ts:518` on `claim('')`); typecheck+build green. Guest `/admin` re-checked in browser after wiring: «Доступ запрещён», no admin nav, no horizontal overflow. W3 split into smaller jobs in `plan.md`; no active children; waiting for Owner A/B on D-013 and visual check for admin pages blocked by lack of live staff role.

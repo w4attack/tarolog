@@ -120,24 +120,24 @@
 - [x] **T-053** Manual spread grant (idempotent, logged)
   - Refs: FR-12 | Size: S | Parallel-safe: yes | Depends on: T-033, T-050
   - Done when: tests green (merged 43e6a61; commits 61cd866, cd35461; GrantsAdminService+adapter+GrantPage; wired at /admin/grant; live writes blocked on RPC)
-- [ ] **T-054** Content management: edit card meanings; activate/deactivate spreads; feature toggles (greyed "in development"); save-through-to-engine
-  - Refs: FR-14 | Size: L (split: T-054 deck content editor, T-055 toggles/spreads) | Parallel-safe: no | Depends on: T-050
-  - Done when: edited meaning used by the engine; inactive spread hidden; toggles grey items
-- [ ] **T-055** Feature toggles UI + greyed inactive features throughout the user app + language-switcher mode setting (menu/toggle)
-  - Refs: FR-14, FR-19 | Size: M | Parallel-safe: yes | Depends on: T-054, T-037
-  - Done when: greyed states render app-wide
+- [~] **T-054** Content management: edit card meanings; activate/deactivate spreads; feature toggles (greyed "in development"); save-through-to-engine
+  - Refs: FR-14 | Size: L (split: T-054 deck content editor, T-055 toggles/spreads) | Parallel-safe: no | Depends: T-050
+  - Done when: edited meaning used by the engine; inactive spread hidden; toggles grey items (pages done+wired `1c5a0c3`; engine override wiring & inactive-spread hiding pending)
+- [~] **T-055** Feature toggles UI + greyed inactive features throughout the user app + language-switcher mode setting (menu/toggle)
+  - Refs: FR-14, FR-19 | Size: M | Parallel-safe: yes | Depends: T-054, T-037
+  - Done when: greyed states render app-wide (TogglesPage + switcher mode done `1c5a0c3`; greyed states app-wide W3c-3 pending)
 - [x] **T-056** Pricing & subscription config: prices/labels, subscription model data (charging remains demo/disabled)
   - Refs: FR-15 | Size: M | Parallel-safe: yes | Depends on: T-050
   - Done when: catalog shows configured prices (merged 324dd6f; commits b53873b, d147c4e; 75 tests; PricingPage wired, live DB wiring blocked)
-- [ ] **T-057** Transactions log: filter by type/user, paginated, empty state
-  - Refs: FR-16 | Size: M | Parallel-safe: yes | Depends on: T-050, T-053, T-036
-  - Done when: tests green
+- [~] **T-057** Transactions log: filter by type/user, paginated, empty state
+  - Refs: FR-16 | Size: M | Parallel-safe: yes | Depends: T-050, T-053, T-036
+  - Done when: tests green (service+page done `1c5a0c3`; 1 red = D-015 CSV fixture conflict pending Owner; live DB blocked on RPC)
 - [x] **T-058** Stats dashboard: revenue-like totals (demo label), active users, popular spreads, draw counts, period selector
   - Refs: FR-13 | Size: M | Parallel-safe: no | Depends on: T-050, T-022
   - Done when: metrics render; zeros on empty data (merged 6149cca; commits 990f60c, b2b0289; StatsPage wired; live counts blocked on RPC)
 - [~] **T-059** CSV export of stats/logs
   - Refs: FR-13, FR-16 | Size: S | Parallel-safe: yes | Depends: T-058
-  - Done when: valid CSV downloads (helpers done: `src/ui/csv.ts` + 5 tests, commits a054ca7/a8bd1ad; export buttons in StatsPage/TransactionsPage pending)
+  - Done when: valid CSV downloads (helpers done: `src/ui/csv.ts` + 5 tests, commits a054ca7/a8bd1ad; transactions export done `1c5a0c3`; StatsPage export pending)
 
 > Milestone gate M5: tag `stable-M5`, report, approval.
 
@@ -189,6 +189,8 @@
 > Each wave = parallel subagents in isolated worktrees; lead merges, runs the full suite, tags milestone ends. Shared files (`src/App.tsx`, `src/i18n/strings.ts`) stay append-only in children.
 > Each job owns ONLY its listed files. Delegate run limit ≈10 min → commit early, resume if cut.
 > Status 2026-12-18: W1 done & merged (W1a consultant, W1b admin shell, W1c theme, W1d audit; T-911/T-912 fixed). W2 done & merged (`324dd6f` T-056, `6149cca` T-058, `4ec1f8b` T-052, `08ec302` T-051, `43e6a61` T-053) and 5 admin pages wired into `AdminSection.tsx` (`/admin/roles|users|grant|pricing|stats`). W5a/b/c merged; 787 tests (786 green, 1 red: D-013 contradiction pending Owner A/B). Next: Owner answers D-013 → W3 split into smaller jobs (≤4–5 in parallel so runs fit the ~10-min limit) + T-915.
+
+> Status 2026-12-20: W3 admin pages (Content, Spreads, Toggles, Transactions) finished locally from the committed test suites, wired into `AdminSection` + nav (`1c5a0c3`). Suite 1099: 1098 pass, **1 red = D-015** (TransactionsPage CSV fixture `currency` conflict) awaiting Owner A/B. D-013 closed. Next: Owner D-015 → W3 leftovers (W3c-3 greyed features, stats CSV, T-915) → M5 check/tag → W4.
 
 ### Fine-grained split (fine jobs, file ownership)
 | Job | Task | Own files (only these) | Depends on |
