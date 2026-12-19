@@ -499,3 +499,497 @@ describe('edge sweep: large lists (T-900)', () => {
     expect(links[29].getAttribute('href')).toBe('/history/reading-29')
   })
 })
+
+const NETWORK_ERROR_RU = 'Не удалось подключиться. Проверьте соединение и попробуйте ещё раз.'
+const NETWORK_ERROR_EN = 'Could not connect. Check your connection and try again.'
+const READING_UNAVAILABLE_RU = 'Расклад больше недоступен — прочтение не удалось восстановить.'
+const READING_UNAVAILABLE_EN = 'This spread is no longer available — the reading could not be restored.'
+
+describe('T-916: empty states need an action', () => {
+  it('empty catalog offers a link to the Consultant tab', async () => {
+    renderApp(['/'], { source: () => [] })
+    expect(await screen.findByText('Расклады скоро появятся — загляните позже.')).toBeTruthy()
+    const action = screen.getByRole('link', { name: 'Открыть Консультанта' })
+    expect(action.getAttribute('href')).toBe('/consultant')
+  })
+
+  it('empty history keeps its text and links to the catalog', async () => {
+    renderApp(['/history'], {
+      history: makeHistory({ listReadings: vi.fn().mockResolvedValue({ rows: [] }) }),
+    })
+    expect(await screen.findByText('Пока нет раскладов.')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'К каталогу' }).getAttribute('href')).toBe('/')
+  })
+
+  it('empty favorites keeps its text and links to the catalog', async () => {
+    renderApp(['/favorites'], {
+      favorites: makeFavorites({ listFavorites: vi.fn().mockResolvedValue({ rows: [] }) }),
+    })
+    expect(await screen.findByText('В избранном пока пусто.')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'К каталогу' }).getAttribute('href')).toBe('/')
+  })
+
+  it('empty profile ledger keeps its text and shows a hint plus catalog link', async () => {
+    renderApp(['/profile'], {
+      stars: makeStars({ getLedger: vi.fn().mockResolvedValue({ rows: [] }) }),
+    })
+    expect(await screen.findByText('Движений пока нет.')).toBeTruthy()
+    expect(screen.getByText('Звёзды появятся здесь после первых начислений.')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'К каталогу' }).getAttribute('href')).toBe('/')
+  })
+})
+
+describe('T-916: retry on API error re-runs the failed load or action', () => {
+  it('history list error offers retry and recovers the list', async () => {
+    const listReadings = vi
+      .fn()
+      .mockResolvedValueOnce({ rows: [], error: 'offline' })
+      .mockResolvedValueOnce({ rows: HISTORY_ROWS })
+    renderApp(['/history'], { history: makeHistory({ listReadings }) })
+    expect(await screen.findByText('offline')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(listReadings).toHaveBeenCalledTimes(2))
+    expect(await screen.findByRole('link', { name: 'Три карты' })).toBeTruthy()
+    expect(screen.queryByText('offline')).toBeNull()
+  })
+
+  it('history reading error offers retry and recovers the reading', async () => {
+    const listReadings = vi
+      .fn()
+      .mockResolvedValueOnce({ rows: [], error: 'reading-offline' })
+      .mockResolvedValueOnce({ rows: HISTORY_ROWS })
+    renderApp(['/history/r1'], { history: makeHistory({ listReadings }) })
+    expect(await screen.findByText('reading-offline')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(listReadings).toHaveBeenCalledTimes(2))
+    expect(await screen.findByTestId('history-reading')).toBeTruthy()
+    expect(screen.queryByText('reading-offline')).toBeNull()
+  })
+
+  it('favorites list error offers retry and recovers the list', async () => {
+    const listFavorites = vi
+      .fn()
+      .mockResolvedValueOnce({ rows: [], error: 'fav-offline' })
+      .mockResolvedValueOnce({ rows: FAVORITE_ENTRIES })
+    renderApp(['/favorites'], { favorites: makeFavorites({ listFavorites }) })
+    expect(await screen.findByText('fav-offline')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(listFavorites).toHaveBeenCalledTimes(2))
+    expect(await screen.findByRole('link', { name: 'Три карты' })).toBeTruthy()
+    expect(screen.queryByText('fav-offline')).toBeNull()
+  })
+
+  it('favorites remove error offers retry that repeats the removal', async () => {
+    const removeFavorite = vi
+      .fn()
+      .mockResolvedValueOnce({ favorited: true, error: 'remove-denied' })
+      .mockResolvedValueOnce({ favorited: false })
+    renderApp(['/favorites'], { favorites: makeFavorites({ removeFavorite }) })
+    await screen.findByRole('link', { name: 'Три карты' })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Убрать' })[0])
+    expect(await screen.findByText('remove-denied')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(removeFavorite).toHaveBeenCalledTimes(2))
+    expect(removeFavorite).toHaveBeenLastCalledWith('spread', 'three-card')
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Три карты' })).toBeNull())
+    expect(screen.queryByText('remove-denied')).toBeNull()
+  })
+
+  it('profile ledger error offers retry and recovers the ledger', async () => {
+    const getLedger = vi
+      .fn()
+      .mockResolvedValueOnce({ rows: [], error: 'ledger-down' })
+      .mockResolvedValueOnce({ rows: LEDGER })
+    renderApp(['/profile'], { stars: makeStars({ getLedger }) })
+    expect(await screen.findByText(/ledger-down/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(getLedger).toHaveBeenCalledTimes(2))
+    expect(await screen.findByRole('listitem')).toBeTruthy()
+    expect(screen.getByRole('listitem').textContent).toContain('+10')
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('spread purchase error offers retry that repeats the purchase and unlocks', async () => {
+    const purchase = makePurchase({
+      purchase: vi
+        .fn()
+        .mockResolvedValueOnce({ status: 'error', error: 'gateway-down' })
+        .mockResolvedValueOnce({ status: 'unlocked', order: null }),
+    })
+    renderApp(['/spread/three-card'], {
+      source: sourceWith({ prices: PRICES }),
+      purchase,
+    })
+    fireEvent.click(await screen.findByRole('button', { name: 'Купить — 199 ₽' }))
+    expect(await screen.findByText('gateway-down')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(purchase.purchase).toHaveBeenCalledTimes(2))
+    expect(await screen.findByRole('button', { name: 'Сделать расклад' })).toBeTruthy()
+    expect(screen.queryByText('gateway-down')).toBeNull()
+  })
+
+  it('weekly claim error offers retry that repeats the claim and unlocks', async () => {
+    const weekly = makeWeekly({
+      claim: vi
+        .fn()
+        .mockResolvedValueOnce({ status: 'error', error: 'claim-down' })
+        .mockResolvedValueOnce(CLAIMED),
+    })
+    renderApp(['/spread/three-card'], {
+      source: sourceWith({ prices: PRICES }),
+      purchase: makePurchase(),
+      weekly,
+    })
+    fireEvent.click(await screen.findByRole('button', { name: 'Бесплатно на этой неделе' }))
+    expect(await screen.findByText('claim-down')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(weekly.claim).toHaveBeenCalledTimes(2))
+    expect(await screen.findByRole('button', { name: 'Сделать расклад' })).toBeTruthy()
+    expect(screen.queryByText('claim-down')).toBeNull()
+  })
+
+  it('favorite toggle error offers retry that repeats the toggle', async () => {
+    const favorites = makeFavorites({
+      toggleFavorite: vi
+        .fn()
+        .mockResolvedValueOnce({ favorited: false, error: 'toggle-down' })
+        .mockResolvedValueOnce({ favorited: true }),
+    })
+    renderApp(['/spread/three-card'], { favorites })
+    fireEvent.click(await screen.findByRole('button', { name: 'В избранное' }))
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('toggle-down'))
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(favorites.toggleFavorite).toHaveBeenCalledTimes(2))
+    expect(await screen.findByRole('button', { name: 'Убрать из избранного' })).toBeTruthy()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+})
+
+describe('T-916: HistoryReadingPage crash guard for removed spread / broken row', () => {
+  const OLD_ROW: HistoryRow = {
+    id: 'r-old',
+    spreadKey: 'retired-spread',
+    lang: 'ru',
+    createdAt: '2026-12-11T10:00:00Z',
+    cards: [],
+  }
+
+  it('a reading whose spread was removed renders the unavailable state, not a crash', async () => {
+    const history = makeHistory({
+      listReadings: vi.fn().mockResolvedValue({ rows: [OLD_ROW] }),
+    })
+    renderApp(['/history/r-old'], { history })
+    expect(await screen.findByText(READING_UNAVAILABLE_RU)).toBeTruthy()
+    expect(screen.queryByTestId('history-reading')).toBeNull()
+    const section = screen.getByTestId('history-reading-unavailable')
+    expect(within(section).getByRole('link', { name: 'История' }).getAttribute('href')).toBe('/history')
+  })
+
+  it('a reading with an unknown card still renders the unavailable state', async () => {
+    const broken: HistoryRow = {
+      ...HISTORY_ROWS[0],
+      id: 'r-broken',
+      cards: [
+        { positionIndex: 1, cardKey: 'missing-card-a', orientation: 'upright' },
+        { positionIndex: 2, cardKey: 'missing-card-b', orientation: 'upright' },
+        { positionIndex: 3, cardKey: 'missing-card-c', orientation: 'upright' },
+      ],
+    }
+    const history = makeHistory({
+      listReadings: vi.fn().mockResolvedValue({ rows: [broken] }),
+    })
+    renderApp(['/history/r-broken'], { history })
+    expect(await screen.findByText(READING_UNAVAILABLE_RU)).toBeTruthy()
+    expect(screen.getByTestId('history-reading-unavailable')).toBeTruthy()
+  })
+
+  it('EN unavailable reading state is English only with a history link', async () => {
+    const history = makeHistory({
+      listReadings: vi.fn().mockResolvedValue({ rows: [OLD_ROW] }),
+    })
+    const view = renderApp(['/history/r-old'], { lang: 'en', history })
+    expect(await screen.findByText(READING_UNAVAILABLE_EN)).toBeTruthy()
+    const section = screen.getByTestId('history-reading-unavailable')
+    expect(within(section).getByRole('link', { name: 'History' }).getAttribute('href')).toBe('/history')
+    expectNoCyrillic(view.container)
+  })
+})
+
+describe('T-916: rejected API promises become error states with retry', () => {
+  it('history list rejection shows the localized network error and retry recovers', async () => {
+    const listReadings = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ rows: HISTORY_ROWS })
+    renderApp(['/history'], { history: makeHistory({ listReadings }) })
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toContain(NETWORK_ERROR_RU)
+    expect(screen.queryByText('Загрузка…')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(listReadings).toHaveBeenCalledTimes(2))
+    expect(await screen.findByRole('link', { name: 'Три карты' })).toBeTruthy()
+  })
+
+  it('history reading rejection shows the localized network error and retry recovers', async () => {
+    const listReadings = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ rows: HISTORY_ROWS })
+    renderApp(['/history/r1'], { history: makeHistory({ listReadings }) })
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toContain(NETWORK_ERROR_RU)
+    expect(screen.queryByTestId('history-reading')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(listReadings).toHaveBeenCalledTimes(2))
+    expect(await screen.findByTestId('history-reading')).toBeTruthy()
+  })
+
+  it('favorites list rejection shows the localized network error and retry recovers', async () => {
+    const listFavorites = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ rows: FAVORITE_ENTRIES })
+    renderApp(['/favorites'], { favorites: makeFavorites({ listFavorites }) })
+    expect((await screen.findByRole('alert')).textContent).toContain(NETWORK_ERROR_RU)
+    expect(screen.queryByText('Загрузка…')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(listFavorites).toHaveBeenCalledTimes(2))
+    expect(await screen.findByRole('link', { name: 'Три карты' })).toBeTruthy()
+  })
+
+  it('favorites remove rejection keeps the row, shows the error and retry removes it', async () => {
+    const removeFavorite = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ favorited: false })
+    renderApp(['/favorites'], { favorites: makeFavorites({ removeFavorite }) })
+    await screen.findByRole('link', { name: 'Три карты' })
+    const removeBtn = screen.getAllByRole('button', { name: 'Убрать' })[0]
+    fireEvent.click(removeBtn)
+    expect((await screen.findByRole('alert')).textContent).toContain(NETWORK_ERROR_RU)
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+    expect((removeBtn as HTMLButtonElement).disabled).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(removeFavorite).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Три карты' })).toBeNull())
+  })
+
+  it('profile rejected balance shows the localized error and retry recovers', async () => {
+    const getBalance = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ balance: 9 })
+    renderApp(['/profile'], { stars: makeStars({ getBalance }) })
+    expect((await screen.findByRole('alert')).textContent).toContain(NETWORK_ERROR_RU)
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(getBalance).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(screen.getByTestId('stars-balance').textContent).toContain('9'))
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('profile rejected ledger shows the localized error and retry recovers', async () => {
+    const getLedger = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ rows: LEDGER })
+    renderApp(['/profile'], { stars: makeStars({ getLedger }) })
+    expect((await screen.findByRole('alert')).textContent).toContain(NETWORK_ERROR_RU)
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(getLedger).toHaveBeenCalledTimes(2))
+    expect(await screen.findByRole('listitem')).toBeTruthy()
+  })
+
+  it('rejected purchase shows the localized error, resets pending and retry succeeds', async () => {
+    const purchase = makePurchase({
+      purchase: vi
+        .fn()
+        .mockRejectedValueOnce(new Error('offline'))
+        .mockResolvedValueOnce({ status: 'unlocked', order: null }),
+    })
+    renderApp(['/spread/three-card'], { source: sourceWith({ prices: PRICES }), purchase })
+    const buy = await screen.findByRole('button', { name: 'Купить — 199 ₽' })
+    fireEvent.click(buy)
+    expect((await screen.findByRole('alert')).textContent).toContain(NETWORK_ERROR_RU)
+    expect((screen.getByRole('button', { name: 'Купить — 199 ₽' }) as HTMLButtonElement).disabled).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(purchase.purchase).toHaveBeenCalledTimes(2))
+    expect(await screen.findByRole('button', { name: 'Сделать расклад' })).toBeTruthy()
+  })
+
+  it('rejected weekly claim shows the localized error, resets pending and retry succeeds', async () => {
+    const weekly = makeWeekly({
+      claim: vi
+        .fn()
+        .mockRejectedValueOnce(new Error('offline'))
+        .mockResolvedValueOnce(CLAIMED),
+    })
+    renderApp(['/spread/three-card'], {
+      source: sourceWith({ prices: PRICES }),
+      purchase: makePurchase(),
+      weekly,
+    })
+    const claimBtn = await screen.findByRole('button', { name: 'Бесплатно на этой неделе' })
+    fireEvent.click(claimBtn)
+    expect((await screen.findByRole('alert')).textContent).toContain(NETWORK_ERROR_RU)
+    expect((screen.getByRole('button', { name: 'Бесплатно на этой неделе' }) as HTMLButtonElement).disabled).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(weekly.claim).toHaveBeenCalledTimes(2))
+    expect(await screen.findByRole('button', { name: 'Сделать расклад' })).toBeTruthy()
+  })
+
+  it('rejected isUnlocked check shows the localized error and retry recovers', async () => {
+    const purchase = makePurchase({
+      isUnlocked: vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(true),
+    })
+    renderApp(['/spread/three-card'], { source: sourceWith({ prices: PRICES }), purchase })
+    expect((await screen.findByRole('alert')).textContent).toContain(NETWORK_ERROR_RU)
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(purchase.isUnlocked).toHaveBeenCalledTimes(2))
+    expect(await screen.findByRole('button', { name: 'Сделать расклад' })).toBeTruthy()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('rejected weekly state check shows the localized error and retry recovers', async () => {
+    const weekly = makeWeekly({
+      getFreeState: vi
+        .fn()
+        .mockRejectedValueOnce(new Error('offline'))
+        .mockResolvedValueOnce({ status: 'available' } satisfies WeeklyState),
+    })
+    renderApp(['/spread/three-card'], {
+      source: sourceWith({ prices: PRICES }),
+      purchase: makePurchase(),
+      weekly,
+    })
+    expect((await screen.findByRole('alert')).textContent).toContain(NETWORK_ERROR_RU)
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(weekly.getFreeState).toHaveBeenCalledTimes(2))
+    expect(await screen.findByRole('button', { name: 'Бесплатно на этой неделе' })).toBeTruthy()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('favorite initial check rejection shows the localized error and retry recovers', async () => {
+    const favorites = makeFavorites({
+      isFavorite: vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(true),
+    })
+    renderApp(['/spread/three-card'], { favorites })
+    expect((await screen.findByRole('alert')).textContent).toContain(NETWORK_ERROR_RU)
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(favorites.isFavorite).toHaveBeenCalledTimes(2))
+    expect(await screen.findByRole('button', { name: 'Убрать из избранного' })).toBeTruthy()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('favorite toggle rejection resets pending and retry completes the toggle', async () => {
+    const favorites = makeFavorites({
+      toggleFavorite: vi
+        .fn()
+        .mockRejectedValueOnce(new Error('offline'))
+        .mockResolvedValueOnce({ favorited: true }),
+    })
+    renderApp(['/spread/three-card'], { favorites })
+    fireEvent.click(await screen.findByRole('button', { name: 'В избранное' }))
+    expect((await screen.findByRole('alert')).textContent).toContain(NETWORK_ERROR_RU)
+    const addBtn = screen.getByRole('button', { name: 'В избранное' }) as HTMLButtonElement
+    expect(addBtn.disabled).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+    await waitFor(() => expect(favorites.toggleFavorite).toHaveBeenCalledTimes(2))
+    expect(await screen.findByRole('button', { name: 'Убрать из избранного' })).toBeTruthy()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+})
+
+describe('T-916: double-tap guards for clear history and remove favorite', () => {
+  it('double-tap clear history triggers a single clear call and disables while pending', async () => {
+    let resolveClear!: (result: { ok: boolean }) => void
+    const clearHistory = vi.fn().mockReturnValue(
+      new Promise<{ ok: boolean }>((resolve) => {
+        resolveClear = resolve
+      }),
+    )
+    renderApp(['/history'], { history: makeHistory({ clearHistory }) })
+    await screen.findByText('Три карты')
+    const clearBtn = screen.getByRole('button', { name: 'Очистить историю' })
+    fireEvent.click(clearBtn)
+    fireEvent.click(clearBtn)
+    expect(clearHistory).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect((clearBtn as HTMLButtonElement).disabled).toBe(true))
+    resolveClear({ ok: true })
+    await waitFor(() => expect(screen.getByText('Пока нет раскладов.')).toBeTruthy())
+    expect((screen.getByRole('link', { name: 'К каталогу' }))).toBeTruthy()
+  })
+
+  it('double-tap row remove triggers a single remove call and disables that row while pending', async () => {
+    let resolveRemove!: (result: { favorited: boolean }) => void
+    const removeFavorite = vi.fn().mockReturnValue(
+      new Promise<{ favorited: boolean }>((resolve) => {
+        resolveRemove = resolve
+      }),
+    )
+    renderApp(['/favorites'], { favorites: makeFavorites({ removeFavorite }) })
+    await screen.findByRole('link', { name: 'Три карты' })
+    const buttons = screen.getAllByRole('button', { name: 'Убрать' })
+    fireEvent.click(buttons[0])
+    fireEvent.click(buttons[0])
+    expect(removeFavorite).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect((buttons[0] as HTMLButtonElement).disabled).toBe(true))
+    resolveRemove({ favorited: false })
+    await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(1))
+    expect(screen.queryByRole('link', { name: 'Три карты' })).toBeNull()
+  })
+})
+
+describe('T-916: EN touched screens have no Russian leakage', () => {
+  it('EN empty states, retry alerts and unavailable reading are English only', async () => {
+    let view = renderApp(['/'], { lang: 'en', source: () => [] })
+    expect(await screen.findByText('Spreads coming soon — check back later.')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Open the Consultant' }).getAttribute('href')).toBe('/consultant')
+    expectNoCyrillic(view.container)
+    view.unmount()
+
+    view = renderApp(['/history'], {
+      lang: 'en',
+      history: makeHistory({ listReadings: vi.fn().mockResolvedValue({ rows: [] }) }),
+    })
+    expect(await screen.findByText('No readings yet.')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Back to catalog' }).getAttribute('href')).toBe('/')
+    expectNoCyrillic(view.container)
+    view.unmount()
+
+    view = renderApp(['/favorites'], {
+      lang: 'en',
+      favorites: makeFavorites({ listFavorites: vi.fn().mockResolvedValue({ rows: [], error: 'offline' }) }),
+    })
+    expect((await screen.findByRole('alert')).textContent).toContain('offline')
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy()
+    expectNoCyrillic(view.container)
+    view.unmount()
+
+    view = renderApp(['/profile'], {
+      lang: 'en',
+      stars: makeStars({ getLedger: vi.fn().mockResolvedValue({ rows: [] }) }),
+    })
+    expect(await screen.findByText('No entries yet.')).toBeTruthy()
+    expect(screen.getByText('Stars will appear here once issued.')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Back to catalog' }).getAttribute('href')).toBe('/')
+    expectNoCyrillic(view.container)
+    view.unmount()
+
+    const history = makeHistory({
+      listReadings: vi.fn().mockResolvedValue({
+        rows: [{ id: 'r-old', spreadKey: 'retired-spread', lang: 'en', createdAt: '2026-12-11T10:00:00Z', cards: [] }],
+      }),
+    })
+    view = renderApp(['/history/r-old'], { lang: 'en', history })
+    expect(await screen.findByText(READING_UNAVAILABLE_EN)).toBeTruthy()
+    expectNoCyrillic(view.container)
+    view.unmount()
+
+    const failed = makeHistory({ listReadings: vi.fn().mockRejectedValue(new Error('offline')) })
+    view = renderApp(['/history'], { lang: 'en', history: failed })
+    expect((await screen.findByRole('alert')).textContent).toContain(NETWORK_ERROR_EN)
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy()
+    expectNoCyrillic(view.container)
+    view.unmount()
+  })
+})

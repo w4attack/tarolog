@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getSpread } from '../content/spreads'
 import { buildReading } from '../engine/reading'
@@ -34,36 +34,90 @@ export function HistoryListPage({ history, signedIn = false }: { history?: Histo
   const t = strings[lang]
   const [rows, setRows] = useState<HistoryRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [retry, setRetry] = useState<{ run: () => void } | null>(null)
+  const [reloadToken, setReloadToken] = useState(0)
+  const [clearing, setClearing] = useState(false)
+  const clearingRef = useRef(false)
 
   useEffect(() => {
     if (!signedIn || !history) return
     let cancelled = false
-    history.listReadings().then((result) => {
-      if (cancelled) return
-      if (result.error) setError(result.error)
-      else setRows(result.rows)
-    })
+    setError(null)
+    setRetry(null)
+    const reload = () => setReloadToken((token) => token + 1)
+    history
+      .listReadings()
+      .then((result) => {
+        if (cancelled) return
+        if (result.error) {
+          setError(result.error)
+          setRetry({ run: reload })
+        } else {
+          setRows(result.rows)
+        }
+      })
+      .catch(() => {
+        if (cancelled) return
+        setError(t.uxNetworkError)
+        setRetry({ run: reload })
+      })
     return () => {
       cancelled = true
     }
-  }, [history, signedIn])
+  }, [history, signedIn, reloadToken])
 
   if (!signedIn) return <GuestHint />
 
   async function handleClear() {
-    if (!history) return
-    const result = await history.clearHistory()
-    if (result.ok) setRows([])
-    else setError(result.error ?? 'error')
+    if (!history || clearingRef.current) return
+    clearingRef.current = true
+    setClearing(true)
+    setError(null)
+    setRetry(null)
+    const retryClear = () => {
+      setError(null)
+      setRetry(null)
+      void handleClear()
+    }
+    try {
+      const result = await history.clearHistory()
+      if (result.ok) setRows([])
+      else {
+        setError(result.error ?? 'error')
+        setRetry({ run: retryClear })
+      }
+    } catch {
+      setError(t.uxNetworkError)
+      setRetry({ run: retryClear })
+    } finally {
+      clearingRef.current = false
+      setClearing(false)
+    }
   }
 
   return (
     <section data-testid="history">
       <h1>{t.historyTitle}</h1>
       {error && <p role="alert">{error}</p>}
+      {error && retry && (
+        <button
+          type="button"
+          onClick={() => {
+            const action = retry
+            setError(null)
+            setRetry(null)
+            action.run()
+          }}
+        >
+          {t.uxRetry}
+        </button>
+      )}
       {rows === null && !error && <p>{t.historyLoading}</p>}
       {rows !== null && rows.length === 0 && (
-        <p>{t.historyEmpty}</p>
+        <>
+          <p>{t.historyEmpty}</p>
+          <Link to="/">{t.uxBackCatalog}</Link>
+        </>
       )}
       {rows !== null && rows.length > 0 && (
         <>
@@ -79,7 +133,7 @@ export function HistoryListPage({ history, signedIn = false }: { history?: Histo
               )
             })}
           </ul>
-          <button type="button" onClick={handleClear}>
+          <button type="button" disabled={clearing} onClick={handleClear}>
             {t.historyClear}
           </button>
         </>
@@ -102,29 +156,80 @@ export function HistoryReadingPage({
   const t = strings[lang]
   const [row, setRow] = useState<HistoryRow | null | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
+  const [retry, setRetry] = useState<{ run: () => void } | null>(null)
+  const [reloadToken, setReloadToken] = useState(0)
 
   useEffect(() => {
     if (!signedIn || !history) return
     let cancelled = false
-    history.listReadings().then((result) => {
-      if (cancelled) return
-      if (result.error) {
-        setError(result.error)
-        return
-      }
-      setRow(result.rows.find((candidate) => candidate.id === id) ?? null)
-    })
+    setError(null)
+    setRetry(null)
+    const reload = () => setReloadToken((token) => token + 1)
+    history
+      .listReadings()
+      .then((result) => {
+        if (cancelled) return
+        if (result.error) {
+          setError(result.error)
+          setRetry({ run: reload })
+          return
+        }
+        setRow(result.rows.find((candidate) => candidate.id === id) ?? null)
+      })
+      .catch(() => {
+        if (cancelled) return
+        setError(t.uxNetworkError)
+        setRetry({ run: reload })
+      })
     return () => {
       cancelled = true
     }
-  }, [history, signedIn, id])
+  }, [history, signedIn, id, reloadToken])
 
   if (!signedIn) return <GuestHint />
-  if (error) return <p role="alert">{error}</p>
+  if (error) {
+    return (
+      <section data-testid="history-reading-error">
+        <p role="alert">{error}</p>
+        {retry && (
+          <button
+            type="button"
+            onClick={() => {
+              const action = retry
+              setError(null)
+              setRetry(null)
+              action.run()
+            }}
+          >
+            {t.uxRetry}
+          </button>
+        )}
+        <p>
+          <Link to="/history">{t.historyTitle}</Link>
+        </p>
+      </section>
+    )
+  }
   if (row === undefined) return <p>{t.historyLoading}</p>
   if (row === null) return <NotFound />
 
-  const reading = buildReading({ spreadKey: row.spreadKey, cards: row.cards }, lang)
+  const spread = getSpread(row.spreadKey)
+  let reading: ReturnType<typeof buildReading> | null = null
+  if (spread) {
+    try {
+      reading = buildReading({ spreadKey: row.spreadKey, cards: row.cards }, lang)
+    } catch {
+      reading = null
+    }
+  }
+  if (!reading) {
+    return (
+      <section data-testid="history-reading-unavailable">
+        <h1>{t.uxReadingUnavailable}</h1>
+        <Link to="/history">{t.historyTitle}</Link>
+      </section>
+    )
+  }
   return (
     <article data-testid="history-reading">
       <Link to="/history">{t.historyTitle}</Link>

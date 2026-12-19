@@ -17,19 +17,30 @@ export function FavoriteButton({ favorites, signedIn = false, targetType, target
   const [pending, setPending] = useState(false)
   const [prompted, setPrompted] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [retry, setRetry] = useState<{ run: () => void } | null>(null)
+  const [reloadToken, setReloadToken] = useState(0)
 
   useEffect(() => {
     if (!favorites || !signedIn) return
     let cancelled = false
     setFavorited(null)
     setError(null)
-    favorites.isFavorite(targetType, targetKey).then((value) => {
-      if (!cancelled) setFavorited(value)
-    })
+    setRetry(null)
+    const reload = () => setReloadToken((token) => token + 1)
+    favorites
+      .isFavorite(targetType, targetKey)
+      .then((value) => {
+        if (!cancelled) setFavorited(value)
+      })
+      .catch(() => {
+        if (cancelled) return
+        setError(t.uxNetworkError)
+        setRetry({ run: reload })
+      })
     return () => {
       cancelled = true
     }
-  }, [favorites, signedIn, targetType, targetKey])
+  }, [favorites, signedIn, targetType, targetKey, reloadToken])
 
   if (!favorites) return null
 
@@ -48,13 +59,26 @@ export function FavoriteButton({ favorites, signedIn = false, targetType, target
     if (!favorites || pending || favorited === null) return
     setPending(true)
     setError(null)
-    const result = await favorites.toggleFavorite(targetType, targetKey)
-    setPending(false)
-    if (result.error) {
-      setError(result.error)
-      return
+    setRetry(null)
+    const retryToggle = () => {
+      setError(null)
+      setRetry(null)
+      void handleToggle()
     }
-    setFavorited(result.favorited)
+    try {
+      const result = await favorites.toggleFavorite(targetType, targetKey)
+      if (result.error) {
+        setError(result.error)
+        setRetry({ run: retryToggle })
+        return
+      }
+      setFavorited(result.favorited)
+    } catch {
+      setError(t.uxNetworkError)
+      setRetry({ run: retryToggle })
+    } finally {
+      setPending(false)
+    }
   }
 
   return (
@@ -63,6 +87,19 @@ export function FavoriteButton({ favorites, signedIn = false, targetType, target
         {favorited === null ? t.favLoading : favorited ? t.favRemove : t.favAdd}
       </button>
       {error && <span role="alert"> {error}</span>}
+      {error && retry && (
+        <button
+          type="button"
+          onClick={() => {
+            const action = retry
+            setError(null)
+            setRetry(null)
+            action.run()
+          }}
+        >
+          {t.uxRetry}
+        </button>
+      )}
     </p>
   )
 }
