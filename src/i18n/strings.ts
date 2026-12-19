@@ -132,6 +132,18 @@ export interface Strings {
   uxLedgerEmptyHint: string
   uxReadingUnavailable: string
   uxNetworkError: string
+  adminGrantTitle: string
+  adminGrantUserId: string
+  adminGrantSpread: string
+  adminGrantSubmit: string
+  adminGrantPending: string
+  adminGrantSuccess: string
+  adminGrantAlready: string
+  adminGrantError: string
+  adminGrantNoApi: string
+  adminGrantForbidden: string
+  adminGrantInvalidUser: string
+  adminGrantInvalidSpread: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -267,6 +279,18 @@ export const strings: Record<Lang, Strings> = {
     uxLedgerEmptyHint: 'Звёзды появятся здесь после первых начислений.',
     uxReadingUnavailable: 'Расклад больше недоступен — прочтение не удалось восстановить.',
     uxNetworkError: 'Не удалось подключиться. Проверьте соединение и попробуйте ещё раз.',
+    adminGrantTitle: 'Ручная выдача расклада',
+    adminGrantUserId: 'ID пользователя',
+    adminGrantSpread: 'Расклад',
+    adminGrantSubmit: 'Выдать доступ',
+    adminGrantPending: 'Выдаём…',
+    adminGrantSuccess: 'Доступ выдан — расклад открыт пользователю.',
+    adminGrantAlready: 'Расклад уже открыт у этого пользователя.',
+    adminGrantError: 'Не удалось выдать доступ. Попробуйте ещё раз.',
+    adminGrantNoApi: 'Сервис выдачи недоступен.',
+    adminGrantForbidden: 'Недостаточно прав для выдачи доступа.',
+    adminGrantInvalidUser: 'Укажите ID пользователя.',
+    adminGrantInvalidSpread: 'Выберите расклад.',
   },
   en: {
     appTitle: 'Tarolog',
@@ -400,5 +424,17 @@ export const strings: Record<Lang, Strings> = {
     uxLedgerEmptyHint: 'Stars will appear here once issued.',
     uxReadingUnavailable: 'This spread is no longer available — the reading could not be restored.',
     uxNetworkError: 'Could not connect. Check your connection and try again.',
+    adminGrantTitle: 'Manual spread grant',
+    adminGrantUserId: 'User ID',
+    adminGrantSpread: 'Spread',
+    adminGrantSubmit: 'Grant access',
+    adminGrantPending: 'Granting…',
+    adminGrantSuccess: 'Access granted — the spread is unlocked for the user.',
+    adminGrantAlready: 'The spread is already unlocked for this user.',
+    adminGrantError: 'Could not grant access. Try again.',
+    adminGrantNoApi: 'The grant service is unavailable.',
+    adminGrantForbidden: 'You do not have permission to grant access.',
+    adminGrantInvalidUser: 'Enter a user ID.',
+    adminGrantInvalidSpread: 'Choose a spread.',
   },
 }
