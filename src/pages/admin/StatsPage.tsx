@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { useLang } from '../../i18n/lang'
-import { strings } from '../../i18n/strings'
+import { useLang, type Lang } from '../../i18n/lang'
+import { strings, type Strings } from '../../i18n/strings'
 import type { Role } from '../../api/roles'
 import {
   STATS_PERIODS,
@@ -9,6 +9,7 @@ import {
   type StatsPeriod,
   type StatsResult,
 } from '../../api/admin/statsAdmin'
+import { csvFileName, downloadCsv, toCsv } from '../../ui/csv'
 
 export interface StatsPageProps {
   api?: StatsAdminApi
@@ -27,6 +28,56 @@ const cardStyle: CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
   gap: '0.25rem',
+}
+
+function statsPeriodLabel(period: StatsPeriod | null, t: Strings): string {
+  if (period === '7d') return t.adminStatsPeriod7d
+  if (period === '30d') return t.adminStatsPeriod30d
+  if (period === 'all') return t.adminStatsPeriodAll
+  return ''
+}
+
+function revenueTextFor(data: StatsResult): string {
+  if (data.currencyTotals.length === 0) return '0'
+  return data.currencyTotals.map((total) => `${total.amount} ${total.currency}`).join(', ')
+}
+
+export function statsCsvRows(
+  data: StatsResult,
+  lang: Lang,
+): Array<Array<string | number>> {
+  const t = strings[lang]
+  const header: Array<string | number> = [
+    t.adminStatsPeriod,
+    t.adminStatsCsvFrom,
+    t.adminStatsCsvTo,
+    t.adminStatsActiveUsers,
+    t.adminStatsDraws,
+    t.adminStatsRevenue,
+    t.adminStatsCsvSpread,
+    t.adminStatsCsvCount,
+  ]
+  const summary: Array<string | number> = [
+    statsPeriodLabel(data.period, t),
+    data.from ?? '',
+    data.to,
+    data.activeUsers,
+    data.totalDraws,
+    revenueTextFor(data),
+  ]
+  if (data.popularSpreads.length === 0) {
+    return [header, [...summary, '', '']]
+  }
+  const body = data.popularSpreads.map((spread) => [
+    ...summary,
+    lang === 'ru' ? spread.nameRu : spread.nameEn,
+    spread.count,
+  ])
+  return [header, ...body]
+}
+
+export function buildStatsCsv(data: StatsResult, lang: Lang): string {
+  return toCsv(statsCsvRows(data, lang))
 }
 
 export default function StatsPage({ api, currentRole = null, now }: StatsPageProps) {
@@ -93,11 +144,7 @@ export default function StatsPage({ api, currentRole = null, now }: StatsPagePro
     all: t.adminStatsPeriodAll,
   }
   const asOf = (now ?? (() => new Date()))().toISOString().slice(0, 10)
-  const revenueText = data
-    ? data.currencyTotals.length === 0
-      ? '0'
-      : data.currencyTotals.map((total) => `${total.amount} ${total.currency}`).join(', ')
-    : ''
+  const revenueText = data ? revenueTextFor(data) : ''
 
   return (
     <section data-testid="stats-page">
@@ -129,6 +176,18 @@ export default function StatsPage({ api, currentRole = null, now }: StatsPagePro
 
       {!loading && !error && data && (
         <>
+          <div style={{ margin: '0.75rem 0' }}>
+            <button
+              type="button"
+              data-testid="stats-export"
+              onClick={() => {
+                const name = csvFileName('stats')
+                downloadCsv(name, buildStatsCsv(data, lang))
+              }}
+            >
+              {t.adminStatsExport}
+            </button>
+          </div>
           <div
             data-testid="stats-cards"
             style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', margin: '1rem 0' }}

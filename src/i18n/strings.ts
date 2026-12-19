@@ -109,6 +109,11 @@ export interface Strings {
   adminStatsUnavailable: string
   adminStatsForbiddenHint: string
   adminStatsAsOf: string
+  adminStatsExport: string
+  adminStatsCsvFrom: string
+  adminStatsCsvTo: string
+  adminStatsCsvSpread: string
+  adminStatsCsvCount: string
   adminUsersTitle: string
   adminUsersSearchLabel: string
   adminUsersSearchPlaceholder: string
@@ -383,6 +388,11 @@ export const strings: Record<Lang, Strings> = {
     adminStatsUnavailable: 'Статистика недоступна: нет подключения к данным.',
     adminStatsForbiddenHint: 'Статистика доступна ролям владельца, администратора и модератора.',
     adminStatsAsOf: 'По состоянию на',
+    adminStatsExport: 'Экспорт CSV',
+    adminStatsCsvFrom: 'С',
+    adminStatsCsvTo: 'По',
+    adminStatsCsvSpread: 'Расклад',
+    adminStatsCsvCount: 'Количество',
     adminUsersTitle: 'Пользователи',
     adminUsersSearchLabel: 'Поиск по имени или email',
     adminUsersSearchPlaceholder: 'Имя или email',
@@ -659,6 +669,11 @@ export const strings: Record<Lang, Strings> = {
     adminStatsUnavailable: 'Stats unavailable: no data connection.',
     adminStatsForbiddenHint: 'Stats are available to owner, admin and moderator roles.',
     adminStatsAsOf: 'As of',
+    adminStatsExport: 'Export CSV',
+    adminStatsCsvFrom: 'From',
+    adminStatsCsvTo: 'To',
+    adminStatsCsvSpread: 'Spread',
+    adminStatsCsvCount: 'Count',
     adminUsersTitle: 'Users',
     adminUsersSearchLabel: 'Search by name or email',
     adminUsersSearchPlaceholder: 'Name or email',
