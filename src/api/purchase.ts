@@ -1,4 +1,10 @@
-import type { PaymentGateway } from './gateway'
+import type { PaymentGateway, PlaceOrderResult } from './gateway'
+
+/** Turn a thrown gateway/network error into a readable message (spec §9 offline edge). */
+function messageOf(error: unknown, fallback: string): string {
+  const message = (error as { message?: unknown } | null | undefined)?.message
+  return typeof message === 'string' && message ? message : fallback
+}
 
 export type OrderStatus = 'pending' | 'paid' | 'failed' | 'refunded'
 
@@ -64,7 +70,12 @@ export class PurchaseService implements PurchaseApi {
       return { status: 'unlocked', order: null }
     }
     const idempotencyKey = this.idempotencyKey(spreadKey)
-    const placed = await this.gateway.placeOrder({ spreadKey, amount, currency, idempotencyKey })
+    let placed: PlaceOrderResult
+    try {
+      placed = await this.gateway.placeOrder({ spreadKey, amount, currency, idempotencyKey })
+    } catch (err) {
+      return { status: 'error', error: messageOf(err, 'payment-failed') }
+    }
     if (!placed.ok) {
       return { status: 'error', error: placed.error ?? 'payment-failed' }
     }
