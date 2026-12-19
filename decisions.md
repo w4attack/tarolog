@@ -80,3 +80,18 @@
 - Context: `src/ui/edge.test.tsx` (T-900c, written before T-050) expected `/admin` → 404; T-050 deliberately makes `/admin/*` fail-closed 403 for guests (FR-10 / AC-10.3).
 - Decision: that one test now asserts guest gets 403 Forbidden and no admin nav; 404 coverage for unknown routes stays. Disclosed to Owner; no other test was edited to pass.
 - Status: active
+
+## D-013 Weekly claim('') contract conflict (OPEN — Owner decision needed)
+- Date: 2026-12-18 | Decided by: pending Owner | Approved by: Owner: no
+- Context: merging T-900b exposed two contradictory tests for the same call WeeklyService.claim(''):
+  - T-913 src/api/weekly.validation.test.ts:30-37 expects {status:'error', error:'invalid-spread'} (unknown/empty keys rejected before DB, any mode; mode `spread_of_week` too at line 48-54);
+  - T-900b src/api/edge.test.ts:518 expects {status:'blocked', reason:'not-eligible'} (mode `spread_of_week`).
+- Options: **A (recommended)** keep T-913 strict whitelist (invalid input → error invalid-spread) and allow fixing the one T-900b assertion; **B** keep T-900b semantics (unknown key → not-eligible) and weaken T-913 tests (in `any_spread` mode garbage keys would be accepted on claim).
+- Status: open; 1 test red until Owner answers. No test edited.
+
+## D-014 Admin pages wiring without live backend
+- Date: 2026-12-18 | Decided by: lead (autopilot C) | Approved by: Owner: pending
+- Context: W2 screens completed; app runs as guest (no live Supabase, roles API not wired in main.tsx).
+- Decision: AdminSection lazy-loads RolesPage/UsersPage/GrantPage/PricingPage/StatsPage, resolves `currentRole` from optional `roles` prop passed from AppRoutes (same RoleApi as StaffGuard), accepts optional `apis` bundle and `currentUserId` for future live adapters; `/admin/grant` added to nav using `adminGrantTitle`. Pages degrade to localized no-api/unavailable states. 8 wiring tests added (src/ui/admin.test.tsx).
+- Consequence: browser check of staff admin pages needs a live staff session/RPC; guest 403 path remains verified. Live adapter wiring needs Owner-approved RPC/policies (profiles own-row, no transaction_log/entitlements grant inserts).
+- Status: active

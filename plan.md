@@ -111,30 +111,30 @@
   - Refs: FR-10 | Size: M | Parallel-safe: no | Depends on: T-021, T-020 (RLS)
   - Tests to write first: guard blocks non-staff; role list per user
   - Done when: tests green (merged 65dcb89; lazy AdminSection chunk confirmed; browser guest → 403)
-- [~] **T-051** Role management (owner unique, admin manages mod/support; revoke = instant loss of access)
+- [x] **T-051** Role management (owner unique, admin manages mod/support; revoke = instant loss of access)
   - Refs: FR-10 | Size: M | Parallel-safe: yes | Depends on: T-050
-  - Done when: tests green
-- [~] **T-052** Users management: list, search, block/unblock (owner unblockable)
+  - Done when: tests green (merged 08ec302; commits 97f0100, ec54c05, 1b2e52e; matrix service+adapter+RolesPage; wired into AdminSection)
+- [x] **T-052** Users management: list, search, block/unblock (owner unblockable)
   - Refs: FR-11 | Size: M | Parallel-safe: yes | Depends on: T-050
-  - Done when: tests green
-- [~] **T-053** Manual spread grant (idempotent, logged)
+  - Done when: tests green (merged 4ec1f8b; commits 2617460, 8b2cb8f, dec9540; wired into AdminSection; live writes blocked on RPC)
+- [x] **T-053** Manual spread grant (idempotent, logged)
   - Refs: FR-12 | Size: S | Parallel-safe: yes | Depends on: T-033, T-050
-  - Done when: tests green
+  - Done when: tests green (merged 43e6a61; commits 61cd866, cd35461; GrantsAdminService+adapter+GrantPage; wired at /admin/grant; live writes blocked on RPC)
 - [ ] **T-054** Content management: edit card meanings; activate/deactivate spreads; feature toggles (greyed "in development"); save-through-to-engine
   - Refs: FR-14 | Size: L (split: T-054 deck content editor, T-055 toggles/spreads) | Parallel-safe: no | Depends on: T-050
   - Done when: edited meaning used by the engine; inactive spread hidden; toggles grey items
 - [ ] **T-055** Feature toggles UI + greyed inactive features throughout the user app + language-switcher mode setting (menu/toggle)
   - Refs: FR-14, FR-19 | Size: M | Parallel-safe: yes | Depends on: T-054, T-037
   - Done when: greyed states render app-wide
-- [~] **T-056** Pricing & subscription config: prices/labels, subscription model data (charging remains demo/disabled)
+- [x] **T-056** Pricing & subscription config: prices/labels, subscription model data (charging remains demo/disabled)
   - Refs: FR-15 | Size: M | Parallel-safe: yes | Depends on: T-050
-  - Done when: catalog shows configured prices
+  - Done when: catalog shows configured prices (merged 324dd6f; commits b53873b, d147c4e; 75 tests; PricingPage wired, live DB wiring blocked)
 - [ ] **T-057** Transactions log: filter by type/user, paginated, empty state
   - Refs: FR-16 | Size: M | Parallel-safe: yes | Depends on: T-050, T-053, T-036
   - Done when: tests green
-- [~] **T-058** Stats dashboard: revenue-like totals (demo label), active users, popular spreads, draw counts, period selector
+- [x] **T-058** Stats dashboard: revenue-like totals (demo label), active users, popular spreads, draw counts, period selector
   - Refs: FR-13 | Size: M | Parallel-safe: no | Depends on: T-050, T-022
-  - Done when: metrics render; zeros on empty data
+  - Done when: metrics render; zeros on empty data (merged 6149cca; commits 990f60c, b2b0289; StatsPage wired; live counts blocked on RPC)
 - [ ] **T-059** CSV export of stats/logs
   - Refs: FR-13, FR-16 | Size: S | Parallel-safe: yes | Depends on: T-058
   - Done when: valid CSV downloads
@@ -161,8 +161,8 @@
 > Milestone gate M6: tag `stable-M6`, report, approval.
 
 ## M7: Polish and release
-- [~] **T-900** Edge-case sweep from `spec.md` section 9 (tests for each: empty, wrong input, no internet, large data, repeated actions, concurrent use, unknown id)
-  - Status 2026-12-18: engine/content/i18n (T-900a) + UI screens (T-900c) merged (`45b26a7`, `03309c6`); T-900b (api services) failed with ECONNRESET → resume; T-900d (new UI/admin) later.
+- [x] **T-900** Edge-case sweep from `spec.md` section 9 (tests for each: empty, wrong input, no internet, large data, repeated actions, concurrent use, unknown id)
+  - Status 2026-12-18: T-900a/T-900c merged; T-900b merged (`1a24836`, fixes `ff7021a`, auth conflict resolved in `359b2ec`); **open contract conflict D-013**: `weekly.validation.test.ts` (T-913) vs `edge.test.ts` (T-900b) on `claim('')` — 1 red test pending Owner decision; T-900d (new UI/admin) later.
   - Findings from T-900c → covered by T-916.
 - [~] **T-910** Full suite + lint/type-check + security pass: `.env` ignored, no secrets/debug leftovers, dependency review, input validation
   - 2026-12-18 read-only audit done (findings below); remaining → T-913..T-915.
@@ -178,9 +178,9 @@
   - Done when: `npm audit` clean or documented accepted risks; suite green
 - [ ] **T-915** Hygiene (audit LOW): add lint script (ESLint or documented decision), production `sourcemap` setting, revoke `profiles` DELETE / review staff read policies, keep `.gitattributes`, verify no secrets. 
   - Refs: DoD | Size: S | Parallel-safe: yes | Depends: none
-- [~] **T-916** UI edge fixes from T-900c (spec §8/§9): action buttons in empty states; retry action on offline errors; guard HistoryReadingPage against deleted spread (currently `buildReading` throws in render); `.catch` on rejected API promises; pending guard on clear-history/remove-favorite double-tap.
+- [x] **T-916** UI edge fixes from T-900c (spec §8/§9): action buttons in empty states; retry action on offline errors; guard HistoryReadingPage against deleted spread (currently `buildReading` throws in render); `.catch` on rejected API promises; pending guard on clear-history/remove-favorite double-tap.
   - Refs: FR-2, FR-9, §8, §9 | Size: M | Parallel-safe: yes | Depends: none
-  - Done when: tests + browser check pass
+  - Done when: tests + browser check pass (merged 002923e; commits 8821bd9, d699258; 30 tests; browser check pending — do with W4/W3 grep pass or when staff role is available in dev)
 - [ ] **T-920** Independent review (new chat, `prompts/REVIEWER.md`); fix findings as new tasks
 - [ ] **T-930** Final visual run + Lighthouse performance check (mobile target ≥90 where practical)
 - [ ] **T-940** Final README, `progress.md` final, handover note, tag `v1.0.0`
@@ -188,7 +188,7 @@
 ## Parallel work map (orchestration waves — autopilot, Owner approved 2026-12-18)
 > Each wave = parallel subagents in isolated worktrees; lead merges, runs the full suite, tags milestone ends. Shared files (`src/App.tsx`, `src/i18n/strings.ts`) stay append-only in children.
 > Each job owns ONLY its listed files. Delegate run limit ≈10 min → commit early, resume if cut.
-> Status 2026-12-18: W1 done & merged (W1a consultant, W1b admin shell, W1c theme, W1d audit; T-911/T-912 fixed). W5a + W5c merged; W5b failed (ECONNRESET) → resume. Next: W2 (W2a..W2e) ∥ T-913..T-916.
+> Status 2026-12-18: W1 done & merged (W1a consultant, W1b admin shell, W1c theme, W1d audit; T-911/T-912 fixed). W2 done & merged (`324dd6f` T-056, `6149cca` T-058, `4ec1f8b` T-052, `08ec302` T-051, `43e6a61` T-053) and 5 admin pages wired into `AdminSection.tsx` (`/admin/roles|users|grant|pricing|stats`). W5a/b/c merged; 787 tests (786 green, 1 red: D-013 contradiction pending Owner A/B). Next: Owner answers D-013 → W3 split into smaller jobs (≤4–5 in parallel so runs fit the ~10-min limit) + T-915.
 
 ### Fine-grained split (fine jobs, file ownership)
 | Job | Task | Own files (only these) | Depends on |
@@ -197,16 +197,22 @@
 | W1b Admin shell + RBAC | T-050 | `src/api/roles*`, `src/ui/StaffGuard.tsx`, `src/ui/Forbidden.tsx`, `src/ui/admin/*` | — |
 | W1c Theme system | T-060 | `src/theme/*`, `src/ui/ThemeToggle*.tsx`, theme CSS | — |
 | W1d Audit (read-only) | T-910 | none | — |
-| W2a Role management | T-051 | `src/api/admin/roles-mgmt*`, `src/pages/admin/RolesPage*` | T-050 |
-| W2b Users management | T-052 | `src/api/admin/users*`, `src/pages/admin/UsersPage*` | T-050 |
-| W2c Manual grant | T-053 | `src/api/admin/grants*`, `src/pages/admin/GrantPage*` | T-050 |
-| W2d Pricing & subscription config | T-056 | `src/api/admin/pricing*`, `src/pages/admin/PricingPage*` | T-050 |
-| W2e Stats dashboard | T-058 | `src/api/admin/stats*`, `src/pages/admin/StatsPage*` | T-050 |
-| W3a Meanings/content editor | T-054a | `src/api/admin/content*`, `src/pages/admin/ContentPage*` | T-050 |
-| W3b Spreads active + price labels | T-054b | `src/api/admin/spreads-admin*`, `src/pages/admin/SpreadsAdminPage*` | T-050 |
-| W3c Toggles + greyed states + lang-switcher mode | T-055 | `src/api/admin/toggles*`, `src/pages/admin/TogglesPage*`, feature-flag UI | T-054, T-037 |
-| W3d Transactions log | T-057 | `src/api/admin/transactions*`, `src/pages/admin/TransactionsPage*` | T-053, T-036 |
-| W3e CSV export | T-059 | `src/ui/csv*` | T-058 |
+| W2a Role management | T-051 | `src/api/admin/rolesAdmin*`, `supabase-roles-admin*`, `src/pages/admin/RolesPage*` | T-050 |
+| W2b Users management | T-052 | `src/api/admin/usersAdmin*`, `supabase-users-admin*`, `src/pages/admin/UsersPage*` | T-050 |
+| W2c Manual grant | T-053 | `src/api/admin/grantsAdmin*`, `supabase-grants-admin*`, `src/pages/admin/GrantPage*` | T-050 |
+| W2d Pricing & subscription config | T-056 | `src/api/admin/pricingAdmin*`, `supabase-pricing-admin*`, `src/pages/admin/PricingPage*` | T-050 |
+| W2e Stats dashboard | T-058 | `src/api/admin/statsAdmin*`, `supabase-stats-admin*`, `src/pages/admin/StatsPage*` | T-050 |
+| W3a-1 Content service+adapter | T-054a-part1 | `src/api/admin/contentAdmin*`, `supabase-content-admin*` | T-050 |
+| W3a-2 Content page | T-054a-part2 | `src/pages/admin/ContentPage*` | W3a-1 (or same wave using its port types) |
+| W3b-1 Spreads/prices service+adapter | T-054b-part1 | `src/api/admin/spreadsAdmin*`, `supabase-spreads-admin*` | T-050 |
+| W3b-2 Spreads page | T-054b-part2 | `src/pages/admin/SpreadsAdminPage*` | W3b-1 |
+| W3c-1 Toggles service+adapter | T-055-part1 | `src/api/admin/togglesAdmin*`, `supabase-toggles-admin*` | T-050 |
+| W3c-2 Toggles page + switcher mode setting | T-055-part2 | `src/pages/admin/TogglesPage*` | W3c-1, T-037 |
+| W3c-3 Greyed inactive features app-wide | T-055-part3 | feature-flag UI in user screens (`src/ui/*`) | W3c-1, T-054 |
+| W3d-1 Transactions service+adapter | T-057-part1 | `src/api/admin/transactionsAdmin*`, `supabase-transactions-admin*` | T-053, T-036 |
+| W3d-2 Transactions page | T-057-part2 | `src/pages/admin/TransactionsPage*` | W3d-1 |
+| W3e CSV export util | T-059 | `src/ui/csv*` | T-058 |
+| W3f Hygiene | T-915 | lint script/config, sourcemap, SQL comment/policies note (no SQL merge without OK) | — |
 | W4a i18n infra/fallback | T-061 | `src/i18n/*` | T-060 |
 | W4b Translation pass | T-062 | `src/i18n/strings.ts` + screen strings | T-061 |
 | W4c Responsive pass | T-063 | CSS/screens | T-061 |

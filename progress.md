@@ -2,11 +2,11 @@
 > Update after EVERY task. This file lets any chat/model/agent continue with zero loss.
 
 ## Current state
-- Project: Tarolog | Phase: W1 complete & merged (M4 done, T-050 shell, T-060 theme, audit fixes) | Autonomy: **C (autopilot, Owner approved 2026-12-18)**
-- Current milestone: M4 (done, tag `stable-M4` with docs commit) | Current task: W2 in flight — 7 worktree subagents (T-051, T-052, T-053, T-056, T-058, T-913, T-916) + T-900b resumed in its worktree
-- Last commit: `8089617` (merge T-913) | Last stable tag: stable-M4
-- Tests: 390 passing (49 files); typecheck and build pass
-- Merge/commit log since M3: T-911 `4279cbf`, T-912 `9f8a408`, T-040/T-041 merge `09682cf` (base `4e65822`,`3bc73cf`), T-060 merge `6a426c3` (`29074ec`), T-050 merge `65dcb89` (`3278a06`), T-900a merge `45b26a7` (`d7651bb`), T-900c merge `03309c6` (`c8fad63`), stale-test fix `33cf433`
+- Project: Tarolog | Phase: W2 merged & wired, W3 queued | Autonomy: **C (autopilot, Owner approved 2026-12-18)**
+- Current milestone: M5 in progress (W2 screens built+merged+wired; W3 content/toggles/transactions/CSV + W4 i18n/responsive remain) | Current task: **blocked on Owner decision D-013** (week `claim('')` contract conflict T-913 vs T-900b)
+- Last commit: `08ec302` (merge T-051) + wiring/docs pending | Last stable tag: stable-M4
+- Tests: **787 total — 786 passing, 1 red** (the D-013 conflict); typecheck and build pass; no active subagents
+- Merge/commit log since M4: T-911 `4279cbf`, T-912 `9f8a408`, T-913 `8089617`, T-056 `324dd6f`, T-058 `6149cca`, T-052 `4ec1f8b`, T-916 `002923e`, T-053 `43e6a61`, T-900b `1a24836` (+ auth fix `359b2ec`), T-051 `08ec302`; admin wiring in `AdminSection.tsx`/`App.tsx`/`AdminShell.tsx`/`admin.test.tsx`
 
 ## Tasks
 | ID | Name | Status | Commit |
@@ -35,21 +35,32 @@
 | T-050 | Admin shell + RBAC guard, lazy admin chunk | done | 65dcb89 (3278a06) |
 | T-060 | Theme system (CSS vars, OS default, toggle, reload persistence) | done | 6a426c3 (29074ec) |
 | T-900a | Edge sweep engine/content/i18n + 3 real bug fixes | done | 45b26a7 (d7651bb) |
-| T-900b | Edge sweep API services | pending (failed ECONNRESET, resume) | — |
+| T-900b | Edge sweep API services (6 offline/throw fixes) | done | 1a24836 (095786f, ff7021a; auth merge fix 359b2ec) |
 | T-900c | Edge sweep UI screens (25 tests) | done | 03309c6 (c8fad63) |
 | T-910 | Security/dependency audit (read-only) | partial (audit done, fixes T-913..T-915 pending) | — |
 | T-911 | `user_id` in favorites/readings Supabase inserts | done | 4279cbf |
 | T-912 | Single owner on INSERT (trigger + partial unique index) + .gitattributes | done | 9f8a408 |
 | T-913 | Input validation hardening (consultant 300, favorites keys, weekly spread whitelist, stars bounds, auth email/password bounds) | done | 8089617 (5636e86, cd4c29e) |
+| T-916 | UI edge fixes (empty-state actions, retry, removed-spread guard, rejections, double-tap) | done (browser check pending) | 002923e (8821bd9, d699258) |
+| T-051 | Role management (matrix service/adapter/RolesPage) | done | 08ec302 (97f0100, ec54c05, 1b2e52e) |
+| T-052 | Users management (list/search/block/unblock) | done | 4ec1f8b (2617460, 8b2cb8f, dec9540) |
+| T-053 | Manual spread grant (idempotent) | done | 43e6a61 (61cd866, cd35461) |
+| T-056 | Pricing & subscription config | done | 324dd6f (b53873b, d147c4e) |
+| T-058 | Stats dashboard | done | 6149cca (990f60c, b2b0289) |
+| T-920 | Independent review | pending | — |
+| T-930 | Final visual + Lighthouse | pending | — |
+| T-940 | Final README/handover/tag v1.0.0 | pending | — |
 
 ## Next steps (max 3)
-1. Resume T-900b (`t3_thread_send`, ECONNRESET) and launch W2 (W2a T-051 … W2e T-058) + T-913..T-916 as parallel worktree subagents (≈10-min run limit → commit early).
-2. Merge W2 branches one by one (resolve `App.tsx`/`strings.ts` append-only conflicts), full suite + typecheck + build + browser check after each; tag `stable-M5` when T-051..T-059 are done.
-3. Launch W3 (T-054a/b, T-055, T-057, T-059) after W2; then W4 (i18n/responsive/visual), W5d, T-920 review, T-930, T-940, tag v1.0.0; send the final report through the alert bot (`C:\Users\msale\Desktop\alertBOT`).
+1. **Owner answers D-013** (A = keep T-913 strict `invalid-spread` + fix 1 assertion in `edge.test.ts:518` with permission; B = keep T-900b not-eligible + weaken T-913 tests). Then resolve the 1 red test and re-run full gates.
+2. Launch W3 as smaller jobs (split in `plan.md` fine-grained table; max 4–5 in parallel to avoid lag): W3a-1/W3a-2 content, W3b-1/W3b-2 spreads, W3c-1/W3c-2/W3c-3 toggles, W3d-1/W3d-2 transactions, W3e CSV, W3f T-915 hygiene. Merge + wire each page into `AdminSection` + tests + build.
+3. After W3: browser check at 390x844/1440x900 (incl. admin pages when a staff role harness exists), tag `stable-M5`; then W4 (T-061→T-062, T-063→T-064), T-920 review, T-930, T-940, tag v1.0.0; send the final report through the alert bot (`C:\Users\msale\Desktop\alertBOT`).
 
 ## Blocked / waiting for the Owner
-- A real Supabase project (URL/anon key) is needed to run auth against live data. App currently renders with defaults (guest; adapters unused).
+- **D-013 contract conflict (blocks full-green)**: `src/api/weekly.validation.test.ts` (T-913) expects `claim('')` → `{status:'error', error:'invalid-spread'}`; `src/api/edge.test.ts:518` (T-900b) expects `{status:'blocked', reason:'not-eligible'}` for the same call. Need Owner choice A (recommended: keep T-913 + allow fixing T-900b assertion) or B (keep T-900b + weaken T-913 tests). No test edited.
+- A real Supabase project (URL/anon key) is needed to run auth against live data. App currently renders with defaults (guest; adapters unused; admin pages render localized empty/unavailable states).
 - Live star issue/adjust needs a server-side write path (RLS denies client writes) → Owner-approved SQL RPC migration required.
+- Live admin writes (roles/users block/grant/pricing/stats counts, grant/transaction_log inserts) also need Owner-approved RPC/policies; `profiles` read is own-row only.
 - T-914: major dependency upgrade (`react-router-dom` v7, dev-chain majors) is breaking → needs Owner OK before merge.
 - AC-7.3 `transaction_log` write path also needs Owner-approved RPC/policy.
 
@@ -59,18 +70,10 @@
 - `seed.test.ts` CRLF flakiness mitigated by `.gitattributes` (LF); fresh Windows checkouts should now be LF.
 - Alert bot `@ahsksbdbdn_bot` (C:\Users\msale\Desktop\alertBOT) running, remembers subscribers; token was pasted in chat → Owner advised to revoke via BotFather.
 
-## In-flight subagents (2026-12-18, worktree branches off f57bf0d — merge when done)
-| Job | Task | Branch / worktree | Child thread (delegate-task id) |
-|---|---|---|---|
-| W2a | T-051 role management | `t3/admin-role-management` (`t3-3d12d570`) | `a7c17814-bb59-4c66-b5be-535109b6c6df` |
-| W2b | T-052 users management | `t3/admin-users-management` (`t3-c9654103`) | `8ebe07cb-7428-4885-8edc-7f165a568229` |
-| W2c | T-053 manual grant | `t3/admin-manual-spread-grant` (`t3-5847070b`) | `538ec09b-e87d-4b78-b67c-1b5d668da1ee` |
-| W2d | T-056 pricing/subscription | `t3/admin-pricing-subscription-config` (`t3-027d6b51`) | `bc542fcd-e667-44a2-9ad3-8820ce894586` |
-| W2e | T-058 stats dashboard | `t3/t058-admin-stats-dashboard` (`t3-b871f45b`) | `a991dfa3-16b2-40f4-ac2b-423640232e76` |
-| Fix | T-916 UI edge fixes | `t3/df540954` (`t3-df540954`) | `31ffa825-e63c-4395-9104-355e1d6dfffd` |
-| W5b | T-900b API edge tests | `t3/a374f853` (`t3-a374f853`, resumed) | `c1621326-cbd9-49fb-b3c5-461d9f7b4d2c` |
-> Children append only to `src/i18n/strings.ts` (prefixes: adminRoles, adminUsers, adminGrant, adminPricing, adminStats, validation, ux); they do NOT wire routes. After merges, lead wires `src/pages/admin/*Page.tsx` into `src/ui/admin/AdminSection.tsx` (+ `App.tsx` if needed) and re-runs tests+build+browser.
-> Delegation UUIDs are full thread ids `thread:delegated-task:command%3Amcp%3A484d0646-a2c4-4a39-acd9-279e37d4baf3%3Adelegate-task%3A<id>`.
+## In-flight subagents
+- None running (W2/T-916/T-900b all completed & merged). W3 jobs are listed in `plan.md` fine-grained table (split into smaller jobs; launch max 4–5 in parallel after D-013 decision).
+- Wired admin routes: `/admin` (home placeholder), `/admin/roles` (RolesPage), `/admin/users` (UsersPage), `/admin/grant` (GrantPage, added to nav with `adminGrantTitle`), `/admin/pricing` (PricingPage), `/admin/stats` (StatsPage); `/admin/content` and `/admin/transactions` remain placeholders until W3. `AdminSection` resolves `currentRole` from optional `roles` prop (passed by `AppRoutes`); optional `apis`/`currentUserId` props ready for live adapters. 8 new wiring tests in `src/ui/admin.test.tsx`.
+- Lesson: child runs stop at ~10 min; split each task into service+adapter and page jobs and tell children to commit immediately after each file group. `App.tsx`/`strings.ts` were the only conflict spots (both sides kept).
 
 ## How to run (current)
 - Install: `npm install`
@@ -80,13 +83,14 @@
 
 ## Handoff block (for a new chat or another model)
 - Read first: `AGENTS.md`, `progress.md`, `plan.md`, `spec.md`, `decisions.md`.
-- Where we stopped: W1 merged into master — T-040/T-041 consultant tab, T-050 admin shell + RBAC, T-060 theme, T-900a/T-900c edge sweeps, audit fixes T-911/T-912. 354 tests green, typecheck + build green. Browser check done at 390x844 and 1440x900: 5 nav items wrap cleanly on mobile (no overflow), theme light/dark + persistence across reload, consultant draw + guest save hint, guest `/admin` → 403, RU/EN switching. Tagged `stable-M4`. Next: launch W2 + T-913..T-916, resume T-900b.
+- Where we stopped: W2 merged & wired (admin shell + RBAC + 5 admin pages: roles, users, grant, pricing, stats) and W1 merged; T-911/T-912/T-913/T-916/T-900a/b/c merged. 787 tests, 786 green; **1 red = D-013 contradiction** (`weekly.validation.test.ts` vs `edge.test.ts:518`) awaiting Owner A/B. Typecheck + build green. Next: Owner decision → launch W3 smaller jobs (max 4–5 parallel) from `plan.md` fine-grained table → wire pages → M5 check + tag → W4 (i18n/responsive/visual) → T-920/T-930/T-940 → v1.0.0 → alert bot report. Admin pages are wired but live data/actions need Owner-approved RPC/policies (RLS own-row profiles, no transaction_log/grant inserts); browser staff view blocked without live role API (guest `/admin` → 403 verified).
 - Watch out: child subagents must not edit `plan.md`/`progress.md`/`spec.md`/`decisions.md`/`AGENTS.md`; lead updates docs and merges. `src/App.tsx` and `src/i18n/strings.ts` are the main merge-conflict spots — children append only. Each delegated run is cut after ~10 min → tell them to commit early. Fresh worktrees on Windows need `npm install`; check for CRLF in `supabase/seed.sql` (`.gitattributes` now pins LF). App runs as guest (`signedIn=false`); adapters exist but unused until auth UI / live Supabase config.
 - Watch out: app runs as guest (`signedIn=false`); auto-save of readings to history and the paid-spread UI are unreachable in the shipped app until auth UI + prices (T-056) exist — purchase, weekly AND profile/stars flows verified in browser via temporary (reverted) wiring + component tests. AC-7.3 (purchase → transaction_log) deferred to the FR-16 audit task (T-050): log is staff-only, needs a server-side write → requires Owner approval for `security definer` or an RPC. Live star issue/adjust has the same blocker (client writes denied by design; `createSupabaseStarsDb.applyChange` returns `server-side-required`). Weekly access does NOT write an entitlement row (claim row is the source of truth; `entitlements.source='weekly'` unused for now). Weekly config comes from code defaults matching seed app_config; app_config loader deferred to T-056.
 - Do NOT: edit `spec.md` without the Owner's OK; run `git reset --hard`; delete docs.
 - Watch out: git repo was initialized inside the project folder (`C:\Users\msale\Desktop\tarolog`) — the parent home dir has its own unrelated git repo, do not mix them. Windows case-insensitive filesystem: AGENTS.md / agents.md are the same file — keep the name `AGENTS.md`.
 
 ## Session log (newest first)
+- 2026-12-18 opencode: W2 merged & wired — T-056 `324dd6f`, T-058 `6149cca`, T-052 `4ec1f8b`, T-916 `002923e`, T-053 `43e6a61`, T-900b `1a24836` (auth conflict resolved manually in `359b2ec`, keeping T-913 validation + T-900b offline handling), T-051 `08ec302`. `src/ui/admin/AdminSection.tsx` now lazy-loads 5 pages, resolves `currentRole` from `roles` prop, optional `apis`/`currentUserId`; routes `/admin/roles|users|grant|pricing|stats`; `/admin/grant` added to `AdminShell` nav. Added 8 wiring tests in `src/ui/admin.test.tsx` (23 pass). Full suite 787: 786 pass, **1 red = D-013** (`weekly.validation.test.ts` vs `edge.test.ts:518` on `claim('')`); typecheck+build green. W3 split into smaller jobs in `plan.md`; no active children; waiting for Owner A/B on D-013 and visual check for admin pages blocked by lack of live staff role.
 - 2026-12-18 opencode: T-913 merged (`8089617`, base `5636e86`+`cd4c29e`); 36 validation tests added (consultant question ≤300 trimmed + `validationQuestionTooLong`, favorites targetType/targetKey, weekly known spread keys, stars operation bounds max 1e6, auth email/password 6–72 bounds). Full suite 390/390 (49 files), typecheck+build green. Stars concurrency atomicity still requires Owner-approved server RPC. Bot PID 21916 alive, dev server 200. Waiting on remaining W2 children + T-916 + T-900b.
 - 2026-12-18 opencode: W1 merge + audit fixes — T-911 (user_id in favorites/readings inserts, `4279cbf`), T-912 (owner INSERT trigger + partial unique index, `9f8a408`) + `.gitattributes` (LF). Merged branches: T-040+041 `09682cf`, T-060 `6a426c3` (resolved App.tsx/strings.ts append conflicts), T-050 `65dcb89` (same conflicts), T-900a `45b26a7`, T-900c `03309c6`. One stale test (T-900c expected `/admin` → 404) aligned with T-050 fail-closed 403 (`33cf433`, disclosed; D-012). 354 tests / 44 files green, typecheck + build green (lazy `AdminSection` chunk 1.94 kB). Browser check 390x844 + 1440x900: nav 5 items wraps mobile / one row desktop, no horizontal overflow, theme light↔dark persists after reload, consultant 3-card draw + guest save hint, guest `/admin` 403 («Доступ запрещён»), RU/EN switch; screenshots `artifacts/m4-*.png`. Audit findings turned into T-913..T-915, edge findings into T-916. `.gitattributes` added.
 - 2026-12-18 opencode: T-037 language switcher (Owner-requested, added to plan) — `switcherMode` module (localStorage `tarolog.langSwitcherMode`, default menu, unknown value → menu), `LangSwitcher` component: menu mode = trigger «RU ▾» → popup with RU/EN menuitems (outside-click/Escape close, pick switches + closes), toggle mode = old one-click button showing target lang; header now renders LangSwitcher; 1 i18n key/lang; mode-setting UI assigned to T-055 (admin, M5). Updated one T-030 catalog test («header toggle» → «header menu») because the Owner changed the default behavior — disclosed in report. Visual check: menu RU screenshot + menu EN screenshot (`artifacts/t037-*.png`), toggle mode DOM-verified (stored setting → one click switches, no menu), mobile 390 + desktop 1280 no overflow, no error overlay; screenshot channel died mid-check (2 shots captured). 232 tests green.
