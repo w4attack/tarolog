@@ -22,12 +22,10 @@ export interface AuthClient {
 
 const EMPTY_FIELDS = 'Email and password are required'
 const INVALID_EMAIL = 'Enter a valid email address'
-<<<<<<< HEAD
 const EMAIL_TOO_LONG = 'Email is too long'
 const PASSWORD_TOO_SHORT = 'Password must be at least 6 characters'
 const PASSWORD_TOO_LONG = 'Password must be at most 72 characters'
 const INVALID_CREDENTIALS = 'Invalid login credentials'
-=======
 const CONNECTION_ERROR = 'Connection error. Please try again.'
 
 /** Turn a thrown client/network error into a readable message (FR-1 offline edge). */
@@ -35,7 +33,6 @@ function messageOf(error: unknown): string {
   const message = (error as { message?: unknown } | null | undefined)?.message
   return typeof message === 'string' && message ? message : CONNECTION_ERROR
 }
->>>>>>> t3/a374f853
 
 export const AUTH_EMAIL_MAX = 254
 export const AUTH_PASSWORD_MIN = 6
@@ -111,16 +108,11 @@ export class AuthService {
   }
 
   async signIn(email: string, password: string): Promise<AuthResult> {
-<<<<<<< HEAD
     const invalid = validate(email, password, false)
     if (invalid) {
       this.setStatus('signedOut')
       return invalid
     }
-    const { data, error } = await this.client.signInWithPassword({ email: email.trim(), password })
-=======
-    const invalid = validate(email, password)
-    if (invalid) return invalid
     let data: { user: unknown; session: unknown }
     let error: { message: string } | null
     try {
@@ -131,7 +123,6 @@ export class AuthService {
       this.setStatus('signedOut')
       return { ok: false, error: messageOf(err) }
     }
->>>>>>> t3/a374f853
     if (error) {
       this.setStatus('signedOut')
       return { ok: false, error: error.message }
