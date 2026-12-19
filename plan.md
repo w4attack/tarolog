@@ -120,24 +120,24 @@
 - [x] **T-053** Manual spread grant (idempotent, logged)
   - Refs: FR-12 | Size: S | Parallel-safe: yes | Depends on: T-033, T-050
   - Done when: tests green (merged 43e6a61; commits 61cd866, cd35461; GrantsAdminService+adapter+GrantPage; wired at /admin/grant; live writes blocked on RPC)
-- [~] **T-054** Content management: edit card meanings; activate/deactivate spreads; feature toggles (greyed "in development"); save-through-to-engine
+- [x] **T-054** Content management: edit card meanings; activate/deactivate spreads; feature toggles (greyed "in development"); save-through-to-engine
   - Refs: FR-14 | Size: L (split: T-054 deck content editor, T-055 toggles/spreads) | Parallel-safe: no | Depends: T-050
-  - Done when: edited meaning used by the engine; inactive spread hidden; toggles grey items (pages done+wired `1c5a0c3`; engine override wiring & inactive-spread hiding pending)
-- [~] **T-055** Feature toggles UI + greyed inactive features throughout the user app + language-switcher mode setting (menu/toggle)
+  - Done when: edited meaning used by the engine; inactive spread hidden; toggles grey items (pages wired `1c5a0c3`; engine overrides `overrides` prop + inactive-spread hiding `d76b451`; live config fetch/RPC blocked)
+- [x] **T-055** Feature toggles UI + greyed inactive features throughout the user app + language-switcher mode setting (menu/toggle)
   - Refs: FR-14, FR-19 | Size: M | Parallel-safe: yes | Depends: T-054, T-037
-  - Done when: greyed states render app-wide (TogglesPage + switcher mode done `1c5a0c3`; greyed states app-wide W3c-3 pending)
+  - Done when: greyed states render app-wide (TogglesPage + switcher mode `1c5a0c3`; consultant/language/stars-spending greyed by feature toggles `466fb3f`)
 - [x] **T-056** Pricing & subscription config: prices/labels, subscription model data (charging remains demo/disabled)
   - Refs: FR-15 | Size: M | Parallel-safe: yes | Depends on: T-050
   - Done when: catalog shows configured prices (merged 324dd6f; commits b53873b, d147c4e; 75 tests; PricingPage wired, live DB wiring blocked)
-- [~] **T-057** Transactions log: filter by type/user, paginated, empty state
+- [x] **T-057** Transactions log: filter by type/user, paginated, empty state
   - Refs: FR-16 | Size: M | Parallel-safe: yes | Depends: T-050, T-053, T-036
-  - Done when: tests green (service+page done `1c5a0c3`; 1 red = D-015 CSV fixture conflict pending Owner; live DB blocked on RPC)
+  - Done when: tests green (service+page `1c5a0c3`; D-015 closed A `cfbf2ec`; live DB blocked on RPC)
 - [x] **T-058** Stats dashboard: revenue-like totals (demo label), active users, popular spreads, draw counts, period selector
   - Refs: FR-13 | Size: M | Parallel-safe: no | Depends on: T-050, T-022
   - Done when: metrics render; zeros on empty data (merged 6149cca; commits 990f60c, b2b0289; StatsPage wired; live counts blocked on RPC)
-- [~] **T-059** CSV export of stats/logs
+- [x] **T-059** CSV export of stats/logs
   - Refs: FR-13, FR-16 | Size: S | Parallel-safe: yes | Depends: T-058
-  - Done when: valid CSV downloads (helpers done: `src/ui/csv.ts` + 5 tests, commits a054ca7/a8bd1ad; transactions export done `1c5a0c3`; StatsPage export pending)
+  - Done when: valid CSV downloads (helpers a054ca7/a8bd1ad; transactions export `1c5a0c3`; stats CSV export + localized rows `4d37504`)
 
 > Milestone gate M5: tag `stable-M5`, report, approval.
 
@@ -176,8 +176,9 @@
 - [ ] **T-914** Dependency review/upgrade + pin exact versions (audit #3 HIGH, #8): `react-router-dom` v7 (or documented mitigation), dev-chain vulns (vitest/vite/happy-dom/esbuild), exact pins per AGENTS pin rule; major upgrade needs Owner OK before merge.
   - Refs: DoD security | Size: M | Parallel-safe: no | Depends: Owner OK
   - Done when: `npm audit` clean or documented accepted risks; suite green
-- [ ] **T-915** Hygiene (audit LOW): add lint script (ESLint or documented decision), production `sourcemap` setting, revoke `profiles` DELETE / review staff read policies, keep `.gitattributes`, verify no secrets. 
+- [x] **T-915** Hygiene (audit LOW): add lint script (ESLint or documented decision), production `sourcemap` setting, revoke `profiles` DELETE / review staff read policies, keep `.gitattributes`, verify no secrets. 
   - Refs: DoD | Size: S | Parallel-safe: yes | Depends: none
+  - Done when: lint script (`tsc -b`, D-016), `sourcemap: false`, `.gitattributes` kept, no secrets tracked (`28a7758`); SQL `profiles` DELETE revoke/staff-policy review pending Owner OK for RLS edit.
 - [x] **T-916** UI edge fixes from T-900c (spec §8/§9): action buttons in empty states; retry action on offline errors; guard HistoryReadingPage against deleted spread (currently `buildReading` throws in render); `.catch` on rejected API promises; pending guard on clear-history/remove-favorite double-tap.
   - Refs: FR-2, FR-9, §8, §9 | Size: M | Parallel-safe: yes | Depends: none
   - Done when: tests + browser check pass (merged 002923e; commits 8821bd9, d699258; 30 tests; browser check pending — do with W4/W3 grep pass or when staff role is available in dev)

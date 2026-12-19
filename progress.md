@@ -2,11 +2,11 @@
 > Update after EVERY task. This file lets any chat/model/agent continue with zero loss.
 
 ## Current state
-- Project: Tarolog | Phase: W3 admin pages built, wired & committed; W3 leftovers + W4 i18n/responsive remain | Autonomy: **C (autopilot, Owner approved 2026-12-18)**
-- Current milestone: M5 in progress (W2 + W3 pages built/wired; W3c-3 greyed features, stats CSV export, T-915, browser check, W4 remain) | Current task: **blocked on Owner decision D-015** (CSV fixture `currency` conflict in `TransactionsPage.test.tsx:426`)
-- Last commit: `1c5a0c3` (W3 pages + routes/nav wiring) | Last stable tag: stable-M4
-- Tests: **1099 total — 1098 passing, 1 red** (the D-015 conflict); typecheck and build pass
-- Merge/commit log since M4: T-911 `4279cbf`, T-912 `9f8a408`, T-913 `8089617`, T-056 `324dd6f`, T-058 `6149cca`, T-052 `4ec1f8b`, T-916 `002923e`, T-053 `43e6a61`, T-900b `1a24836` (+ auth fix `359b2ec`), T-051 `08ec302`; W3 services `78868fd`/`9d263c5`/`75a0406`/`858b724`; W3 pages + wiring `1c5a0c3`
+- Project: Tarolog | Phase: W3 complete (admin pages, greyed features, overrides/inactive wiring, stats CSV, hygiene); M5 visual check + tag next, then W4 i18n/responsive | Autonomy: **C (autopilot, Owner approved 2026-12-18)**
+- Current milestone: M5 ready for browser check + `stable-M5` tag (admin staff pages still need a live role API) | Current task: M5 visual check / tag, then W4
+- Last commit: `28a7758` (T-915 lint script + sourcemaps off) | Last stable tag: stable-M4
+- Tests: **1119 total — all passing (82 files)**; lint (`tsc -b`), typecheck and build pass
+- Merge/commit log since M4: T-911 `4279cbf`, T-912 `9f8a408`, T-913 `8089617`, T-056 `324dd6f`, T-058 `6149cca`, T-052 `4ec1f8b`, T-916 `002923e`, T-053 `43e6a61`, T-900b `1a24836` (+ auth fix `359b2ec`), T-051 `08ec302`; W3 services `78868fd`/`9d263c5`/`75a0406`/`858b724`; W3 pages + wiring `1c5a0c3`; D-015 fix `cfbf2ec`; stats CSV `4d37504`; greyed features `466fb3f`; overrides + inactive spreads `d76b451`; T-915 `28a7758`
 
 ## Tasks
 | ID | Name | Status | Commit |
@@ -49,21 +49,23 @@
 | T-058 | Stats dashboard | done | 6149cca (990f60c, b2b0289) |
 | T-054a | Content editor page | done (page+tests, wired) | 1c5a0c3 |
 | T-054b | Spreads admin page | done (page+tests, wired) | 1c5a0c3 |
-| T-055 | Feature toggles page + switcher mode | page done + wired; greyed features app-wide (W3c-3) pending | 1c5a0c3 |
-| T-057 | Transactions log page + CSV export | done (page+tests, wired) | 1c5a0c3 |
-| T-059 | CSV export | partial (helpers + transactions export done; stats export pending) | 1c5a0c3 |
+| T-054b | Spreads admin + engine overrides/inactive hidden | done (wired via props; live config fetch/RPC blocked) | 1c5a0c3, d76b451 |
+| T-055 | Feature toggles page + switcher mode + greyed features app-wide | done (wired via `features` prop) | 1c5a0c3, 466fb3f |
+| T-057 | Transactions log page + CSV export | done (page+tests, wired) | 1c5a0c3, cfbf2ec |
+| T-059 | CSV export (transactions + stats) | done | 4d37504 |
+| T-915 | Hygiene (lint=tsc, sourcemap off, no secrets; SQL policy note pending Owner OK) | done (SQL note open) | 28a7758 |
 | T-920 | Independent review | pending | — |
 | T-930 | Final visual + Lighthouse | pending | — |
 | T-940 | Final README/handover/tag v1.0.0 | pending | — |
 
 ## Next steps (max 3)
-1. **Owner answers D-015** (A recommended = add `currency: undefined` to the `tx-esc` fixture in `TransactionsPage.test.tsx:426`; B = expect `RUB` there). Then full suite green.
-2. W3 leftovers: W3c-3 greyed inactive features app-wide (T-055), stats CSV export (T-059), T-915 hygiene; then browser check at 390x844/1440x900 (incl. admin pages when a staff role harness exists), tag `stable-M5`.
-3. Then W4 (T-061→T-062, T-063→T-064), T-920 review, T-930, T-940, tag v1.0.0; send the final report through the alert bot (`C:\Users\msale\Desktop\alertBOT`).
+1. Browser check at 390x844 + 1440x900 for user flows + greyed feature states (inject `features` prop in a dev harness), then tag `stable-M5`; admin pages still need a live staff role API.
+2. Then W4 (T-061→T-062 i18n, T-063 responsive, T-064 visual), then T-920 review, T-930, T-940, tag v1.0.0.
+3. Send the final report through the alert bot (`C:\Users\msale\Desktop\alertBOT`).
 
 ## Blocked / waiting for the Owner
-- **D-015 CSV fixture conflict (blocks full-green, 1 red)**: `src/pages/admin/TransactionsPage.test.tsx:426` calls `entry({ id:'tx-esc', item:..., amount:5 })`; `entry()` defaults `currency:'RUB'`, yet the expected CSV row has an empty currency cell (`,5,,`). Another test expects `RUB` for the same field, so both cannot pass. Need Owner choice A (recommended: add `currency: undefined` to that `tx-esc` fixture) or B (expect `RUB`). No test edited.
-- D-013 is closed (2026-12-19, Owner approved option A; `edge.test.ts:518` now expects `invalid-spread`).
+- D-015 is closed (2026-12-20, Owner chose A; `tx-esc` fixture got `currency: undefined`, `cfbf2ec`; full suite green). D-013 is closed (2026-12-19, option A; `edge.test.ts:518` expects `invalid-spread`).
+- **T-915 SQL policy note (needs Owner OK for RLS edit)**: `supabase/migrations/0001_init.sql` has `profiles: own rows` `for all using (auth.uid() = id)` with column-limited grants, but no explicit `revoke delete on profiles from anon, authenticated`; staff-read policies across tables need a review pass. No SQL changed (RLS is the admin shield; no SQL merge without Owner OK).
 - A real Supabase project (URL/anon key) is needed to run auth against live data. App currently renders with defaults (guest; adapters unused; admin pages render localized empty/unavailable states).
 - Live star issue/adjust needs a server-side write path (RLS denies client writes) → Owner-approved SQL RPC migration required.
 - Live admin writes (roles/users block/grant/pricing/stats counts, grant/transaction_log inserts) also need Owner-approved RPC/policies; `profiles` read is own-row only.
@@ -98,6 +100,7 @@
 - Watch out: git repo was initialized inside the project folder (`C:\Users\msale\Desktop\tarolog`) — the parent home dir has its own unrelated git repo, do not mix them. Windows case-insensitive filesystem: AGENTS.md / agents.md are the same file — keep the name `AGENTS.md`.
 
 ## Session log (newest first)
+- 2026-12-20 opencode: W3 leftovers finished — D-015 closed (Owner A; `cfbf2ec`); T-059 stats CSV export (`StatsPage` localized rows + download, 3 tests; `4d37504`); T-055 greyed features app-wide via `features` prop (`466fb3f`: consultant link/route, language switcher, stars spending toggle, RU/EN hints, 7 tests); T-054 AC-14.1/14.2 wiring (`d76b451`: `buildReading(..., { overrides })` threaded through reading, spread, consultant, history pages; `inactiveSpreads` filters catalog and direct spread route; 10 tests); T-915 (`28a7758`: `npm run lint` = `tsc -b` per D-016, `sourcemap:false`, `.gitattributes` kept, no secrets tracked; SQL profiles DELETE revoke/staff-policy review documented, no SQL changed). Full suite **1119 tests / 82 files all green**; lint/typecheck/build green. No subagents active.
 - 2026-12-20 opencode: finished interrupted W3 page jobs locally — ContentPage fixed (moderator can load, save forbidden by API; base-meaning markup matches test; local length validation without `maxLength` truncation), wrote SpreadsAdminPage + TransactionsPage (CSV builder/export via `src/ui/csv.ts`), wired all 4 routes + nav (`/admin/spreads`, `/admin/toggles`), added 7 wiring tests. Commit `1c5a0c3`. Full suite 1099: 1098 pass, 1 red D-015 (test fixture default currency vs expected empty); typecheck + build green. No subagents active.
 - 2026-12-18 opencode: W3 services merged — T-055 toggles `78868fd`, T-054a content `9d263c5` (70 tests), T-054b spreads `75a0406` (63 tests). Full suite 948 tests: 947 pass, 1 red D-013; typecheck+build green. Launched 3 small page jobs (ContentPage `50cf57f1`, SpreadsAdminPage `25f55b32`, TogglesPage+switcher mode `83b2dcd0`) while transactions service `f107592c` finishes. Note: schema column is `spreads.active`; owner/admin writes only.
 - 2026-12-18 opencode: W3 started with 4 small service+adapter jobs in parallel (T-054a content `4972adcd`, T-054b spreads `289f15a3`, T-055 toggles `00280b2a`, T-057 transactions `f107592c`; max 4 to avoid lag). Lead added T-059 CSV helpers (`src/ui/csv.ts`: RFC4180 escaping, CRLF rows, safe dated filename, BOM download; 5 tests; commits `a054ca7`, `a8bd1ad`). D-013 still open (1 red test).

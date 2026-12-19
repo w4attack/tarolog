@@ -96,8 +96,16 @@
 - Decision: AdminSection lazy-loads RolesPage/UsersPage/GrantPage/PricingPage/StatsPage, resolves `currentRole` from optional `roles` prop passed from AppRoutes (same RoleApi as StaffGuard), accepts optional `apis` bundle and `currentUserId` for future live adapters; `/admin/grant` added to nav using `adminGrantTitle`. Pages degrade to localized no-api/unavailable states. 8 wiring tests added (src/ui/admin.test.tsx).
 - Consequence: browser check of staff admin pages needs a live staff session/RPC; guest 403 path remains verified. Live adapter wiring needs Owner-approved RPC/policies (profiles own-row, no transaction_log/entitlements grant inserts).
 - Status: active
-## D-015 CSV export fixture conflict (OPEN - Owner decision needed)
-- Date: 2026-12-20 | Decided by: pending Owner | Approved by: Owner: no
+## D-015 CSV export fixture conflict (CLOSED - Owner chose A)
+- Date: 2026-12-20 | Decided by: lead | Approved by: Owner: yes (option A, 2026-12-20)
 - Context: `src/pages/admin/TransactionsPage.test.tsx:426` uses `entry({ id: 'tx-esc', item: 'a,b "c"\nline', amount: 5 })`. The shared `entry()` helper defaults `currency: 'RUB'`, but the expectation at :430 has an empty currency cell (`,5,,`). The export test at :364 passes `currency: 'RUB'` explicitly and expects `RUB`, so the two cannot both hold.
 - Options: **A (recommended)** add `currency: undefined` to the `tx-esc` fixture (likely intended omission in the test data); **B** expect `RUB` in the `tx-esc` CSV row. No legitimate CSV rule can distinguish the two rows by their data.
-- Decision: pending Owner A/B. No test edited; 1 red test remains.
+- Decision: **A** — added `currency: undefined` to the `tx-esc` fixture (`cfbf2ec`); no assertion changed.
+- Status: closed (2026-12-20); full suite green.
+
+## D-016 Lint gate without a new dependency (T-915)
+- Date: 2026-12-20 | Decided by: lead (autopilot C) | Approved by: Owner: pending
+- Context: T-915 asks for a lint script (ESLint or documented decision); adding ESLint would be a new dependency not in `plan.md`.
+- Decision: `npm run lint` = `tsc -b` (same strict TypeScript gate as `typecheck`); no linter dependency added. Production build sourcemaps off (`vite.config.ts` `sourcemap: false`). No secrets tracked; `.env*` ignored except `.env.example` (names only).
+- Open: SQL migration to revoke `profiles` DELETE / review staff read policies not edited (requires Owner OK to change Supabase RLS).
+- Status: active
