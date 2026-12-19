@@ -10,6 +10,10 @@ import type { UsersAdminApi } from '../../api/admin/usersAdmin'
 import type { GrantsAdminApi } from '../../api/admin/grantsAdmin'
 import type { PricingAdminApi } from '../../api/admin/pricingAdmin'
 import type { StatsAdminApi } from '../../api/admin/statsAdmin'
+import type { ContentAdminApi } from '../../api/admin/contentAdmin'
+import type { SpreadsAdminApi } from '../../api/admin/spreadsAdmin'
+import type { TogglesAdminApi } from '../../api/admin/togglesAdmin'
+import type { TransactionsAdminApi } from '../../api/admin/transactionsAdmin'
 
 const AdminHome = lazy(() => import('./AdminHome'))
 const RolesPage = lazy(() => import('../../pages/admin/RolesPage'))
@@ -17,6 +21,10 @@ const UsersPage = lazy(() => import('../../pages/admin/UsersPage'))
 const GrantPage = lazy(() => import('../../pages/admin/GrantPage'))
 const PricingPage = lazy(() => import('../../pages/admin/PricingPage'))
 const StatsPage = lazy(() => import('../../pages/admin/StatsPage'))
+const ContentPage = lazy(() => import('../../pages/admin/ContentPage'))
+const SpreadsAdminPage = lazy(() => import('../../pages/admin/SpreadsAdminPage'))
+const TogglesPage = lazy(() => import('../../pages/admin/TogglesPage'))
+const TransactionsPage = lazy(() => import('../../pages/admin/TransactionsPage'))
 
 export interface AdminApis {
   rolesAdmin?: RolesAdminApi
@@ -24,18 +32,16 @@ export interface AdminApis {
   grantsAdmin?: GrantsAdminApi
   pricingAdmin?: PricingAdminApi
   statsAdmin?: StatsAdminApi
+  contentAdmin?: ContentAdminApi
+  spreadsAdmin?: SpreadsAdminApi
+  togglesAdmin?: TogglesAdminApi
+  transactionsAdmin?: TransactionsAdminApi
 }
 
 export interface AdminSectionProps {
   roles?: RoleApi
   apis?: AdminApis
   currentUserId?: string
-}
-
-function AdminPlaceholder({ label }: { label: string }) {
-  const { lang } = useLang()
-  const t = strings[lang]
-  return <p data-testid="admin-placeholder">{`${label} — ${t.adminSoon}`}</p>
 }
 
 /** Lazy admin section: separate chunk, only fetched when a staff member opens /admin. */
@@ -81,12 +87,26 @@ export default function AdminSection({ roles, apis, currentUserId }: AdminSectio
             }
           />
           <Route path="users" element={<UsersPage api={apis?.usersAdmin} currentRole={role} />} />
-          <Route path="content" element={<AdminPlaceholder label={t.adminNavContent} />} />
+          <Route
+            path="content"
+            element={<ContentPage api={apis?.contentAdmin} currentRole={role} />}
+          />
+          <Route
+            path="spreads"
+            element={<SpreadsAdminPage api={apis?.spreadsAdmin} currentRole={role} />}
+          />
+          <Route
+            path="toggles"
+            element={<TogglesPage api={apis?.togglesAdmin} currentRole={role} />}
+          />
           <Route
             path="pricing"
             element={<PricingPage api={apis?.pricingAdmin} currentRole={role} />}
           />
-          <Route path="transactions" element={<AdminPlaceholder label={t.adminNavTransactions} />} />
+          <Route
+            path="transactions"
+            element={<TransactionsPage api={apis?.transactionsAdmin} currentRole={role} />}
+          />
           <Route path="stats" element={<StatsPage api={apis?.statsAdmin} currentRole={role} />} />
           <Route
             path="grant"

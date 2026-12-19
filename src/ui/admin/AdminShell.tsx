@@ -13,8 +13,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
     { to: '/admin/users', label: t.adminNavUsers },
     { to: '/admin/grant', label: t.adminGrantTitle },
     { to: '/admin/content', label: t.adminNavContent },
+    { to: '/admin/spreads', label: t.adminNavSpreads },
     { to: '/admin/pricing', label: t.adminNavPricing },
     { to: '/admin/transactions', label: t.adminNavTransactions },
+    { to: '/admin/toggles', label: t.adminNavFeatures },
     { to: '/admin/stats', label: t.adminNavStats },
   ]
   return (

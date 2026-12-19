@@ -172,6 +172,105 @@ export interface Strings {
   adminRolesErrSelf: string
   adminRolesErrInvalidRole: string
   adminRolesErrUserNotFound: string
+  adminNavSpreads: string
+  adminNavFeatures: string
+  adminContentTitle: string
+  adminContentUnavailable: string
+  adminContentLoading: string
+  adminContentError: string
+  adminContentEmpty: string
+  adminContentForbidden: string
+  adminContentBaseMeaning: string
+  adminContentSearch: string
+  adminContentCard: string
+  adminContentOrientation: string
+  adminContentLang: string
+  adminContentOverride: string
+  adminContentSave: string
+  adminContentSaving: string
+  adminContentSaved: string
+  adminContentNoMatch: string
+  adminContentErrEmpty: string
+  adminContentErrTooLong: string
+  adminContentErrInvalid: string
+  adminContentErrMalformed: string
+  adminContentErrSave: string
+  adminContentOverrideError: string
+  adminSpreadsTitle: string
+  adminSpreadsUnavailable: string
+  adminSpreadsLoading: string
+  adminSpreadsError: string
+  adminSpreadsEmpty: string
+  adminSpreadsForbidden: string
+  adminSpreadsStatusActive: string
+  adminSpreadsStatusHidden: string
+  adminSpreadsActivate: string
+  adminSpreadsDeactivate: string
+  adminSpreadsActivating: string
+  adminSpreadsDeactivating: string
+  adminSpreadsLabelSuffix: string
+  adminSpreadsSaveLabels: string
+  adminSpreadsSaving: string
+  adminSpreadsUpdated: string
+  adminSpreadsLabelsSaved: string
+  adminSpreadsErrForbidden: string
+  adminSpreadsErrUnknown: string
+  adminSpreadsErrInvalid: string
+  adminSpreadsErrEmptyLabel: string
+  adminSpreadsErrLongLabel: string
+  adminSpreadsErrSave: string
+  adminTransactionsTitle: string
+  adminTransactionsUnavailable: string
+  adminTransactionsLoading: string
+  adminTransactionsEmpty: string
+  adminTransactionsError: string
+  adminTransactionsErrForbidden: string
+  adminTransactionsTypeAll: string
+  adminTransactionsTypePurchase: string
+  adminTransactionsTypeGrant: string
+  adminTransactionsTypeStarsIssue: string
+  adminTransactionsTypeStarsAdjust: string
+  adminTransactionsTypeWeeklyClaim: string
+  adminTransactionsFilterType: string
+  adminTransactionsFilterUser: string
+  adminTransactionsApply: string
+  adminTransactionsReset: string
+  adminTransactionsPrev: string
+  adminTransactionsNext: string
+  adminTransactionsPageInfo: string
+  adminTransactionsTotal: string
+  adminTransactionsExport: string
+  adminTransactionsColType: string
+  adminTransactionsColUser: string
+  adminTransactionsColItem: string
+  adminTransactionsColAmount: string
+  adminTransactionsColCurrency: string
+  adminTransactionsColCreated: string
+  adminTogglesTitle: string
+  adminTogglesLoading: string
+  adminTogglesUnavailable: string
+  adminTogglesError: string
+  adminTogglesEmpty: string
+  adminTogglesStarsSpending: string
+  adminTogglesStarsSpendingHint: string
+  adminTogglesSubscriptionCharging: string
+  adminTogglesSubscriptionChargingHint: string
+  adminTogglesConsultant: string
+  adminTogglesConsultantHint: string
+  adminTogglesLanguageSwitcher: string
+  adminTogglesLanguageSwitcherHint: string
+  adminTogglesSave: string
+  adminTogglesSaving: string
+  adminTogglesSaved: string
+  adminTogglesForbidden: string
+  adminTogglesInvalid: string
+  adminTogglesSaveError: string
+  adminTogglesSwitcherSection: string
+  adminTogglesSwitcherMode: string
+  adminTogglesSwitcherMenu: string
+  adminTogglesSwitcherToggle: string
+  adminTogglesSwitcherCurrent: string
+  adminTogglesSwitcherForbidden: string
 }
 
 export const strings: Record<Lang, Strings> = {
@@ -347,6 +446,109 @@ export const strings: Record<Lang, Strings> = {
     adminRolesErrSelf: 'Нельзя менять собственную роль.',
     adminRolesErrInvalidRole: 'Недопустимая роль.',
     adminRolesErrUserNotFound: 'Пользователь не найден.',
+    adminNavSpreads: 'Расклады',
+    adminNavFeatures: 'Функции',
+    adminContentTitle: 'Управление контентом',
+    adminContentUnavailable: 'Сервис управления контентом недоступен: нет подключения к базе.',
+    adminContentLoading: 'Загрузка карт…',
+    adminContentError: 'Не удалось загрузить карты.',
+    adminContentEmpty: 'Карты не найдены.',
+    adminContentForbidden:
+      'Недостаточно прав: редактировать значения могут только владелец и администратор.',
+    adminContentBaseMeaning: 'Базовое значение',
+    adminContentSearch: 'Поиск карт',
+    adminContentCard: 'Карта',
+    adminContentOrientation: 'Позиция',
+    adminContentLang: 'Язык',
+    adminContentOverride: 'Новое значение',
+    adminContentSave: 'Сохранить',
+    adminContentSaving: 'Сохраняем…',
+    adminContentSaved: 'Значение сохранено.',
+    adminContentNoMatch: 'Ничего не найдено.',
+    adminContentErrEmpty: 'Значение не может быть пустым.',
+    adminContentErrTooLong: 'Слишком длинный текст: максимум 1000 символов.',
+    adminContentErrInvalid: 'Некорректные данные: проверьте карту, позицию и язык.',
+    adminContentErrMalformed: 'Повреждённые данные настроек контента.',
+    adminContentErrSave: 'Не удалось сохранить значение.',
+    adminContentOverrideError: 'Не удалось загрузить сохранённое значение.',
+    adminSpreadsTitle: 'Расклады и подписи цен',
+    adminSpreadsUnavailable: 'Сервис управления раскладами недоступен.',
+    adminSpreadsLoading: 'Загрузка раскладов…',
+    adminSpreadsError: 'Не удалось загрузить расклады.',
+    adminSpreadsEmpty: 'Расклады не найдены.',
+    adminSpreadsForbidden: 'Недостаточно прав для управления раскладами.',
+    adminSpreadsStatusActive: 'Активен',
+    adminSpreadsStatusHidden: 'Скрыт',
+    adminSpreadsActivate: 'Включить',
+    adminSpreadsDeactivate: 'Отключить',
+    adminSpreadsActivating: 'Включаем…',
+    adminSpreadsDeactivating: 'Отключаем…',
+    adminSpreadsLabelSuffix: 'Подпись цены',
+    adminSpreadsSaveLabels: 'Сохранить подписи',
+    adminSpreadsSaving: 'Сохраняем…',
+    adminSpreadsUpdated: 'Видимость расклада обновлена.',
+    adminSpreadsLabelsSaved: 'Подписи сохранены.',
+    adminSpreadsErrForbidden:
+      'Недостаточно прав: менять расклады могут только владелец и администратор.',
+    adminSpreadsErrUnknown: 'Неизвестный расклад.',
+    adminSpreadsErrInvalid: 'Некорректные данные.',
+    adminSpreadsErrEmptyLabel: 'Подпись не может быть пустой (не более 60 символов).',
+    adminSpreadsErrLongLabel: 'Подпись слишком длинная (максимум 60 символов).',
+    adminSpreadsErrSave: 'Не удалось сохранить изменения.',
+    adminTransactionsTitle: 'Транзакции',
+    adminTransactionsUnavailable: 'Журнал транзакций недоступен: нет подключения к базе.',
+    adminTransactionsLoading: 'Загрузка транзакций…',
+    adminTransactionsEmpty: 'Транзакций пока нет.',
+    adminTransactionsError: 'Не удалось загрузить транзакции.',
+    adminTransactionsErrForbidden: 'Недостаточно прав для просмотра транзакций.',
+    adminTransactionsTypeAll: 'Все типы',
+    adminTransactionsTypePurchase: 'Покупка',
+    adminTransactionsTypeGrant: 'Выдача расклада',
+    adminTransactionsTypeStarsIssue: 'Начисление звёзд',
+    adminTransactionsTypeStarsAdjust: 'Корректировка звёзд',
+    adminTransactionsTypeWeeklyClaim: 'Недельный расклад',
+    adminTransactionsFilterType: 'Тип',
+    adminTransactionsFilterUser: 'Пользователь',
+    adminTransactionsApply: 'Применить',
+    adminTransactionsReset: 'Сбросить',
+    adminTransactionsPrev: 'Назад',
+    adminTransactionsNext: 'Вперёд',
+    adminTransactionsPageInfo: 'Страница',
+    adminTransactionsTotal: 'Всего',
+    adminTransactionsExport: 'Экспорт CSV',
+    adminTransactionsColType: 'Тип',
+    adminTransactionsColUser: 'Пользователь',
+    adminTransactionsColItem: 'Объект',
+    adminTransactionsColAmount: 'Сумма',
+    adminTransactionsColCurrency: 'Валюта',
+    adminTransactionsColCreated: 'Дата',
+    adminTogglesTitle: 'Функции сервиса',
+    adminTogglesLoading: 'Загрузка настроек функций…',
+    adminTogglesUnavailable: 'Настройки функций недоступны: нет подключения к базе.',
+    adminTogglesError: 'Не удалось загрузить настройки функций.',
+    adminTogglesEmpty: 'Список функций пуст.',
+    adminTogglesStarsSpending: 'Трата звёзд',
+    adminTogglesStarsSpendingHint: 'Показывать трату звёзд в профиле (в разработке).',
+    adminTogglesSubscriptionCharging: 'Списание по подписке',
+    adminTogglesSubscriptionChargingHint: 'Списание оплаты подписки (в разработке, демо).',
+    adminTogglesConsultant: 'Таро-консультант',
+    adminTogglesConsultantHint: 'Вкладка «Таро-консультант» для пользователей.',
+    adminTogglesLanguageSwitcher: 'Переключатель языка',
+    adminTogglesLanguageSwitcherHint: 'Показывать переключатель языка RU/EN.',
+    adminTogglesSave: 'Сохранить',
+    adminTogglesSaving: 'Сохраняем…',
+    adminTogglesSaved: 'Настройки функций сохранены.',
+    adminTogglesForbidden:
+      'Недостаточно прав: менять функции могут только владелец и администратор.',
+    adminTogglesInvalid: 'Проверьте настройки функций: неизвестная функция или неверное значение.',
+    adminTogglesSaveError: 'Не удалось сохранить настройки функций.',
+    adminTogglesSwitcherSection: 'Настройки переключателя языка',
+    adminTogglesSwitcherMode: 'Режим переключателя языка',
+    adminTogglesSwitcherMenu: 'Меню',
+    adminTogglesSwitcherToggle: 'Переключатель',
+    adminTogglesSwitcherCurrent: 'Текущий режим',
+    adminTogglesSwitcherForbidden:
+      'Менять режим переключателя могут только владелец и администратор.',
   },
   en: {
     appTitle: 'Tarolog',
@@ -520,5 +722,104 @@ export const strings: Record<Lang, Strings> = {
     adminRolesErrSelf: 'You cannot change your own role.',
     adminRolesErrInvalidRole: 'Invalid role.',
     adminRolesErrUserNotFound: 'User not found.',
+    adminNavSpreads: 'Spreads',
+    adminNavFeatures: 'Features',
+    adminContentTitle: 'Content management',
+    adminContentUnavailable: 'Content management service is unavailable: no database connection.',
+    adminContentLoading: 'Loading cards…',
+    adminContentError: 'Could not load cards.',
+    adminContentEmpty: 'No cards found.',
+    adminContentForbidden: 'Not enough permissions: only the owner and admin can edit meanings.',
+    adminContentBaseMeaning: 'Base meaning',
+    adminContentSearch: 'Search cards',
+    adminContentCard: 'Card',
+    adminContentOrientation: 'Orientation',
+    adminContentLang: 'Language',
+    adminContentOverride: 'Override meaning',
+    adminContentSave: 'Save',
+    adminContentSaving: 'Saving…',
+    adminContentSaved: 'Meaning saved.',
+    adminContentNoMatch: 'Nothing found.',
+    adminContentErrEmpty: 'Meaning cannot be empty.',
+    adminContentErrTooLong: 'Text is too long: maximum 1000 characters.',
+    adminContentErrInvalid: 'Invalid data: check the card, orientation and language.',
+    adminContentErrMalformed: 'Stored content settings are corrupted.',
+    adminContentErrSave: 'Could not save the meaning.',
+    adminContentOverrideError: 'Could not load the saved meaning.',
+    adminSpreadsTitle: 'Spreads & price labels',
+    adminSpreadsUnavailable: 'Spread management service is unavailable.',
+    adminSpreadsLoading: 'Loading spreads…',
+    adminSpreadsError: 'Could not load spreads.',
+    adminSpreadsEmpty: 'No spreads found.',
+    adminSpreadsForbidden: 'Not enough permissions to manage spreads.',
+    adminSpreadsStatusActive: 'Active',
+    adminSpreadsStatusHidden: 'Hidden',
+    adminSpreadsActivate: 'Activate',
+    adminSpreadsDeactivate: 'Deactivate',
+    adminSpreadsActivating: 'Activating…',
+    adminSpreadsDeactivating: 'Deactivating…',
+    adminSpreadsLabelSuffix: 'Price label',
+    adminSpreadsSaveLabels: 'Save labels',
+    adminSpreadsSaving: 'Saving…',
+    adminSpreadsUpdated: 'Spread visibility updated.',
+    adminSpreadsLabelsSaved: 'Labels saved.',
+    adminSpreadsErrForbidden: 'Not enough permissions: only the owner and admin can change spreads.',
+    adminSpreadsErrUnknown: 'Unknown spread.',
+    adminSpreadsErrInvalid: 'Invalid data.',
+    adminSpreadsErrEmptyLabel: 'Label cannot be empty (maximum 60 characters).',
+    adminSpreadsErrLongLabel: 'Label is too long (maximum 60 characters).',
+    adminSpreadsErrSave: 'Could not save changes.',
+    adminTransactionsTitle: 'Transactions',
+    adminTransactionsUnavailable: 'Transaction log is unavailable: no database connection.',
+    adminTransactionsLoading: 'Loading transactions…',
+    adminTransactionsEmpty: 'No transactions yet.',
+    adminTransactionsError: 'Could not load transactions.',
+    adminTransactionsErrForbidden: 'Not enough permissions to view transactions.',
+    adminTransactionsTypeAll: 'All types',
+    adminTransactionsTypePurchase: 'Purchase',
+    adminTransactionsTypeGrant: 'Spread grant',
+    adminTransactionsTypeStarsIssue: 'Stars issue',
+    adminTransactionsTypeStarsAdjust: 'Stars adjust',
+    adminTransactionsTypeWeeklyClaim: 'Weekly spread',
+    adminTransactionsFilterType: 'Type',
+    adminTransactionsFilterUser: 'User',
+    adminTransactionsApply: 'Apply',
+    adminTransactionsReset: 'Reset',
+    adminTransactionsPrev: 'Previous',
+    adminTransactionsNext: 'Next',
+    adminTransactionsPageInfo: 'Page',
+    adminTransactionsTotal: 'Total',
+    adminTransactionsExport: 'Export CSV',
+    adminTransactionsColType: 'Type',
+    adminTransactionsColUser: 'User',
+    adminTransactionsColItem: 'Item',
+    adminTransactionsColAmount: 'Amount',
+    adminTransactionsColCurrency: 'Currency',
+    adminTransactionsColCreated: 'Created',
+    adminTogglesTitle: 'Feature toggles',
+    adminTogglesLoading: 'Loading feature settings…',
+    adminTogglesUnavailable: 'Feature settings are unavailable: no database connection.',
+    adminTogglesError: 'Could not load feature settings.',
+    adminTogglesEmpty: 'No features configured.',
+    adminTogglesStarsSpending: 'Stars spending',
+    adminTogglesStarsSpendingHint: 'Show stars spending in the profile (in development).',
+    adminTogglesSubscriptionCharging: 'Subscription charging',
+    adminTogglesSubscriptionChargingHint: 'Subscription payment charging (in development, demo).',
+    adminTogglesConsultant: 'Tarot Consultant',
+    adminTogglesConsultantHint: 'The Tarot Consultant tab for users.',
+    adminTogglesLanguageSwitcher: 'Language switcher',
+    adminTogglesLanguageSwitcherHint: 'Show the RU/EN language switcher.',
+    adminTogglesSave: 'Save',
+    adminTogglesSaving: 'Saving…',
+    adminTogglesSaved: 'Feature settings saved.',
+    adminTogglesForbidden: 'Not enough permissions: only the owner and admin can change features.',
+    adminTogglesInvalid: 'Check the feature settings: unknown feature or invalid value.',
+    adminTogglesSaveError: 'Could not save feature settings.',
+    adminTogglesSwitcherSection: 'Language switcher settings',
+    adminTogglesSwitcherMode: 'Language switcher mode',
+    adminTogglesSwitcherMenu: 'Menu',
+    adminTogglesSwitcherToggle: 'Toggle',
+    adminTogglesSwitcherCurrent: 'Current mode',
+    adminTogglesSwitcherForbidden: 'Only the owner and admin can change the switcher mode.',
   },
 }

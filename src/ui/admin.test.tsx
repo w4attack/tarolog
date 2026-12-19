@@ -132,3 +132,35 @@ describe('wired admin pages (W2)', () => {
     },
   )
 })
+
+describe('wired admin pages (W3)', () => {
+  it.each([
+    ['/admin/content', 'content-page'],
+    ['/admin/spreads', 'spreads-admin-page'],
+    ['/admin/toggles', 'toggles-page'],
+    ['/admin/transactions', 'transactions-page'],
+  ])('renders the %s page for staff', async (path, testId) => {
+    renderAt(path, adminApi)
+    expect(await screen.findByTestId(testId)).toBeTruthy()
+  })
+
+  it('shows spreads and features links in the admin nav', async () => {
+    renderAt('/admin', ownerApi)
+    expect(await screen.findByTestId('admin-nav')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Расклады' }).getAttribute('href')).toBe(
+      '/admin/spreads',
+    )
+    expect(screen.getByRole('link', { name: 'Функции' }).getAttribute('href')).toBe(
+      '/admin/toggles',
+    )
+  })
+
+  it.each(['/admin/content', '/admin/spreads', '/admin/toggles', '/admin/transactions'])(
+    'blocks a guest from %s with 403',
+    async (path) => {
+      renderAt(path, guestApi)
+      expect(await screen.findByText('Доступ запрещён')).toBeTruthy()
+      expect(screen.queryByTestId(/-(page)$/)).toBeNull()
+    },
+  )
+})
