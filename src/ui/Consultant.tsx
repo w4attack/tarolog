@@ -5,6 +5,7 @@ import { formatCardCount } from '../i18n/format'
 import { useLang } from '../i18n/lang'
 import { strings } from '../i18n/strings'
 import type { HistoryApi } from '../api/history'
+import type { ContentOverrides } from '../api/admin/contentAdmin'
 import { ReadingView } from './ReadingView'
 import './reading.css'
 
@@ -42,9 +43,15 @@ interface ConsultantProps {
   history?: HistoryApi
   signedIn?: boolean
   drawFn?: DrawFn
+  overrides?: ContentOverrides | null
 }
 
-export function Consultant({ history, signedIn = false, drawFn = defaultDrawFn }: ConsultantProps) {
+export function Consultant({
+  history,
+  signedIn = false,
+  drawFn = defaultDrawFn,
+  overrides,
+}: ConsultantProps) {
   const { lang } = useLang()
   const t = strings[lang]
   const [question, setQuestion] = useState('')
@@ -56,7 +63,7 @@ export function Consultant({ history, signedIn = false, drawFn = defaultDrawFn }
   const [prompted, setPrompted] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const reading = draw ? buildReading(draw, lang) : null
+  const reading = draw ? buildReading(draw, lang, { overrides }) : null
 
   function handleDraw() {
     setDraw(drawFn(cardCount))

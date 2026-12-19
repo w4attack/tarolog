@@ -6,6 +6,7 @@ import { loadCatalog, type CatalogSource } from '../catalog/data'
 import type { PurchaseApi } from '../api/purchase'
 import type { WeeklyApi } from '../api/weekly'
 import type { FavoritesApi } from '../api/favorites'
+import type { ContentOverrides } from '../api/admin/contentAdmin'
 
 export function SpreadDetailPage({
   source,
@@ -13,12 +14,14 @@ export function SpreadDetailPage({
   purchase,
   weekly,
   favorites,
+  overrides,
 }: {
   source?: CatalogSource
   signedIn?: boolean
   purchase?: PurchaseApi
   weekly?: WeeklyApi
   favorites?: FavoritesApi
+  overrides?: ContentOverrides | null
 }) {
   const { key } = useParams()
   const { lang } = useLang()
@@ -32,6 +35,7 @@ export function SpreadDetailPage({
       purchase={purchase}
       weekly={weekly}
       favorites={favorites}
+      overrides={overrides}
     />
   )
 }

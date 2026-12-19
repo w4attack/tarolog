@@ -2,6 +2,10 @@ import type { Card } from '../content/deck'
 import { getCard } from '../content/deck'
 import { getMeaning } from '../content/meanings'
 import { getSpread, type SpreadPosition } from '../content/spreads'
+import {
+  applyMeaningOverrides,
+  type ContentOverrides,
+} from '../api/admin/contentAdmin'
 import type { Orientation, SpreadDraw } from './draw'
 
 export type Lang = 'ru' | 'en'
@@ -29,9 +33,18 @@ function pick<T>(lang: Lang, ru: T, en: T): T {
   return lang === 'en' ? en : ru
 }
 
-function buildEntry(spreadPos: SpreadPosition, card: Card, orientation: Orientation, lang: Lang): ReadingEntry {
-  const meaning = getMeaning(card.key)
-  if (!meaning) throw new Error(`Missing meaning for card: ${card.key}`)
+function buildEntry(
+  spreadPos: SpreadPosition,
+  card: Card,
+  orientation: Orientation,
+  lang: Lang,
+  overrides?: ContentOverrides | null,
+): ReadingEntry {
+  const baseMeaning = getMeaning(card.key)
+  if (!baseMeaning) throw new Error(`Missing meaning for card: ${card.key}`)
+  const meaning = overrides
+    ? applyMeaningOverrides(card.key, baseMeaning, overrides)
+    : baseMeaning
   return {
     index: spreadPos.index,
     positionIndex: spreadPos.index,
@@ -51,7 +64,12 @@ function buildEntry(spreadPos: SpreadPosition, card: Card, orientation: Orientat
  * Combine a draw into a structured reading: every position keeps its own
  * card, orientation and texts — positions are never mixed.
  */
-export function buildReading(draw: SpreadDraw, lang: Lang): Reading {
+export function buildReading(
+  draw: SpreadDraw,
+  lang: Lang,
+  options?: { overrides?: ContentOverrides | null },
+): Reading {
+  const overrides = options?.overrides
   const spread = getSpread(draw.spreadKey)
   if (!spread) throw new Error(`Unknown spread: ${draw.spreadKey}`)
   if (draw.cards.length !== spread.positions.length) {
@@ -61,7 +79,7 @@ export function buildReading(draw: SpreadDraw, lang: Lang): Reading {
   const entries = draw.cards.map((drawn, i) => {
     const card = getCard(drawn.cardKey)
     if (!card) throw new Error(`Unknown card in draw: ${drawn.cardKey}`)
-    return buildEntry(spread.positions[i], card, drawn.orientation, lang)
+    return buildEntry(spread.positions[i], card, drawn.orientation, lang, overrides)
   })
 
   return {

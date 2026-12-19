@@ -1,6 +1,6 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import { HashRouter, Link, Route, Routes } from 'react-router-dom'
-import { LangProvider, useLang } from './i18n/lang'
+import { LangProvider, useLang, type Lang } from './i18n/lang'
 import { strings } from './i18n/strings'
 import { CatalogPage } from './pages/CatalogPage'
 import { SpreadDetailPage } from './pages/SpreadDetailPage'
@@ -14,7 +14,8 @@ import { ThemeToggle } from './ui/ThemeToggle'
 import { ThemeProvider } from './theme/ThemeProvider'
 import type { ThemeApi } from './api/theme'
 import { StaffGuard } from './ui/StaffGuard'
-import type { CatalogSource } from './catalog/data'
+import { loadCatalog, type CatalogSource } from './catalog/data'
+import type { ContentOverrides } from './api/admin/contentAdmin'
 import type { HistoryApi } from './api/history'
 import type { PurchaseApi } from './api/purchase'
 import type { WeeklyApi } from './api/weekly'
@@ -102,6 +103,8 @@ interface AppRoutesProps {
   theme?: ThemeApi
   roles?: RoleApi
   features?: Partial<FeatureToggles>
+  overrides?: ContentOverrides | null
+  inactiveSpreads?: readonly string[]
   signedIn?: boolean
   spendEnabled?: boolean
   drawFn?: (cardCount: number) => SpreadDraw
@@ -117,6 +120,8 @@ export function AppRoutes({
   theme,
   roles,
   features,
+  overrides,
+  inactiveSpreads,
   signedIn = false,
   spendEnabled = false,
   drawFn,
@@ -125,36 +130,57 @@ export function AppRoutes({
   const t = strings[lang]
   const consultantOn = isFeatureEnabled(features, 'consultant')
   const starsSpendingOn = isFeatureEnabled(features, 'stars_spending')
+  const inactiveKey = (inactiveSpreads ?? []).join('\u0000')
+  const effectiveSource = useMemo<CatalogSource | undefined>(() => {
+    if (!inactiveKey) return source
+    const inactive = new Set(inactiveKey.split('\u0000'))
+    const base = source ?? loadCatalog
+    return (catalogLang: Lang) =>
+      base(catalogLang).filter((spread) => !inactive.has(spread.key))
+  }, [source, inactiveKey])
   return (
     <ThemeProvider api={theme} signedIn={signedIn}>
     <>
       <Header features={features} />
       <main style={{ padding: '1rem', maxWidth: 720, margin: '0 auto' }}>
         <Routes>
-          <Route path="/" element={<CatalogPage source={source} />} />
+          <Route path="/" element={<CatalogPage source={effectiveSource} />} />
           <Route
             path="/spread/:key"
             element={
               <SpreadDetailPage
-                source={source}
+                source={effectiveSource}
                 signedIn={signedIn}
                 purchase={purchase}
                 weekly={weekly}
                 favorites={favorites}
+                overrides={overrides}
               />
             }
           />
           <Route path="/history" element={<HistoryListPage history={history} signedIn={signedIn} />} />
           <Route
             path="/history/:id"
-            element={<HistoryReadingPage history={history} signedIn={signedIn} favorites={favorites} />}
+            element={
+              <HistoryReadingPage
+                history={history}
+                signedIn={signedIn}
+                favorites={favorites}
+                overrides={overrides}
+              />
+            }
           />
           <Route path="/favorites" element={<FavoritesPage favorites={favorites} signedIn={signedIn} />} />
           <Route
             path="/consultant"
             element={
               consultantOn ? (
-                <ConsultantPage history={history} signedIn={signedIn} drawFn={drawFn} />
+                <ConsultantPage
+                  history={history}
+                  signedIn={signedIn}
+                  drawFn={drawFn}
+                  overrides={overrides}
+                />
               ) : (
                 <DisabledFeature title={t.consultantTitle} testId="feature-disabled-consultant" />
               )

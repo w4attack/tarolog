@@ -4,6 +4,7 @@ import { getSpread } from '../content/spreads'
 import { buildReading } from '../engine/reading'
 import type { HistoryApi, HistoryRow } from '../api/history'
 import type { FavoritesApi } from '../api/favorites'
+import type { ContentOverrides } from '../api/admin/contentAdmin'
 import { useLang, type Lang } from '../i18n/lang'
 import { strings } from '../i18n/strings'
 import { NotFound } from '../ui/NotFound'
@@ -146,10 +147,12 @@ export function HistoryReadingPage({
   history,
   signedIn = false,
   favorites,
+  overrides,
 }: {
   history?: HistoryApi
   signedIn?: boolean
   favorites?: FavoritesApi
+  overrides?: ContentOverrides | null
 }) {
   const { id } = useParams()
   const { lang } = useLang()
@@ -217,7 +220,7 @@ export function HistoryReadingPage({
   let reading: ReturnType<typeof buildReading> | null = null
   if (spread) {
     try {
-      reading = buildReading({ spreadKey: row.spreadKey, cards: row.cards }, lang)
+      reading = buildReading({ spreadKey: row.spreadKey, cards: row.cards }, lang, { overrides })
     } catch {
       reading = null
     }
