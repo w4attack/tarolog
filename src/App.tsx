@@ -14,6 +14,7 @@ import { ThemeProvider } from './theme/ThemeProvider'
 import { Header, ConsultantBubble } from './ui/Header'
 import type { ThemeApi } from './api/theme'
 import { StaffGuard } from './ui/StaffGuard'
+import type { AdminApis } from './ui/admin/AdminSection'
 import type { AuthService, AuthStatus } from './api/auth'
 import { loadCatalog, type CatalogSource } from './catalog/data'
 import type { ContentOverrides } from './api/admin/contentAdmin'
@@ -62,6 +63,8 @@ interface AppRoutesProps {
   spendEnabled?: boolean
   drawFn?: (cardCount: number) => SpreadDraw
   auth?: AuthService
+  adminApis?: AdminApis
+  currentUserId?: string
 }
 
 export function AppRoutes({
@@ -81,6 +84,8 @@ export function AppRoutes({
   spendEnabled = false,
   drawFn,
   auth,
+  adminApis,
+  currentUserId,
 }: AppRoutesProps = {}) {
   const { lang } = useLang()
   const t = strings[lang]
@@ -179,7 +184,7 @@ export function AppRoutes({
             element={
               <StaffGuard roles={roles}>
                 <Suspense fallback={<p data-testid="admin-chunk-loading">{t.adminLoading}</p>}>
-                  <AdminSection roles={roles} />
+                  <AdminSection roles={roles} apis={adminApis} currentUserId={currentUserId} />
                 </Suspense>
               </StaffGuard>
             }
@@ -193,19 +198,15 @@ export function AppRoutes({
   )
 }
 
-function App({
-  language,
-  signedIn = false,
-  auth,
-}: {
+interface AppProps extends AppRoutesProps {
   language?: LanguageApi
-  signedIn?: boolean
-  auth?: AuthService
-} = {}) {
+}
+
+function App({ language, signedIn = false, ...routeProps }: AppProps = {}) {
   return (
     <LangProvider api={language} signedIn={signedIn}>
       <HashRouter>
-        <AppRoutes signedIn={signedIn} auth={auth} />
+        <AppRoutes {...routeProps} signedIn={signedIn} />
       </HashRouter>
     </LangProvider>
   )
