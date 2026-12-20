@@ -60,3 +60,27 @@ button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+@media (max-width: 600px) {
+  header {
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+
+  header nav {
+    gap: 0.25rem 0.75rem;
+  }
+
+  header nav a,
+  header nav button,
+  main button,
+  [data-testid='catalog'] a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  [data-testid='catalog'] li + li {
+    margin-top: 0.25rem;
+  }
+}
