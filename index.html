@@ -9,6 +9,14 @@
     <meta name="color-scheme" content="dark light" />
     <script>
       (function () {
+        var lang = 'ru';
+        try {
+          var storedLang = localStorage.getItem('tarolog.lang');
+          if (storedLang === 'ru' || storedLang === 'en') lang = storedLang;
+        } catch (e) {
+          lang = 'ru';
+        }
+        document.documentElement.lang = lang;
         var theme = 'light';
         try {
           var stored = localStorage.getItem('tarolog.theme');

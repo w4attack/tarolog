@@ -16,6 +16,7 @@ import type { ThemeApi } from './api/theme'
 import { StaffGuard } from './ui/StaffGuard'
 import { loadCatalog, type CatalogSource } from './catalog/data'
 import type { ContentOverrides } from './api/admin/contentAdmin'
+import type { LanguageApi } from './api/language'
 import type { HistoryApi } from './api/history'
 import type { PurchaseApi } from './api/purchase'
 import type { WeeklyApi } from './api/weekly'
@@ -214,11 +215,17 @@ export function AppRoutes({
   )
 }
 
-function App() {
+function App({
+  language,
+  signedIn = false,
+}: {
+  language?: LanguageApi
+  signedIn?: boolean
+} = {}) {
   return (
-    <LangProvider>
+    <LangProvider api={language} signedIn={signedIn}>
       <HashRouter>
-        <AppRoutes />
+        <AppRoutes signedIn={signedIn} />
       </HashRouter>
     </LangProvider>
   )

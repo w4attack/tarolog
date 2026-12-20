@@ -1,4 +1,4 @@
-import type { Lang } from './lang'
+import { DEFAULT_LANG, type Lang } from './lang'
 
 export interface Strings {
   appTitle: string
@@ -278,7 +278,7 @@ export interface Strings {
   adminTogglesSwitcherForbidden: string
 }
 
-export const strings: Record<Lang, Strings> = {
+const catalogs: Record<Lang, Strings> = {
   ru: {
     appTitle: 'Таролог',
     catalogTitle: 'Каталог раскладов',
@@ -837,4 +837,27 @@ export const strings: Record<Lang, Strings> = {
     adminTogglesSwitcherCurrent: 'Current mode',
     adminTogglesSwitcherForbidden: 'Only the owner and admin can change the switcher mode.',
   },
+}
+
+/**
+ * Resolve a catalog for `lang` with the default language (RU) as the fallback:
+ * a missing or blank translation is never shown as an empty string (FR-19 edge).
+ */
+export function resolveStrings(
+  lang: Lang,
+  source: Partial<Record<Lang, Partial<Strings>>> = catalogs,
+): Strings {
+  const fallback = (source[DEFAULT_LANG] ?? {}) as Partial<Strings>
+  const preferred = (source[lang] ?? {}) as Partial<Strings>
+  const result = { ...fallback } as Strings
+  for (const key of Object.keys(fallback) as (keyof Strings)[]) {
+    const value = preferred[key]
+    if (typeof value === 'string' && value.trim() !== '') result[key] = value
+  }
+  return result
+}
+
+export const strings: Record<Lang, Strings> = {
+  ru: resolveStrings('ru', catalogs),
+  en: resolveStrings('en', catalogs),
 }
