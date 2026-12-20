@@ -22,6 +22,7 @@ import type { PurchaseApi } from './api/purchase'
 import type { WeeklyApi } from './api/weekly'
 import type { FavoritesApi } from './api/favorites'
 import type { StarsApi } from './api/stars'
+import type { ProfileApi } from './api/profile'
 import type { SpreadDraw } from './engine/draw'
 import type { RoleApi } from './api/roles'
 import {
@@ -101,6 +102,7 @@ interface AppRoutesProps {
   weekly?: WeeklyApi
   favorites?: FavoritesApi
   stars?: StarsApi
+  profile?: ProfileApi
   theme?: ThemeApi
   roles?: RoleApi
   features?: Partial<FeatureToggles>
@@ -118,6 +120,7 @@ export function AppRoutes({
   weekly,
   favorites,
   stars,
+  profile,
   theme,
   roles,
   features,
@@ -152,6 +155,7 @@ export function AppRoutes({
               <SpreadDetailPage
                 source={effectiveSource}
                 signedIn={signedIn}
+                history={history}
                 purchase={purchase}
                 weekly={weekly}
                 favorites={favorites}
@@ -192,6 +196,7 @@ export function AppRoutes({
             element={
               <ProfilePage
                 stars={stars}
+                profile={profile}
                 signedIn={signedIn}
                 spendEnabled={spendEnabled || starsSpendingOn}
               />

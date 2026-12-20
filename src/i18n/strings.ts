@@ -43,6 +43,15 @@ export interface Strings {
   starsEmpty: string
   starsSignIn: string
   starsError: string
+  profileDisplayName: string
+  profileNamePlaceholder: string
+  profileSaveName: string
+  profileSaved: string
+  profileNameTooLong: string
+  profileLanguage: string
+  profileTheme: string
+  profileHistoryLink: string
+  profileFavoritesLink: string
   langSwitchAria: string
   consultantTitle: string
   consultantQuestionLabel: string
@@ -323,6 +332,15 @@ const catalogs: Record<Lang, Strings> = {
     starsEmpty: 'Движений пока нет.',
     starsSignIn: 'Войдите, чтобы увидеть профиль.',
     starsError: 'Не удалось загрузить звёзды.',
+    profileDisplayName: 'Отображаемое имя',
+    profileNamePlaceholder: 'Не указано',
+    profileSaveName: 'Сохранить имя',
+    profileSaved: 'Профиль сохранён.',
+    profileNameTooLong: 'Имя слишком длинное (максимум 80 символов).',
+    profileLanguage: 'Язык',
+    profileTheme: 'Тема',
+    profileHistoryLink: 'История раскладов',
+    profileFavoritesLink: 'Избранное',
     langSwitchAria: 'Сменить язык',
     consultantTitle: 'Консультант',
     consultantQuestionLabel: 'Ваш вопрос',
@@ -605,6 +623,15 @@ const catalogs: Record<Lang, Strings> = {
     starsEmpty: 'No entries yet.',
     starsSignIn: 'Sign in to see your profile.',
     starsError: 'Could not load stars.',
+    profileDisplayName: 'Display name',
+    profileNamePlaceholder: 'Not set',
+    profileSaveName: 'Save name',
+    profileSaved: 'Profile saved.',
+    profileNameTooLong: 'Name is too long (max 80 characters).',
+    profileLanguage: 'Language',
+    profileTheme: 'Theme',
+    profileHistoryLink: 'Reading history',
+    profileFavoritesLink: 'Favorites',
     langSwitchAria: 'Change language',
     consultantTitle: 'Consultant',
     consultantQuestionLabel: 'Your question',

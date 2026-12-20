@@ -6,11 +6,13 @@ import { loadCatalog, type CatalogSource } from '../catalog/data'
 import type { PurchaseApi } from '../api/purchase'
 import type { WeeklyApi } from '../api/weekly'
 import type { FavoritesApi } from '../api/favorites'
+import type { HistoryApi } from '../api/history'
 import type { ContentOverrides } from '../api/admin/contentAdmin'
 
 export function SpreadDetailPage({
   source,
   signedIn = false,
+  history,
   purchase,
   weekly,
   favorites,
@@ -18,6 +20,7 @@ export function SpreadDetailPage({
 }: {
   source?: CatalogSource
   signedIn?: boolean
+  history?: HistoryApi
   purchase?: PurchaseApi
   weekly?: WeeklyApi
   favorites?: FavoritesApi
@@ -32,6 +35,7 @@ export function SpreadDetailPage({
     <SpreadDetail
       spread={spread}
       signedIn={signedIn}
+      history={history}
       purchase={purchase}
       weekly={weekly}
       favorites={favorites}

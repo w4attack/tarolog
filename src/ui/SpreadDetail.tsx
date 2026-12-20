@@ -10,10 +10,12 @@ import type { PurchaseApi } from '../api/purchase'
 import type { WeeklyApi, WeeklyState } from '../api/weekly'
 import type { FavoritesApi } from '../api/favorites'
 import type { ContentOverrides } from '../api/admin/contentAdmin'
+import type { HistoryApi } from '../api/history'
 
 interface SpreadDetailProps {
   spread: CatalogSpread
   signedIn?: boolean
+  history?: HistoryApi
   purchase?: PurchaseApi
   weekly?: WeeklyApi
   favorites?: FavoritesApi
@@ -23,6 +25,7 @@ interface SpreadDetailProps {
 export function SpreadDetail({
   spread,
   signedIn = false,
+  history,
   purchase,
   weekly,
   favorites,
@@ -179,7 +182,7 @@ export function SpreadDetail({
 
   let gate: ReactNode
   if (!paid) {
-    gate = <ReadingFlow spreadKey={spread.key} overrides={overrides} />
+    gate = <ReadingFlow spreadKey={spread.key} signedIn={signedIn} history={history} overrides={overrides} />
   } else if (!canBuy) {
     gate = <p data-testid="purchase-signin">{t.purchaseSignIn}</p>
   } else if (checking) {
@@ -223,7 +226,7 @@ export function SpreadDetail({
     gate = (
       <>
         {unlockedNow && <p>{weeklyState?.status === 'claimed' && !entitled ? t.weeklyUsed : t.purchaseConfirm}</p>}
-          <ReadingFlow spreadKey={spread.key} overrides={overrides} />
+          <ReadingFlow spreadKey={spread.key} signedIn={signedIn} history={history} overrides={overrides} />
       </>
     )
   }
