@@ -37,6 +37,7 @@ export function createSupabaseHistoryDb(client: SupabaseClient, userId: string):
       const { data, error } = await client
         .from('readings')
         .select('id, spread_key, lang, created_at, reading_cards(position_index, card_key, orientation)')
+        .eq('user_id', userId)
         .order('created_at', { ascending: false })
       if (error) return { rows: [], error: error.message }
       const rows: HistoryRow[] = ((data as RawReading[] | null) ?? []).map((raw) => ({

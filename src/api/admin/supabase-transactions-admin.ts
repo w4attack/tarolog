@@ -1,6 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import {
-  isTransactionType,
   type NormalizedTransactionQuery,
   type TransactionLogRow,
   type TransactionsAdminDb,
@@ -51,7 +50,7 @@ function mapRow(raw: RawTransaction): TransactionLogRow {
   return {
     id: String(raw.id),
     userId: raw.user_id == null ? null : String(raw.user_id),
-    type: (isTransactionType(rawType) ? rawType : rawType) as TransactionLogRow['type'],
+    type: rawType as TransactionLogRow['type'],
     subject: raw.subject == null ? '' : String(raw.subject),
     amount: mapAmount(raw.amount),
     currency:

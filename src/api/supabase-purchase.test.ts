@@ -29,7 +29,8 @@ function makeClient(handlers: Handlers) {
   const orderSelect = vi.fn().mockReturnValue({ eq: findEq })
 
   const entSelectSingle = vi.fn().mockResolvedValue(handlers.selectEntitlement ?? { data: null, error: null })
-  const entSelectEq = vi.fn().mockReturnValue({ maybeSingle: entSelectSingle })
+  const entSelectEqUser = vi.fn().mockReturnValue({ maybeSingle: entSelectSingle })
+  const entSelectEq = vi.fn().mockReturnValue({ eq: entSelectEqUser })
   const entSelect = vi.fn().mockReturnValue({ eq: entSelectEq })
   const entInsertSingle = vi.fn().mockResolvedValue(handlers.insertEntitlement ?? { data: null, error: null })
   const entInsertSelect = vi.fn().mockReturnValue({ maybeSingle: entInsertSingle })
@@ -50,6 +51,7 @@ function makeClient(handlers: Handlers) {
     findEq,
     findSingle,
     entSelectEq,
+    entSelectEqUser,
     entSelectSingle,
     entInsert,
     entInsertSelect,
@@ -129,6 +131,7 @@ describe('supabase purchase adapter (T-033)', () => {
     expect(await db.hasEntitlement('celtic-cross')).toBe(true)
     expect(m.from).toHaveBeenCalledWith('entitlements')
     expect(m.entSelectEq).toHaveBeenCalledWith('spread_key', 'celtic-cross')
+    expect(m.entSelectEqUser).toHaveBeenCalledWith('user_id', 'u1')
 
     const empty = makeClient({ selectEntitlement: { data: null, error: null } })
     const db2 = createSupabasePurchaseDb(empty.client, 'u1')

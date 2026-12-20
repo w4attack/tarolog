@@ -12,9 +12,9 @@ function makeClient(handlers: {
   const readingSelect = vi.fn().mockReturnValue({ single })
   const readingInsert = vi.fn().mockReturnValue({ select: readingSelect })
   const cardsInsert = vi.fn().mockResolvedValue(handlers.insertCards ?? { error: null })
-  const listSelect = vi.fn().mockReturnValue({
-    order: vi.fn().mockResolvedValue(handlers.select ?? { data: [], error: null }),
-  })
+  const listOrder = vi.fn().mockResolvedValue(handlers.select ?? { data: [], error: null })
+  const listEq = vi.fn().mockReturnValue({ order: listOrder })
+  const listSelect = vi.fn().mockReturnValue({ eq: listEq })
   const del = vi.fn().mockResolvedValue(handlers.delete ?? { error: null })
 
   const from = vi.fn((table: string) => {
@@ -23,7 +23,7 @@ function makeClient(handlers: {
     throw new Error(`unexpected table: ${table}`)
   })
   const client = { from } as unknown as SupabaseClient
-  return { client, from, readingInsert, readingSelect, cardsInsert, listSelect, del, single }
+  return { client, from, readingInsert, readingSelect, cardsInsert, listSelect, listEq, listOrder, del, single }
 }
 
 describe('supabase history adapter (T-032)', () => {
@@ -84,6 +84,8 @@ describe('supabase history adapter (T-032)', () => {
     })
     const db = createSupabaseHistoryDb(m.client, 'u1')
     const result = await db.selectReadings()
+    expect(m.listEq).toHaveBeenCalledWith('user_id', 'u1')
+    expect(m.listOrder).toHaveBeenCalledWith('created_at', { ascending: false })
     expect(result.error).toBeUndefined()
     expect(result.rows).toHaveLength(1)
     expect(result.rows[0].spreadKey).toBe('three-card')

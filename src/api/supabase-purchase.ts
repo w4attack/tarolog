@@ -57,6 +57,7 @@ export function createSupabasePurchaseDb(client: SupabaseClient, userId: string)
         .from('entitlements')
         .select('spread_key')
         .eq('spread_key', spreadKey)
+        .eq('user_id', userId)
         .maybeSingle()
       if (error) return false
       return data !== null

@@ -14,10 +14,14 @@ interface RawLedgerEntry {
  * column grant and star_ledger has no insert policy — issuance must be a
  * server-side RPC (Owner-approved migration).
  */
-export function createSupabaseStarsDb(client: SupabaseClient): StarsDb {
+export function createSupabaseStarsDb(client: SupabaseClient, userId: string): StarsDb {
   return {
     async selectBalance() {
-      const { data, error } = await client.from('profiles').select('stars_balance').maybeSingle()
+      const { data, error } = await client
+        .from('profiles')
+        .select('stars_balance')
+        .eq('id', userId)
+        .maybeSingle()
       if (error) return { balance: 0, error: error.message }
       if (!data) return { balance: 0, error: 'profile-not-found' }
       return { balance: (data as { stars_balance: number }).stars_balance }
@@ -27,6 +31,7 @@ export function createSupabaseStarsDb(client: SupabaseClient): StarsDb {
       const { data, error } = await client
         .from('star_ledger')
         .select('delta, balance_after, reason, created_at')
+        .eq('user_id', userId)
         .order('created_at', { ascending: false })
       if (error) return { rows: [], error: error.message }
       const rows: StarLedgerEntry[] = ((data as RawLedgerEntry[] | null) ?? []).map((raw) => ({
