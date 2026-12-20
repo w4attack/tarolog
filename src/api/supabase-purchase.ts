@@ -59,7 +59,7 @@ export function createSupabasePurchaseDb(client: SupabaseClient, userId: string)
         .eq('spread_key', spreadKey)
         .eq('user_id', userId)
         .maybeSingle()
-      if (error) return false
+      if (error) throw new Error(error.message || 'entitlement-check-failed')
       return data !== null
     },
     async insertEntitlement(spreadKey) {

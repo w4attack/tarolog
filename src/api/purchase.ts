@@ -66,7 +66,13 @@ export class PurchaseService implements PurchaseApi {
 
   async purchase(input: { spreadKey: string; amount: number; currency: string }): Promise<PurchaseResult> {
     const { spreadKey, amount, currency } = input
-    if (await this.db.hasEntitlement(spreadKey)) {
+    let entitled: boolean
+    try {
+      entitled = await this.db.hasEntitlement(spreadKey)
+    } catch (err) {
+      return { status: 'error', error: messageOf(err, 'entitlement-check-failed') }
+    }
+    if (entitled) {
       return { status: 'unlocked', order: null }
     }
     const idempotencyKey = this.idempotencyKey(spreadKey)
