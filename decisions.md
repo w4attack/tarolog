@@ -109,3 +109,13 @@
 - Decision: `npm run lint` = `tsc -b` (same strict TypeScript gate as `typecheck`); no linter dependency added. Production build sourcemaps off (`vite.config.ts` `sourcemap: false`). No secrets tracked; `.env*` ignored except `.env.example` (names only).
 - Open: SQL migration to revoke `profiles` DELETE / review staff read policies not edited (requires Owner OK to change Supabase RLS).
 - Status: active
+
+## D-017 T-920 review follow-up and release notes
+- Date: 2026-12-20 | Decided by: lead (autopilot C) | Approved by: Owner: pending
+- Context: independent T-920 review found own-scope gaps in personal Supabase adapters, missing FR-2 profile fields/account display name, spread readings not auto-saved to history (S-3), sign-up profile row creation and `app_config` weekly loader not wired, and a low-impact entitlement error swallowing.
+- Decision:
+  - Fixed HIGH: `selectReadings`, `selectLedger`, `selectBalance` and `hasEntitlement` now filter by the signed-in `user_id`/`id`; adapter tests/mocks updated with Owner permission (`4f5d0e1`).
+  - Fixed MED/LOW in code: `ProfileApi` + display-name edit and profile fields/links on `/profile` (`9a2dd3a`), spread draws auto-save to history when signed in (`9a2dd3a`), no-op transaction mapping cleaned (`4f5d0e1`).
+  - Deferred to Owner-approved SQL/live wiring (no SQL or RLS changed): profiles INSERT trigger on sign-up, `app_config` loader for weekly mode config, tri-state entitlement error handling, and live auth/RPC wiring. Existing `0001_init.sql` still needs the pending T-915 policy review.
+  - Release gate: T-930 final visual/performance smoke + T-940 docs/tag.
+- Status: active

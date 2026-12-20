@@ -182,9 +182,9 @@
 - [x] **T-916** UI edge fixes from T-900c (spec §8/§9): action buttons in empty states; retry action on offline errors; guard HistoryReadingPage against deleted spread (currently `buildReading` throws in render); `.catch` on rejected API promises; pending guard on clear-history/remove-favorite double-tap.
   - Refs: FR-2, FR-9, §8, §9 | Size: M | Parallel-safe: yes | Depends: none
   - Done when: tests + browser check pass (merged 002923e; commits 8821bd9, d699258; 30 tests; browser check pending — do with W4/W3 grep pass or when staff role is available in dev)
-- [ ] **T-920** Independent review (new chat, `prompts/REVIEWER.md`); fix findings as new tasks
-- [ ] **T-930** Final visual run + Lighthouse performance check (mobile target ≥90 where practical)
-- [ ] **T-940** Final README, `progress.md` final, handover note, tag `v1.0.0`
+- [x] **T-920** Independent review (new chat, `prompts/REVIEWER.md`); fix findings as new tasks — done (`4f5d0e1`, `9a2dd3a`): own-scope filters on personal adapters + tests updated with Owner OK; T-921 profile fields/display-name API; T-922 spread reading auto-save; transaction mapping cleanup. Deferred to Owner-approved SQL/RPC (D-017): sign-up profile trigger, `app_config` weekly loader, tri-state entitlement errors, live wiring.
+- [x] **T-930** Final visual run + performance smoke (mobile target ≥90 where practical) — done (`c496c10`): production preview in headless Edge 390x844 + 1440x900, 0 overflow/0 console errors, inline favicon fix, `artifacts/final-*.png`; FCP ~0.33s mobile/~0.14s desktop, ~85 KB initial; Lighthouse CLI not installed.
+- [x] **T-940** Final README, `progress.md` final, handover note, tag `v1.0.0` — done (README rewritten, D-017 added, progress/handover final, tag `v1.0.0`).
 
 ## Parallel work map (orchestration waves — autopilot, Owner approved 2026-12-18)
 > Each wave = parallel subagents in isolated worktrees; lead merges, runs the full suite, tags milestone ends. Shared files (`src/App.tsx`, `src/i18n/strings.ts`) stay append-only in children.

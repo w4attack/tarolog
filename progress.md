@@ -2,11 +2,11 @@
 > Update after EVERY task. This file lets any chat/model/agent continue with zero loss.
 
 ## Current state
-- Project: Tarolog | Phase: W3 complete (admin pages, greyed features, overrides/inactive wiring, stats CSV, hygiene); M5 visual check + tag next, then W4 i18n/responsive | Autonomy: **C (autopilot, Owner approved 2026-12-18)**
-- Current milestone: M6 done — i18n persistence/fallback, EN-only checks, responsive touch targets + browser verification, tagged `stable-M6` (admin staff pages still need a live role API) | Current task: T-920 review → T-930 → T-940
-- Last commit: `cb053a9` (T-063 mobile responsive pass) | Last stable tag: stable-M6
-- Tests: **1151 total — all passing (86 files)**; lint (`tsc -b`), typecheck and build pass
-- Merge/commit log since M4: T-911 `4279cbf`, T-912 `9f8a408`, T-913 `8089617`, T-056 `324dd6f`, T-058 `6149cca`, T-052 `4ec1f8b`, T-916 `002923e`, T-053 `43e6a61`, T-900b `1a24836` (+ auth fix `359b2ec`), T-051 `08ec302`; W3 services `78868fd`/`9d263c5`/`75a0406`/`858b724`; W3 pages + wiring `1c5a0c3`; D-015 fix `cfbf2ec`; stats CSV `4d37504`; greyed features `466fb3f`; overrides + inactive spreads `d76b451`; T-915 `28a7758`
+- Project: Tarolog | Phase: M7 release complete — T-920 findings fixed, T-930 final visual/performance smoke, T-940 docs + tag `v1.0.0` (Owner pending on deferred SQL/RPC items) | Autonomy: **C (autopilot, Owner approved 2026-12-18)**
+- Current milestone: M7 complete (code/docs/tag ready; live Supabase wiring and Owner-approved SQL/RPC remain blocked) | Current task: final report / Owner decision on deferred SQL + T-914
+- Last commit: `c496c10` (T-930 favicon/artifacts) + docs commit for T-940 | Last stable tag: `v1.0.0`
+- Tests: **1164 total — all passing (89 files)**; lint (`tsc -b`), typecheck and build pass
+- Recent commits: T-920 adapters `4f5d0e1`; T-920 profile fields + reading autosave `9a2dd3a`; T-930 favicon + final artifacts `c496c10`; T-061 `ae067af`; T-062 `cf628dc`; T-063 `cb053a9`; docs M6 `291cbea`; stable-M6
 
 ## Tasks
 | ID | Name | Status | Commit |
@@ -58,16 +58,19 @@
 | T-062 | RU/EN translation pass + EN-only screen tests | done | cf628dc |
 | T-063 | Responsive pass mobile header wrap + 44px targets | done | cb053a9 |
 | T-064 | Visual verification mobile+desktop | done | cb053a9 (artifacts m5/m6) |
-| T-920 | Independent review | pending | — |
-| T-930 | Final visual + Lighthouse | pending | — |
-| T-940 | Final README/handover/tag v1.0.0 | pending | — |
+| T-920 | Independent review + fixes (own-scope adapters, profile fields, reading autosave, mapping cleanup) | done | `4f5d0e1`, `9a2dd3a` |
+| T-921 | FR-2 profile fields: `ProfileApi` display name, language/theme/stars display, history/favorites links | done | `9a2dd3a` |
+| T-922 | Auto-save spread readings to history when signed in (S-3/FR-2) | done | `9a2dd3a` |
+| T-930 | Final visual + performance smoke (production preview, headless Edge, favicon 404 fix) | done | `c496c10` |
+| T-940 | Final README, handover, progress final, tag `v1.0.0` | done | docs commit / tag `v1.0.0` |
 
 ## Next steps (max 3)
-1. T-920 independent review (`prompts/REVIEWER.md`) and fix findings; T-930 final visual + Lighthouse; T-940 README/handover/tag v1.0.0.
-2. Send the final report through the alert bot (`C:\Users\msale\Desktop\alertBOT`).
-3. Blocked-on-Owner items remain: SQL `profiles` DELETE revoke / staff-policy review (T-915 note), T-914 dependency major upgrade, live Supabase RPC/config wiring.
+1. Owner review of deferred T-920 items: SQL `profiles` DELETE revoke + staff policy review (T-915/D-016), sign-up profile-row trigger, `app_config` weekly config loader, tri-state entitlement errors, live auth/RPC wiring.
+2. T-914 major dependency upgrade (`react-router-dom` v7, dev-chain majors) — needs Owner OK.
+3. Send the final report through the alert bot (`C:\Users\msale\Desktop\alertBOT`).
 
 ## Blocked / waiting for the Owner
+- D-017 (T-920 deferrals): sign-up profile-row trigger, `app_config` weekly config loader, tri-state entitlement error handling, live auth/RPC wiring — all need Owner-approved SQL/RPC or live project; no SQL/RLS changed.
 - D-015 is closed (2026-12-20, Owner chose A; `tx-esc` fixture got `currency: undefined`, `cfbf2ec`; full suite green). D-013 is closed (2026-12-19, option A; `edge.test.ts:518` expects `invalid-spread`).
 - **T-915 SQL policy note (needs Owner OK for RLS edit)**: `supabase/migrations/0001_init.sql` has `profiles: own rows` `for all using (auth.uid() = id)` with column-limited grants, but no explicit `revoke delete on profiles from anon, authenticated`; staff-read policies across tables need a review pass. No SQL changed (RLS is the admin shield; no SQL merge without Owner OK).
 - A real Supabase project (URL/anon key) is needed to run auth against live data. App currently renders with defaults (guest; adapters unused; admin pages render localized empty/unavailable states).
@@ -77,10 +80,11 @@
 - AC-7.3 `transaction_log` write path also needs Owner-approved RPC/policy.
 
 ## Known issues
-- Pending audit/edge findings, turned into tasks T-913 (input validation), T-914 (deps/pins), T-915 (lint/hygiene), T-916 (empty-state actions, retry on offline error, deleted-spread crash in HistoryReadingPage, unhandled API rejections, double-tap guards).
-- T-911/T-912 DB fixes are in `supabase/migrations/0001_init.sql` but not applied to any live DB.
+- Deferred T-920 items (D-017): profiles row creation on sign-up, weekly `app_config` loader, entitlement read error swallowed as `false`, live auth/RPC wiring. Fixed: own-scope adapter filters, FR-2 profile fields/display name, spread reading auto-save to history.
+- T-911/T-912/T-915 DB fixes are in `supabase/migrations/0001_init.sql` but not applied to any live DB.
 - `seed.test.ts` CRLF flakiness mitigated by `.gitattributes` (LF); fresh Windows checkouts should now be LF.
 - Alert bot `@ahsksbdbdn_bot` (C:\Users\msale\Desktop\alertBOT) running, remembers subscribers; token was pasted in chat → Owner advised to revoke via BotFather.
+- Lighthouse CLI is not installed; final T-930 smoke used performance timings (FCP ~0.33s mobile / ~0.14s desktop, ~85 KB initial) instead of a Lighthouse score.
 
 ## In-flight subagents
 - None active. All W3 page jobs ended (some cut off before committing); lead finished the 4 pages locally from their committed test suites: ContentPage (31 tests), SpreadsAdminPage (19), TogglesPage (26), TransactionsPage (19, 1 red D-015 fixture conflict). Commit `1c5a0c3`.
@@ -97,13 +101,14 @@
 
 ## Handoff block (for a new chat or another model)
 - Read first: `AGENTS.md`, `progress.md`, `plan.md`, `spec.md`, `decisions.md`.
-- Where we stopped: W1/W2 merged; W3 services merged and all 4 W3 admin pages (Content, Spreads, Toggles, Transactions) implemented, wired into `AdminSection` + nav, committed `1c5a0c3`. 1099 tests, 1098 green; **1 red = D-015 CSV fixture conflict** (`TransactionsPage.test.tsx:426` expects empty currency but fixture default is `RUB`) awaiting Owner A/B; D-013 closed. Typecheck + build green. Next: Owner decision → W3 leftovers (greyed inactive features app-wide, stats CSV export, T-915) → M5 visual check + tag → W4 (i18n/responsive/visual) → T-920/T-930/T-940 → v1.0.0 → alert bot report. Admin pages are wired but live data/actions need Owner-approved RPC/policies (RLS own-row profiles, no transaction_log/grant inserts); browser staff view blocked without live role API (guest `/admin` → 403 verified).
-- Watch out: child subagents must not edit `plan.md`/`progress.md`/`spec.md`/`decisions.md`/`AGENTS.md`; lead updates docs and merges. `src/App.tsx` and `src/i18n/strings.ts` are the main merge-conflict spots — children append only. Each delegated run is cut after ~10 min → tell them to commit early. Fresh worktrees on Windows need `npm install`; check for CRLF in `supabase/seed.sql` (`.gitattributes` now pins LF). App runs as guest (`signedIn=false`); adapters exist but unused until auth UI / live Supabase config.
-- Watch out: app runs as guest (`signedIn=false`); auto-save of readings to history and the paid-spread UI are unreachable in the shipped app until auth UI + prices (T-056) exist — purchase, weekly AND profile/stars flows verified in browser via temporary (reverted) wiring + component tests. AC-7.3 (purchase → transaction_log) deferred to the FR-16 audit task (T-050): log is staff-only, needs a server-side write → requires Owner approval for `security definer` or an RPC. Live star issue/adjust has the same blocker (client writes denied by design; `createSupabaseStarsDb.applyChange` returns `server-side-required`). Weekly access does NOT write an entitlement row (claim row is the source of truth; `entitlements.source='weekly'` unused for now). Weekly config comes from code defaults matching seed app_config; app_config loader deferred to T-056.
+- Where we stopped: **v1.0.0 release ready** (M7). T-920 review findings fixed: own-scope filters in personal Supabase adapters (`4f5d0e1`), FR-2 profile fields/display-name API + reading history auto-save (`9a2dd3a`), favicon 404 removed + final artifacts (`c496c10`). T-930 final headless Edge walkthrough on production preview (390x844 + 1440x900): 0 overflow, 0 console errors, 5 catalog links, 3 consultant cards, guest admin 403, RU→EN; FCP ~0.33s mobile / ~0.14s desktop, ~85 KB initial (Lighthouse CLI not installed). Full suite **1164 tests / 89 files green**; lint/typecheck/build green. README rewritten; D-017 records deferrals. Next: Owner decisions on deferred SQL/RPC items + T-914; send final report via alert bot.
+- Watch out: app still boots as guest (`signedIn=false`); live auth UI + adapter wiring in `src/main.tsx` are not connected (no live Supabase project). Admin pages are wired via props; live data/actions need Owner-approved RPC/policies (RLS own-row profiles, no transaction_log/grant inserts); staff browser check blocked without live role API (guest `/admin` → 403 verified). Sign-up profile-row trigger, `app_config` weekly loader, tri-state entitlement errors are deferred (D-017); no SQL/RLS changed.
+- Watch out: child subagents must not edit `plan.md`/`progress.md`/`spec.md`/`decisions.md`/`AGENTS.md`; lead updates docs. `src/App.tsx` and `src/i18n/strings.ts` are the main merge-conflict spots. Each delegated run is cut after ~10 min → tell them to commit early. Fresh worktrees on Windows need `npm install`; `.gitattributes` pins LF. AC-7.3 (purchase → transaction_log) and live star issue/adjust need Owner-approved server-side RPC; weekly access does NOT write an entitlement row (claim row is source of truth).
 - Do NOT: edit `spec.md` without the Owner's OK; run `git reset --hard`; delete docs.
 - Watch out: git repo was initialized inside the project folder (`C:\Users\msale\Desktop\tarolog`) — the parent home dir has its own unrelated git repo, do not mix them. Windows case-insensitive filesystem: AGENTS.md / agents.md are the same file — keep the name `AGENTS.md`.
 
 ## Session log (newest first)
+- 2026-12-20 opencode: M7 release done — T-920 review fixed with Owner permission for adapter test updates: own-scope `.eq('user_id'/'id')` on history/stars/purchase reads (`4f5d0e1`, also cleaned no-op transaction type mapping); T-921/T-922 profile display-name API + FR-2 fields/links on `/profile` and auto-save of spread readings to history when signed in (`9a2dd3a`, +14 tests); T-930 final visual/performance smoke on production preview (390x844 + 1440x900, 0 overflow, 0 console errors; fixed favicon 404 via inline data URI, `c496c10`; artifacts `artifacts/final-*.png`; FCP ~0.33s mobile/~0.14s desktop, ~85 KB initial; Lighthouse CLI not installed); T-940 README rewrite, D-017 deferrals, progress/handover final, tag `v1.0.0`. Full suite **1164 tests / 89 files green**; lint/typecheck/build green. Deferred to Owner: sign-up profile trigger, `app_config` loader, tri-state entitlement errors, T-915 SQL policy review, T-914 deps, live auth/RPC wiring.
 - 2026-12-20 opencode: M6 done — T-061 (`ae067af`): `tarolog.lang` persistence, `LanguageApi` on `profiles.language`, RU fallback `resolveStrings`, pre-paint html lang, 22 new tests; T-062: stats demo tag moved to catalog + EN-only screen tests (8 routes + drawn reading, no Cyrillic); T-063 (`cb053a9`): mobile header wrap + 44px touch targets, 8 guest routes overflow 0; T-064: headless Edge walkthrough 390x844 + 1440x900 green, 0 console errors, screenshots `artifacts/m5-*`/`m6-mobile-*`. Full suite **1151 tests / 86 files green**; lint/typecheck/build green. Tagged `stable-M6`.
 - 2026-12-20 opencode: M5 browser check via headless Edge (Playwright from global skill) at 390x844 + 1440x900 — catalog (5 links), single-pull detail, draw reading, consultant (3 cards), profile guest, admin guest 403, RU→EN switch («Spread catalog»); 0 horizontal overflow on every screen, 0 console errors; screenshots `artifacts/m5-*.png`. Tagged `stable-M5`.
 - 2026-12-20 opencode: W3 leftovers finished — D-015 closed (Owner A; `cfbf2ec`); T-059 stats CSV export (`StatsPage` localized rows + download, 3 tests; `4d37504`); T-055 greyed features app-wide via `features` prop (`466fb3f`: consultant link/route, language switcher, stars spending toggle, RU/EN hints, 7 tests); T-054 AC-14.1/14.2 wiring (`d76b451`: `buildReading(..., { overrides })` threaded through reading, spread, consultant, history pages; `inactiveSpreads` filters catalog and direct spread route; 10 tests); T-915 (`28a7758`: `npm run lint` = `tsc -b` per D-016, `sourcemap:false`, `.gitattributes` kept, no secrets tracked; SQL profiles DELETE revoke/staff-policy review documented, no SQL changed). Full suite **1119 tests / 82 files all green**; lint/typecheck/build green. No subagents active.
