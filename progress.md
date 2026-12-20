@@ -3,9 +3,9 @@
 
 ## Current state
 - Project: Tarolog | Phase: W3 complete (admin pages, greyed features, overrides/inactive wiring, stats CSV, hygiene); M5 visual check + tag next, then W4 i18n/responsive | Autonomy: **C (autopilot, Owner approved 2026-12-18)**
-- Current milestone: M5 done — browser check passed at 390x844 + 1440x900, tagged `stable-M5` (admin staff pages still need a live role API) | Current task: W4 i18n (T-061)
-- Last commit: `28a7758` (T-915 lint script + sourcemaps off) | Last stable tag: stable-M5
-- Tests: **1119 total — all passing (82 files)**; lint (`tsc -b`), typecheck and build pass
+- Current milestone: M6 done — i18n persistence/fallback, EN-only checks, responsive touch targets + browser verification, tagged `stable-M6` (admin staff pages still need a live role API) | Current task: T-920 review → T-930 → T-940
+- Last commit: `cb053a9` (T-063 mobile responsive pass) | Last stable tag: stable-M6
+- Tests: **1151 total — all passing (86 files)**; lint (`tsc -b`), typecheck and build pass
 - Merge/commit log since M4: T-911 `4279cbf`, T-912 `9f8a408`, T-913 `8089617`, T-056 `324dd6f`, T-058 `6149cca`, T-052 `4ec1f8b`, T-916 `002923e`, T-053 `43e6a61`, T-900b `1a24836` (+ auth fix `359b2ec`), T-051 `08ec302`; W3 services `78868fd`/`9d263c5`/`75a0406`/`858b724`; W3 pages + wiring `1c5a0c3`; D-015 fix `cfbf2ec`; stats CSV `4d37504`; greyed features `466fb3f`; overrides + inactive spreads `d76b451`; T-915 `28a7758`
 
 ## Tasks
@@ -54,14 +54,18 @@
 | T-057 | Transactions log page + CSV export | done (page+tests, wired) | 1c5a0c3, cfbf2ec |
 | T-059 | CSV export (transactions + stats) | done | 4d37504 |
 | T-915 | Hygiene (lint=tsc, sourcemap off, no secrets; SQL policy note pending Owner OK) | done (SQL note open) | 28a7758 |
+| T-061 | i18n infra: persistence, account LanguageApi, RU fallback | done | ae067af |
+| T-062 | RU/EN translation pass + EN-only screen tests | done | cf628dc |
+| T-063 | Responsive pass mobile header wrap + 44px targets | done | cb053a9 |
+| T-064 | Visual verification mobile+desktop | done | cb053a9 (artifacts m5/m6) |
 | T-920 | Independent review | pending | — |
 | T-930 | Final visual + Lighthouse | pending | — |
 | T-940 | Final README/handover/tag v1.0.0 | pending | — |
 
 ## Next steps (max 3)
-1. Browser check at 390x844 + 1440x900 for user flows + greyed feature states (inject `features` prop in a dev harness), then tag `stable-M5`; admin pages still need a live staff role API.
-2. Then W4 (T-061→T-062 i18n, T-063 responsive, T-064 visual), then T-920 review, T-930, T-940, tag v1.0.0.
-3. Send the final report through the alert bot (`C:\Users\msale\Desktop\alertBOT`).
+1. T-920 independent review (`prompts/REVIEWER.md`) and fix findings; T-930 final visual + Lighthouse; T-940 README/handover/tag v1.0.0.
+2. Send the final report through the alert bot (`C:\Users\msale\Desktop\alertBOT`).
+3. Blocked-on-Owner items remain: SQL `profiles` DELETE revoke / staff-policy review (T-915 note), T-914 dependency major upgrade, live Supabase RPC/config wiring.
 
 ## Blocked / waiting for the Owner
 - D-015 is closed (2026-12-20, Owner chose A; `tx-esc` fixture got `currency: undefined`, `cfbf2ec`; full suite green). D-013 is closed (2026-12-19, option A; `edge.test.ts:518` expects `invalid-spread`).
@@ -100,6 +104,7 @@
 - Watch out: git repo was initialized inside the project folder (`C:\Users\msale\Desktop\tarolog`) — the parent home dir has its own unrelated git repo, do not mix them. Windows case-insensitive filesystem: AGENTS.md / agents.md are the same file — keep the name `AGENTS.md`.
 
 ## Session log (newest first)
+- 2026-12-20 opencode: M6 done — T-061 (`ae067af`): `tarolog.lang` persistence, `LanguageApi` on `profiles.language`, RU fallback `resolveStrings`, pre-paint html lang, 22 new tests; T-062: stats demo tag moved to catalog + EN-only screen tests (8 routes + drawn reading, no Cyrillic); T-063 (`cb053a9`): mobile header wrap + 44px touch targets, 8 guest routes overflow 0; T-064: headless Edge walkthrough 390x844 + 1440x900 green, 0 console errors, screenshots `artifacts/m5-*`/`m6-mobile-*`. Full suite **1151 tests / 86 files green**; lint/typecheck/build green. Tagged `stable-M6`.
 - 2026-12-20 opencode: M5 browser check via headless Edge (Playwright from global skill) at 390x844 + 1440x900 — catalog (5 links), single-pull detail, draw reading, consultant (3 cards), profile guest, admin guest 403, RU→EN switch («Spread catalog»); 0 horizontal overflow on every screen, 0 console errors; screenshots `artifacts/m5-*.png`. Tagged `stable-M5`.
 - 2026-12-20 opencode: W3 leftovers finished — D-015 closed (Owner A; `cfbf2ec`); T-059 stats CSV export (`StatsPage` localized rows + download, 3 tests; `4d37504`); T-055 greyed features app-wide via `features` prop (`466fb3f`: consultant link/route, language switcher, stars spending toggle, RU/EN hints, 7 tests); T-054 AC-14.1/14.2 wiring (`d76b451`: `buildReading(..., { overrides })` threaded through reading, spread, consultant, history pages; `inactiveSpreads` filters catalog and direct spread route; 10 tests); T-915 (`28a7758`: `npm run lint` = `tsc -b` per D-016, `sourcemap:false`, `.gitattributes` kept, no secrets tracked; SQL profiles DELETE revoke/staff-policy review documented, no SQL changed). Full suite **1119 tests / 82 files all green**; lint/typecheck/build green. No subagents active.
 - 2026-12-20 opencode: finished interrupted W3 page jobs locally — ContentPage fixed (moderator can load, save forbidden by API; base-meaning markup matches test; local length validation without `maxLength` truncation), wrote SpreadsAdminPage + TransactionsPage (CSV builder/export via `src/ui/csv.ts`), wired all 4 routes + nav (`/admin/spreads`, `/admin/toggles`), added 7 wiring tests. Commit `1c5a0c3`. Full suite 1099: 1098 pass, 1 red D-015 (test fixture default currency vs expected empty); typecheck + build green. No subagents active.

@@ -145,18 +145,18 @@
 - [x] **T-060** Theme system: CSS variables, dark/light, OS default, per-account persistence, no flash on load
   - Refs: FR-18 | Size: M | Parallel-safe: yes | Depends on: T-030 (exists into main UI)
   - Done when: toggle + persistence work in test and browser (merged 6a426c3; light/dark + reload persistence checked)
-- [ ] **T-061** i18n (RU/EN): full string catalog, switcher, default RU, persistence, fallback, no mixed-language screens
-  - Refs: FR-19 | Size: L (split: T-061 i18n infra, T-062 translate all strings) | Parallel-safe: yes | Depends on: T-060
-  - Done when: language toggle switch works app-wide
-- [ ] **T-062** Complete RU/EN translation pass over all screens/admin
-  - Refs: FR-19 | Size: M | Parallel-safe: yes | Depends on: T-061
-  - Done when: no untranslated strings in both languages
-- [ ] **T-063** Responsive pass: mobile (390x844) + desktop layouts per-screen; touch targets; no horizontal overflow
-  - Refs: FR-20 | Size: M | Parallel-safe: yes | Depends on: T-061
-  - Done when: browser check on mobile+desktop passes
-- [ ] **T-064** Visual verification run in browser (Playwright/browser tool): primary flows mobile+desktop, console clean; fix found issues
-  - Refs: FR-20, DoD | Size: M | Parallel-safe: no | Depends on: T-063
-  - Done when: manual/E2E scenario walkthrough green; screenshots recorded
+- [x] **T-061** i18n (RU/EN): full string catalog, switcher, default RU, persistence, fallback, no mixed-language screens
+  - Refs: FR-19 | Size: L (split: T-061 i18n infra, T-062 translate all strings) | Parallel-safe: yes | Depends: T-060
+  - Done when: language toggle switch works app-wide (localStorage `tarolog.lang` + per-account `LanguageApi` on `profiles.language`, RU fallback via `resolveStrings`, html lang pre-paint, 22 tests; commit `ae067af`)
+- [x] **T-062** Complete RU/EN translation pass over all screens/admin
+  - Refs: FR-19 | Size: M | Parallel-safe: yes | Depends: T-061
+  - Done when: no untranslated strings in both languages (stats demo tag moved to catalog; EN-only screen tests for 8 routes + drawn reading; `strings.ru`/`strings.en` parity checked)
+- [x] **T-063** Responsive pass: mobile (390x844) + desktop layouts per-screen; touch targets; no horizontal overflow
+  - Refs: FR-20 | Size: M | Parallel-safe: yes | Depends: T-061
+  - Done when: browser check on mobile+desktop passes (mobile header wraps cleanly, 44px touch targets; all 8 guest routes overflow 0; `cb053a9`)
+- [x] **T-064** Visual verification run in browser (Playwright/browser tool): primary flows mobile+desktop, console clean; fix found issues
+  - Refs: FR-20, DoD | Size: M | Parallel-safe: no | Depends: T-063
+  - Done when: manual/E2E scenario walkthrough green; screenshots recorded (headless Edge: catalog → spread → draw → consultant → profile → admin 403 → RU/EN, both viewports, 0 console errors, `artifacts/m5-*.png` + `m6-mobile-*.png`)
 
 > Milestone gate M6: tag `stable-M6`, report, approval.
 
