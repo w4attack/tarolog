@@ -188,6 +188,11 @@
 - [x] **T-950** Owner UI pass: sticky violet/yellow header (home / language / favorites / profile), floating consultant bubble, history marked "in development", clear back-home links on History/Favorites — done (`cc2ee31`): `Header`/`ConsultantBubble`, violet-gold light/dark palette, history badge, history/favorites back-home links; public header hidden on `/admin`; browser check 390x844 + 1440x900, 0 overflow, 0 console errors, `artifacts/t950-*.png`.
 - [x] **T-951** Admin display settings: home button label (Главная/Таролог) and reading reveal mode (all cards at once / one-by-one with "next card"); keep existing language switcher menu/toggle setting; profile page reused as-is — done (`cc2ee31`): `displayPrefs` localStorage prefs, `TogglesPage` display section (staff-only), `ReadingView` step reveal + reset on redraw, RU/EN strings, 16 tests; preferences apply per browser/device (D-018).
 
+## Post-release Owner UI pass 2 (T-952..T-954)
+- [x] **T-952** Sign-in/sign-up page: `/auth` route with `AuthService` (env runtime wiring in `src/main.tsx`), guest CTA on profile/favorites/history, unavailable state when Supabase env is absent — done (`353d8e6`).
+- [x] **T-953** Admin display settings: theme control mode (icon default / words / slider) and favorites icon mode (heart default / bookmark) via localStorage + live subscription; profile balance star currency uses `⭐` with Apple Color Emoji font stack — done (`353d8e6`, D-020).
+- [x] **T-954** Visual refresh: original outline SVG icon set, editorial light/dark palette, responsive card/list/auth/profile/consultant/reading styling; 1194 tests / 97 files green, lint/typecheck/build green, Edge 390x844 + 1440x900 0 overflow/0 console errors, screenshots `artifacts/redesign-*.png` — done (`353d8e6`).
+
 ## Parallel work map (orchestration waves — autopilot, Owner approved 2026-12-18)
 > Each wave = parallel subagents in isolated worktrees; lead merges, runs the full suite, tags milestone ends. Shared files (`src/App.tsx`, `src/i18n/strings.ts`) stay append-only in children.
 > Each job owns ONLY its listed files. Delegate run limit ≈10 min → commit early, resume if cut.

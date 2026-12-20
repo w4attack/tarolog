@@ -135,3 +135,14 @@
 - Environment note: npm 11.8.0 initially omitted optional `@rolldown/binding-win32-x64-msvc` on this Windows machine; explicit `npm install --no-save @rolldown/binding-win32-x64-msvc@1.5.1` fixed the local install. `package-lock.json` contains the optional entry for reproducible installs.
 - Verification: 1180 tests / 93 files green; lint/typecheck/build green; headless Edge smoke at 390x844 and 1440x900 (home, history, reading draw, guest admin, dark desktop) with 0 overflow, 0 console errors, 0 failed requests.
 - Status: active
+
+## D-020 Auth page wiring and per-browser display controls (T-952..T-954)
+- Date: 2026-12-20 | Decided by: lead (autopilot C) | Approved by: Owner: yes (Owner requested the UI/auth changes)
+- Context: the Owner asked for a sign-in/sign-up page, admin-configurable theme control (icon / words / slider) and favorites icon (heart / bookmark), a star currency icon, and a cleaner visual design. The repo has no live Supabase project or `.env` yet, and display settings have no writable server config without Owner-approved SQL/RPC.
+- Decision:
+  - Auth UI is a real `/auth` route backed by the existing `AuthService`; `src/main.tsx` builds it from Vite env (`createAuthServiceFromEnv`). Without env configuration the page shows a clear unavailable state with disabled fields; with env it signs in/up and updates header/profile signed-in state.
+  - Extend the D-018 localStorage pattern with `tarolog.themeControlMode` (`icon` default, `words`, `slider`) and `tarolog.favoritesIconMode` (`heart` default, `bookmark`), plus `tarolog-display-prefs-change` for live updates. Admin controls remain staff-gated in `TogglesPage`; no global server propagation yet.
+  - Star currency uses the native `⭐` emoji with an Apple Color Emoji-first font stack (no bundled proprietary assets or new dependencies).
+  - Visual refresh uses an original inline SVG icon set, light/dark editorial palette, and responsive CSS; no SQL/RLS or transport-layer behavior changed.
+- Verification: 1194 tests / 97 files green; lint/typecheck/build green; Edge smoke at 390x844 and 1440x900 (home light/dark, words/slider/bookmark modes, guest auth/profile/favorites/history/consultant, spread detail/draw) with 0 overflow and 0 console/failed-request errors; screenshots `artifacts/redesign-*.png`.
+- Status: active
