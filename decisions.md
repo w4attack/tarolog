@@ -119,3 +119,10 @@
   - Deferred to Owner-approved SQL/live wiring (no SQL or RLS changed): profiles INSERT trigger on sign-up, `app_config` loader for weekly mode config, tri-state entitlement error handling, and live auth/RPC wiring. Existing `0001_init.sql` still needs the pending T-915 policy review.
   - Release gate: T-930 final visual/performance smoke + T-940 docs/tag.
 - Status: active
+
+## D-018 Display preferences are client-side per browser (T-950/T-951)
+- Date: 2026-12-20 | Decided by: lead (autopilot C) | Approved by: Owner: pending
+- Context: the Owner asked for UI/visual settings in the admin panel (home button label, card reveal mode). The static app has no live backend/RPC writable from the browser, and the existing language-switcher mode setting already uses localStorage (`tarolog.langSwitcherMode`).
+- Options: **A (chosen)** store display preferences in localStorage (`tarolog.homeLabelMode`, `tarolog.readingRevealMode`) with an admin UI gated by the existing staff role check; settings take effect on the current browser/device and update immediately (header listens for changes). **B** store globally in Supabase `app_config` (would require Owner-approved SQL/RPC and live wiring; not available now).
+- Decision: **A** — same device-local pattern as the language switcher mode; defaults preserve current behavior (`home` label, all cards at once). Global admin propagation is deferred until Owner-approved Supabase config/RPC exists (see D-017).
+- Status: active

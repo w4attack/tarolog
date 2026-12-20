@@ -2,11 +2,11 @@
 > Update after EVERY task. This file lets any chat/model/agent continue with zero loss.
 
 ## Current state
-- Project: Tarolog | Phase: M7 release complete — T-920 findings fixed, T-930 final visual/performance smoke, T-940 docs + tag `v1.0.0` (Owner pending on deferred SQL/RPC items) | Autonomy: **C (autopilot, Owner approved 2026-12-18)**
-- Current milestone: M7 complete (code/docs/tag ready; live Supabase wiring and Owner-approved SQL/RPC remain blocked) | Current task: final report / Owner decision on deferred SQL + T-914
-- Last commit: `c496c10` (T-930 favicon/artifacts) + docs commit for T-940 | Last stable tag: `v1.0.0`
-- Tests: **1164 total — all passing (89 files)**; lint (`tsc -b`), typecheck and build pass
-- Recent commits: T-920 adapters `4f5d0e1`; T-920 profile fields + reading autosave `9a2dd3a`; T-930 favicon + final artifacts `c496c10`; T-061 `ae067af`; T-062 `cf628dc`; T-063 `cb053a9`; docs M6 `291cbea`; stable-M6
+- Project: Tarolog | Phase: M7 release complete + post-release Owner UI pass T-950/T-951 done (T-930 final visual/performance smoke, T-940 docs + tag `v1.0.0`; Owner pending on deferred SQL/RPC items) | Autonomy: **C (autopilot, Owner approved 2026-12-18)**
+- Current milestone: M7 complete + T-950/T-951 UI/display settings delivered | Current task: Owner review of new UI + deferred SQL/RPC decisions
+- Last commit: `cc2ee31` (T-950/T-951 header visuals + admin display settings) + docs commit for T-950/T-951 | Last stable tag: `v1.0.0`
+- Tests: **1180 total — all passing (93 files)**; lint (`tsc -b`), typecheck and build pass
+- Recent commits: T-950/T-951 `cc2ee31`; T-920 adapters `4f5d0e1`; T-920 profile fields + reading autosave `9a2dd3a`; T-930 favicon + final artifacts `c496c10`; T-061 `ae067af`; T-062 `cf628dc`; T-063 `cb053a9`; docs M6 `291cbea`; stable-M6
 
 ## Tasks
 | ID | Name | Status | Commit |
@@ -63,14 +63,17 @@
 | T-922 | Auto-save spread readings to history when signed in (S-3/FR-2) | done | `9a2dd3a` |
 | T-930 | Final visual + performance smoke (production preview, headless Edge, favicon 404 fix) | done | `c496c10` |
 | T-940 | Final README, handover, progress final, tag `v1.0.0` | done | docs commit / tag `v1.0.0` |
+| T-950 | Owner UI pass: sticky violet/gold header, floating consultant bubble, history "in development" marker, back-home links | done | `cc2ee31` |
+| T-951 | Admin display settings: home button label + step reveal mode; reuse existing profile/lang switcher | done | `cc2ee31` |
 
 ## Next steps (max 3)
-1. Owner review of deferred T-920 items: SQL `profiles` DELETE revoke + staff policy review (T-915/D-016), sign-up profile-row trigger, `app_config` weekly config loader, tri-state entitlement errors, live auth/RPC wiring.
-2. T-914 major dependency upgrade (`react-router-dom` v7, dev-chain majors) — needs Owner OK.
-3. Send the final report through the alert bot (`C:\Users\msale\Desktop\alertBOT`).
+1. Owner review of the new UI/display settings (`artifacts/t950-*.png`); note display preferences are stored per browser/device (D-018).
+2. Owner review of deferred T-920 items: SQL `profiles` DELETE revoke + staff policy review (T-915/D-016), sign-up profile-row trigger, `app_config` weekly config loader, tri-state entitlement errors, live auth/RPC wiring.
+3. T-914 major dependency upgrade (`react-router-dom` v7, dev-chain majors) — needs Owner OK.
 
 ## Blocked / waiting for the Owner
 - D-017 (T-920 deferrals): sign-up profile-row trigger, `app_config` weekly config loader, tri-state entitlement error handling, live auth/RPC wiring — all need Owner-approved SQL/RPC or live project; no SQL/RLS changed.
+- D-018 (T-950/T-951): `homeLabelMode` and `readingRevealMode` live in localStorage and apply per browser/device; global admin propagation needs Owner-approved Supabase config/RPC (D-017).
 - D-015 is closed (2026-12-20, Owner chose A; `tx-esc` fixture got `currency: undefined`, `cfbf2ec`; full suite green). D-013 is closed (2026-12-19, option A; `edge.test.ts:518` expects `invalid-spread`).
 - **T-915 SQL policy note (needs Owner OK for RLS edit)**: `supabase/migrations/0001_init.sql` has `profiles: own rows` `for all using (auth.uid() = id)` with column-limited grants, but no explicit `revoke delete on profiles from anon, authenticated`; staff-read policies across tables need a review pass. No SQL changed (RLS is the admin shield; no SQL merge without Owner OK).
 - A real Supabase project (URL/anon key) is needed to run auth against live data. App currently renders with defaults (guest; adapters unused; admin pages render localized empty/unavailable states).
@@ -85,6 +88,7 @@
 - `seed.test.ts` CRLF flakiness mitigated by `.gitattributes` (LF); fresh Windows checkouts should now be LF.
 - Alert bot `@ahsksbdbdn_bot` (C:\Users\msale\Desktop\alertBOT) running, remembers subscribers; token was pasted in chat → Owner advised to revoke via BotFather.
 - Lighthouse CLI is not installed; final T-930 smoke used performance timings (FCP ~0.33s mobile / ~0.14s desktop, ~85 KB initial) instead of a Lighthouse score.
+- D-018: admin display settings (home label, reveal mode) persist only in the current browser; staff browser check of `/admin/toggles` needs a live staff role API (guest `/admin` 403 verified, settings paths verified via localStorage + unit tests).
 
 ## In-flight subagents
 - None active. All W3 page jobs ended (some cut off before committing); lead finished the 4 pages locally from their committed test suites: ContentPage (31 tests), SpreadsAdminPage (19), TogglesPage (26), TransactionsPage (19, 1 red D-015 fixture conflict). Commit `1c5a0c3`.
@@ -101,13 +105,14 @@
 
 ## Handoff block (for a new chat or another model)
 - Read first: `AGENTS.md`, `progress.md`, `plan.md`, `spec.md`, `decisions.md`.
-- Where we stopped: **v1.0.0 release ready** (M7). T-920 review findings fixed: own-scope filters in personal Supabase adapters (`4f5d0e1`), FR-2 profile fields/display-name API + reading history auto-save (`9a2dd3a`), favicon 404 removed + final artifacts (`c496c10`). T-930 final headless Edge walkthrough on production preview (390x844 + 1440x900): 0 overflow, 0 console errors, 5 catalog links, 3 consultant cards, guest admin 403, RU→EN; FCP ~0.33s mobile / ~0.14s desktop, ~85 KB initial (Lighthouse CLI not installed). Full suite **1164 tests / 89 files green**; lint/typecheck/build green. README rewritten; D-017 records deferrals. Next: Owner decisions on deferred SQL/RPC items + T-914; send final report via alert bot.
+- Where we stopped: **v1.0.0 + post-release UI pass T-950/T-951** (`cc2ee31`). New sticky violet/gold header (Главная/Таролог, history badge, favorites, profile, language, theme), floating consultant bubble, back-home links, history/favorites lists preserved (back link outside counted section), public header hidden on `/admin`; admin display settings in `TogglesPage` (home label, reveal mode all/step), `ReadingView` step reveal + reset on redraw, RU/EN strings. Display prefs are localStorage per browser (D-018). Full suite **1180 tests / 93 files green**; lint/typecheck/build green; headless Edge visual check 390x844 + 1440x900: 0 overflow, 0 console errors, light+dark, `artifacts/t950-*.png`. Next: Owner review + deferred SQL/RPC/T-914 decisions.
 - Watch out: app still boots as guest (`signedIn=false`); live auth UI + adapter wiring in `src/main.tsx` are not connected (no live Supabase project). Admin pages are wired via props; live data/actions need Owner-approved RPC/policies (RLS own-row profiles, no transaction_log/grant inserts); staff browser check blocked without live role API (guest `/admin` → 403 verified). Sign-up profile-row trigger, `app_config` weekly loader, tri-state entitlement errors are deferred (D-017); no SQL/RLS changed.
 - Watch out: child subagents must not edit `plan.md`/`progress.md`/`spec.md`/`decisions.md`/`AGENTS.md`; lead updates docs. `src/App.tsx` and `src/i18n/strings.ts` are the main merge-conflict spots. Each delegated run is cut after ~10 min → tell them to commit early. Fresh worktrees on Windows need `npm install`; `.gitattributes` pins LF. AC-7.3 (purchase → transaction_log) and live star issue/adjust need Owner-approved server-side RPC; weekly access does NOT write an entitlement row (claim row is source of truth).
 - Do NOT: edit `spec.md` without the Owner's OK; run `git reset --hard`; delete docs.
 - Watch out: git repo was initialized inside the project folder (`C:\Users\msale\Desktop\tarolog`) — the parent home dir has its own unrelated git repo, do not mix them. Windows case-insensitive filesystem: AGENTS.md / agents.md are the same file — keep the name `AGENTS.md`.
 
 ## Session log (newest first)
+- 2026-12-20 opencode: T-950/T-951 Owner UI pass (`cc2ee31`) — added `Header` (sticky violet/gold, home label from prefs, history "в разработке", favorites/profile/icons/lang/theme) + `ConsultantBubble` outside header; `displayPrefs` localStorage (`tarolog.homeLabelMode` default home, `tarolog.readingRevealMode` default all) + subscription; `BackHomeLink` on History/Favorites (outside list sections to preserve list link counts); admin `TogglesPage` display section (staff-only, testids) and `ReadingView` step reveal with progress + Next card + reset on redraw (draw version key; also in Consultant); violet/gold light/dark CSS palette, mobile header icons with labels sr-only, step controls padded to avoid bubble overlap; public header hidden on `/admin` to avoid duplicate "Главная". TDD tests: `displayPrefs.test.ts` (4), `header.test.tsx` (5), `readingReveal.test.tsx` (4), `displaySettings.test.tsx` (3) = 16 new; full suite **1180 tests / 93 files green**; lint/typecheck/build green. Headless Edge (Playwright from global skill, system Edge) 390x844 + 1440x900: 0 overflow/0 console errors/0 failed requests, sticky header top 0 after scroll, bubble fixed outside header, history back-home, brand label, step reveal 1→2 cards + progress, guest `/admin` 403; screenshots `artifacts/t950-*.png`. D-018 added (per-browser prefs; global propagation deferred).
 - 2026-12-20 opencode: M7 release done — T-920 review fixed with Owner permission for adapter test updates: own-scope `.eq('user_id'/'id')` on history/stars/purchase reads (`4f5d0e1`, also cleaned no-op transaction type mapping); T-921/T-922 profile display-name API + FR-2 fields/links on `/profile` and auto-save of spread readings to history when signed in (`9a2dd3a`, +14 tests); T-930 final visual/performance smoke on production preview (390x844 + 1440x900, 0 overflow, 0 console errors; fixed favicon 404 via inline data URI, `c496c10`; artifacts `artifacts/final-*.png`; FCP ~0.33s mobile/~0.14s desktop, ~85 KB initial; Lighthouse CLI not installed); T-940 README rewrite, D-017 deferrals, progress/handover final, tag `v1.0.0`. Full suite **1164 tests / 89 files green**; lint/typecheck/build green. Deferred to Owner: sign-up profile trigger, `app_config` loader, tri-state entitlement errors, T-915 SQL policy review, T-914 deps, live auth/RPC wiring.
 - 2026-12-20 opencode: M6 done — T-061 (`ae067af`): `tarolog.lang` persistence, `LanguageApi` on `profiles.language`, RU fallback `resolveStrings`, pre-paint html lang, 22 new tests; T-062: stats demo tag moved to catalog + EN-only screen tests (8 routes + drawn reading, no Cyrillic); T-063 (`cb053a9`): mobile header wrap + 44px touch targets, 8 guest routes overflow 0; T-064: headless Edge walkthrough 390x844 + 1440x900 green, 0 console errors, screenshots `artifacts/m5-*`/`m6-mobile-*`. Full suite **1151 tests / 86 files green**; lint/typecheck/build green. Tagged `stable-M6`.
 - 2026-12-20 opencode: M5 browser check via headless Edge (Playwright from global skill) at 390x844 + 1440x900 — catalog (5 links), single-pull detail, draw reading, consultant (3 cards), profile guest, admin guest 403, RU→EN switch («Spread catalog»); 0 horizontal overflow on every screen, 0 console errors; screenshots `artifacts/m5-*.png`. Tagged `stable-M5`.
