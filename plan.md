@@ -173,9 +173,9 @@
 - [x] **T-913** Input validation hardening (audit MEDIUM): client question max length (300) instead of raw DB error; validate `favorites.targetKey`/`targetType`; weekly `spreadKey` whitelist; stars issue/adjust bounds (int, max) + atomic apply; auth password min/max bounds. Tests first.
   - Refs: FR-1, FR-6, FR-8, FR-9, FR-17 | Size: M | Parallel-safe: yes | Depends: none (T-050 merged)
   - Done when: tests cover invalid/long/boundary inputs on services + UI and pass (merged 8089617; 36 new tests; stars atomicity still needs server RPC)
-- [ ] **T-914** Dependency review/upgrade + pin exact versions (audit #3 HIGH, #8): `react-router-dom` v7 (or documented mitigation), dev-chain vulns (vitest/vite/happy-dom/esbuild), exact pins per AGENTS pin rule; major upgrade needs Owner OK before merge.
+- [x] **T-914** Dependency review/upgrade + pin exact versions (audit #3 HIGH, #8): `react-router-dom` v7 (or documented mitigation), dev-chain vulns (vitest/vite/happy-dom/esbuild), exact pins per AGENTS pin rule; major upgrade needs Owner OK before merge.
   - Refs: DoD security | Size: M | Parallel-safe: no | Depends: Owner OK
-  - Done when: `npm audit` clean or documented accepted risks; suite green
+  - Done when: `npm audit` clean or documented accepted risks; suite green — done (`6f2c9f3`): exact pins (react-router-dom 7.18.8, vite 8.4.4, vitest 5.1.2, happy-dom 21.0.4, @vitejs/plugin-react 6.3.1), `npm audit` 0 vulnerabilities, 1180 tests / 93 files green, lint/typecheck/build green, mobile+desktop Edge smoke 0 overflow/0 errors; happy-dom 21 test storage shim (D-019).
 - [x] **T-915** Hygiene (audit LOW): add lint script (ESLint or documented decision), production `sourcemap` setting, revoke `profiles` DELETE / review staff read policies, keep `.gitattributes`, verify no secrets. 
   - Refs: DoD | Size: S | Parallel-safe: yes | Depends: none
   - Done when: lint script (`tsc -b`, D-016), `sourcemap: false`, `.gitattributes` kept, no secrets tracked (`28a7758`); SQL `profiles` DELETE revoke/staff-policy review pending Owner OK for RLS edit.

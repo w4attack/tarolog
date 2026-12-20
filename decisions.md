@@ -126,3 +126,12 @@
 - Options: **A (chosen)** store display preferences in localStorage (`tarolog.homeLabelMode`, `tarolog.readingRevealMode`) with an admin UI gated by the existing staff role check; settings take effect on the current browser/device and update immediately (header listens for changes). **B** store globally in Supabase `app_config` (would require Owner-approved SQL/RPC and live wiring; not available now).
 - Decision: **A** — same device-local pattern as the language switcher mode; defaults preserve current behavior (`home` label, all cards at once). Global admin propagation is deferred until Owner-approved Supabase config/RPC exists (see D-017).
 - Status: active
+
+## D-019 T-914 dependency upgrade and happy-dom 21 test storage shim
+- Date: 2026-12-20 | Decided by: lead (autopilot C) | Approved by: Owner: yes (T-914 upgrade scope)
+- Context: Owner approved T-914. Before upgrade `npm audit` showed 9 vulnerabilities (1 high, 4 critical, 4 moderate) in `react-router`/`react-router-dom`, `happy-dom`, `vitest`/`@vitest/mocker`/`tinypool`, and `esbuild`. Vite 8 pulls Rolldown; Node 24.13.1 and npm 11.8.0 satisfy engine requirements.
+- Decision: pin exact versions (remove carets): `react-router-dom` 7.18.8, `vite` 8.4.4, `vitest` 5.1.2, `happy-dom` 21.0.4, `@vitejs/plugin-react` 6.3.1, plus exact versions for all remaining runtime/dev packages; regenerate `package-lock.json`. Result: `npm audit` reports 0 vulnerabilities.
+- Compatibility note: happy-dom 21 wraps Storage in a Proxy whose `getOwnPropertyDescriptor`/`deleteProperty` traps prevent `vi.restoreAllMocks()` from restoring `vi.spyOn(window.localStorage, ...)`. Existing i18n tests were not edited. Added test-only facade `scripts/vitest.setup.ts` (wired via `vitest.config.ts` `setupFiles`) that delegates to happy-dom storage while keeping `Storage.prototype` spies functional.
+- Environment note: npm 11.8.0 initially omitted optional `@rolldown/binding-win32-x64-msvc` on this Windows machine; explicit `npm install --no-save @rolldown/binding-win32-x64-msvc@1.5.1` fixed the local install. `package-lock.json` contains the optional entry for reproducible installs.
+- Verification: 1180 tests / 93 files green; lint/typecheck/build green; headless Edge smoke at 390x844 and 1440x900 (home, history, reading draw, guest admin, dark desktop) with 0 overflow, 0 console errors, 0 failed requests.
+- Status: active
