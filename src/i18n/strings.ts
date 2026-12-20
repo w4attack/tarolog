@@ -6,6 +6,7 @@ export interface Strings {
   navAria: string
   readingNextCard: string
   catalogTitle: string
+  catalogSubtitle: string
   positions: string
   empty: string
   notFound: string
@@ -55,6 +56,22 @@ export interface Strings {
   profileTheme: string
   profileHistoryLink: string
   profileFavoritesLink: string
+  authTitle: string
+  authSubtitle: string
+  authSignIn: string
+  authSignUp: string
+  authEmail: string
+  authPassword: string
+  authPasswordHint: string
+  authSwitchToSignUp: string
+  authSwitchToSignIn: string
+  authUnavailable: string
+  authConfirmation: string
+  authSignOut: string
+  authSigningIn: string
+  authSigningUp: string
+  authGuestCta: string
+  authSignedInAs: string
   langSwitchAria: string
   consultantTitle: string
   consultantQuestionLabel: string
@@ -296,6 +313,13 @@ export interface Strings {
   adminDisplayRevealMode: string
   adminDisplayRevealAll: string
   adminDisplayRevealStep: string
+  adminDisplayThemeControl: string
+  adminDisplayThemeIcon: string
+  adminDisplayThemeWords: string
+  adminDisplayThemeSlider: string
+  adminDisplayFavoritesIcon: string
+  adminDisplayFavoritesHeart: string
+  adminDisplayFavoritesBookmark: string
   adminDisplayForbidden: string
 }
 
@@ -306,6 +330,7 @@ const catalogs: Record<Lang, Strings> = {
     navAria: 'Навигация по сайту',
     readingNextCard: 'Следующая карта',
     catalogTitle: 'Каталог раскладов',
+    catalogSubtitle: 'Выберите расклад — от короткого ответа на день до глубокого разбора ситуации.',
     positions: 'Позиции',
     empty: 'Расклады скоро появятся — загляните позже.',
     notFound: 'Страница не найдена',
@@ -355,6 +380,23 @@ const catalogs: Record<Lang, Strings> = {
     profileTheme: 'Тема',
     profileHistoryLink: 'История раскладов',
     profileFavoritesLink: 'Избранное',
+    authTitle: 'Вход и регистрация',
+    authSubtitle: 'Сохраняйте расклады, избранное и баланс звёзд в своём аккаунте.',
+    authSignIn: 'Войти',
+    authSignUp: 'Создать аккаунт',
+    authEmail: 'Email',
+    authPassword: 'Пароль',
+    authPasswordHint: 'Минимум 6 символов.',
+    authSwitchToSignUp: 'Нет аккаунта? Зарегистрироваться',
+    authSwitchToSignIn: 'Уже есть аккаунт? Войти',
+    authUnavailable:
+      'Авторизация недоступна: не настроено подключение к Supabase. Добавьте VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY в .env.',
+    authConfirmation: 'Проверьте почту и подтвердите аккаунт, затем войдите.',
+    authSignOut: 'Выйти',
+    authSigningIn: 'Входим…',
+    authSigningUp: 'Создаём аккаунт…',
+    authGuestCta: 'Войти или зарегистрироваться',
+    authSignedInAs: 'Вы вошли в аккаунт',
     langSwitchAria: 'Сменить язык',
     consultantTitle: 'Консультант',
     consultantQuestionLabel: 'Ваш вопрос',
@@ -600,6 +642,13 @@ const catalogs: Record<Lang, Strings> = {
     adminDisplayRevealMode: 'Показ карт в раскладе',
     adminDisplayRevealAll: 'Все карты сразу',
     adminDisplayRevealStep: 'По одной карте (кнопка «Следующая карта»)',
+    adminDisplayThemeControl: 'Вид переключателя темы',
+    adminDisplayThemeIcon: 'Иконка (клик переключает тему)',
+    adminDisplayThemeWords: 'Слова',
+    adminDisplayThemeSlider: 'Слайдер',
+    adminDisplayFavoritesIcon: 'Иконка избранного',
+    adminDisplayFavoritesHeart: 'Сердце',
+    adminDisplayFavoritesBookmark: 'Закладка',
     adminDisplayForbidden:
       'Менять визуал и анимации могут только владелец и администратор.',
   },
@@ -609,6 +658,7 @@ const catalogs: Record<Lang, Strings> = {
     navAria: 'Site navigation',
     readingNextCard: 'Next card',
     catalogTitle: 'Spread catalog',
+    catalogSubtitle: 'Choose a spread — from a quick card of the day to a deep reading of the situation.',
     positions: 'Positions',
     empty: 'Spreads coming soon — check back later.',
     notFound: 'Page not found',
@@ -658,6 +708,23 @@ const catalogs: Record<Lang, Strings> = {
     profileTheme: 'Theme',
     profileHistoryLink: 'Reading history',
     profileFavoritesLink: 'Favorites',
+    authTitle: 'Sign in & sign up',
+    authSubtitle: 'Keep your readings, favorites, and star balance in one account.',
+    authSignIn: 'Sign in',
+    authSignUp: 'Create account',
+    authEmail: 'Email',
+    authPassword: 'Password',
+    authPasswordHint: 'At least 6 characters.',
+    authSwitchToSignUp: 'No account? Sign up',
+    authSwitchToSignIn: 'Already have an account? Sign in',
+    authUnavailable:
+      'Sign-in is unavailable: Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.',
+    authConfirmation: 'Check your email and confirm the account, then sign in.',
+    authSignOut: 'Sign out',
+    authSigningIn: 'Signing in…',
+    authSigningUp: 'Creating account…',
+    authGuestCta: 'Sign in or create an account',
+    authSignedInAs: 'You are signed in',
     langSwitchAria: 'Change language',
     consultantTitle: 'Consultant',
     consultantQuestionLabel: 'Your question',
@@ -899,6 +966,13 @@ const catalogs: Record<Lang, Strings> = {
     adminDisplayRevealMode: 'Spread card reveal',
     adminDisplayRevealAll: 'All cards at once',
     adminDisplayRevealStep: 'One card at a time ("Next card" button)',
+    adminDisplayThemeControl: 'Theme control style',
+    adminDisplayThemeIcon: 'Icon (click toggles the theme)',
+    adminDisplayThemeWords: 'Words',
+    adminDisplayThemeSlider: 'Slider',
+    adminDisplayFavoritesIcon: 'Favorites icon',
+    adminDisplayFavoritesHeart: 'Heart',
+    adminDisplayFavoritesBookmark: 'Bookmark',
     adminDisplayForbidden: 'Only the owner and admin can change visuals and animations.',
   },
 }

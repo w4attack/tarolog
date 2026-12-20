@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import { useLang } from '../i18n/lang'
 import { strings } from '../i18n/strings'
 import { formatCardCount, formatPrice } from '../i18n/format'
 import { ReadingFlow } from './ReadingFlow'
 import { FavoriteButton } from './FavoriteButton'
+import { BackHomeLink } from './BackHome'
+import { CardsIcon } from './icons'
 import type { CatalogSpread } from '../catalog/catalog'
 import type { PurchaseApi } from '../api/purchase'
 import type { WeeklyApi, WeeklyState } from '../api/weekly'
@@ -232,22 +233,46 @@ export function SpreadDetail({
   }
 
   return (
-    <article data-testid="spread-detail">
-      <Link to="/">{t.backHome}</Link>
-      <h1>{spread.name}</h1>
-      <p>{formatCardCount(lang, spread.cardCount)}</p>
-      {price && <p>{formatPrice(price.amount, price.currency)}</p>}
-      <h2>{t.positions}</h2>
-      <ol>
-        {spread.positions.map((position) => (
-          <li key={position.index}>
-            <strong>{position.name}</strong>
-            <p>{position.meaning}</p>
-          </li>
-        ))}
-      </ol>
-      <FavoriteButton favorites={favorites} signedIn={signedIn} targetType="spread" targetKey={spread.key} />
-      {gate}
+    <article data-testid="spread-detail" className="page-shell spread-detail">
+      <BackHomeLink />
+      <header className="detail-hero panel">
+        <span className="eyebrow">{t.appTitle}</span>
+        <h1>{spread.name}</h1>
+        <div className="meta-row">
+          <span className="chip">
+            <CardsIcon size={15} />
+            {formatCardCount(lang, spread.cardCount)}
+          </span>
+          {price && (
+            <span className="chip chip--price">
+              {formatPrice(price.amount, price.currency)}
+            </span>
+          )}
+        </div>
+        <FavoriteButton
+          favorites={favorites}
+          signedIn={signedIn}
+          targetType="spread"
+          targetKey={spread.key}
+        />
+      </header>
+      <section className="detail-section">
+        <h2>{t.positions}</h2>
+        <ol className="positions-grid">
+          {spread.positions.map((position) => (
+            <li key={position.index} className="position-card">
+              <span className="position-card__index" aria-hidden="true">
+                {position.index}
+              </span>
+              <div>
+                <strong>{position.name}</strong>
+                <p>{position.meaning}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section className="draw-panel panel">{gate}</section>
     </article>
   )
 }

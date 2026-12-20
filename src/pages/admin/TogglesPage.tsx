@@ -7,12 +7,18 @@ import {
   type LangSwitcherMode,
 } from '../../i18n/switcherMode'
 import {
+  getFavoritesIconMode,
   getHomeLabelMode,
   getReadingRevealMode,
+  getThemeControlMode,
+  setFavoritesIconMode,
   setHomeLabelMode,
   setReadingRevealMode,
+  setThemeControlMode,
+  type FavoritesIconMode,
   type HomeLabelMode,
   type ReadingRevealMode,
+  type ThemeControlMode,
 } from '../../ui/displayPrefs'
 import type { Role } from '../../api/roles'
 import {
@@ -87,6 +93,12 @@ export default function TogglesPage({ api, currentRole }: TogglesPageProps = {})
   )
   const [readingRevealMode, setReadingRevealModeState] = useState<ReadingRevealMode>(() =>
     getReadingRevealMode(),
+  )
+  const [themeControlMode, setThemeControlModeState] = useState<ThemeControlMode>(() =>
+    getThemeControlMode(),
+  )
+  const [favoritesIconMode, setFavoritesIconModeState] = useState<FavoritesIconMode>(() =>
+    getFavoritesIconMode(),
   )
 
   const canManageSwitcher = currentRole != null && MANAGE_ROLES.includes(currentRole)
@@ -179,6 +191,18 @@ export default function TogglesPage({ api, currentRole }: TogglesPageProps = {})
     if (!canManageSwitcher) return
     setReadingRevealMode(next)
     setReadingRevealModeState(next)
+  }
+
+  function handleThemeControlChange(next: ThemeControlMode) {
+    if (!canManageSwitcher) return
+    setThemeControlMode(next)
+    setThemeControlModeState(next)
+  }
+
+  function handleFavoritesIconChange(next: FavoritesIconMode) {
+    if (!canManageSwitcher) return
+    setFavoritesIconMode(next)
+    setFavoritesIconModeState(next)
   }
 
   const switcherModeLabel =
@@ -349,6 +373,39 @@ export default function TogglesPage({ api, currentRole }: TogglesPageProps = {})
           >
             <option value="all">{t.adminDisplayRevealAll}</option>
             <option value="step">{t.adminDisplayRevealStep}</option>
+          </select>
+        </label>
+        <label htmlFor="toggles-theme-control" style={boxStyle}>
+          {t.adminDisplayThemeControl}
+          <select
+            id="toggles-theme-control"
+            data-testid="toggles-theme-control"
+            value={themeControlMode}
+            disabled={!canManageSwitcher}
+            onChange={(event) =>
+              handleThemeControlChange(event.target.value as ThemeControlMode)
+            }
+            style={{ ...inputStyle, maxWidth: '16rem' }}
+          >
+            <option value="icon">{t.adminDisplayThemeIcon}</option>
+            <option value="words">{t.adminDisplayThemeWords}</option>
+            <option value="slider">{t.adminDisplayThemeSlider}</option>
+          </select>
+        </label>
+        <label htmlFor="toggles-favorites-icon" style={boxStyle}>
+          {t.adminDisplayFavoritesIcon}
+          <select
+            id="toggles-favorites-icon"
+            data-testid="toggles-favorites-icon"
+            value={favoritesIconMode}
+            disabled={!canManageSwitcher}
+            onChange={(event) =>
+              handleFavoritesIconChange(event.target.value as FavoritesIconMode)
+            }
+            style={{ ...inputStyle, maxWidth: '16rem' }}
+          >
+            <option value="heart">{t.adminDisplayFavoritesHeart}</option>
+            <option value="bookmark">{t.adminDisplayFavoritesBookmark}</option>
           </select>
         </label>
         {!canManageSwitcher && (

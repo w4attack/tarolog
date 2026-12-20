@@ -26,9 +26,15 @@ function GuestHint() {
   return (
     <>
       <BackHomeLink />
-      <section data-testid="history">
-        <h1>{t.historyTitle}</h1>
-        <p>{t.historySignIn}</p>
+      <section data-testid="history" className="page-shell guest-page">
+        <div className="guest-card">
+          <span className="eyebrow">{t.appTitle}</span>
+          <h1>{t.historyTitle}</h1>
+          <p>{t.historySignIn}</p>
+          <Link to="/auth" className="btn btn--primary">
+            {t.authGuestCta}
+          </Link>
+        </div>
       </section>
     </>
   )
@@ -103,48 +109,67 @@ export function HistoryListPage({ history, signedIn = false }: { history?: Histo
   return (
     <>
       <BackHomeLink />
-      <section data-testid="history">
-        <h1>{t.historyTitle}</h1>
-        {error && <p role="alert">{error}</p>}
-      {error && retry && (
-        <button
-          type="button"
-          onClick={() => {
-            const action = retry
-            setError(null)
-            setRetry(null)
-            action.run()
-          }}
-        >
-          {t.uxRetry}
-        </button>
-      )}
-      {rows === null && !error && <p>{t.historyLoading}</p>}
-      {rows !== null && rows.length === 0 && (
-        <>
-          <p>{t.historyEmpty}</p>
-          <Link to="/">{t.uxBackCatalog}</Link>
-        </>
-      )}
-      {rows !== null && rows.length > 0 && (
-        <>
-          <ul>
-            {rows.map((row) => {
-              const spread = getSpread(row.spreadKey)
-              const name = spread ? (lang === 'ru' ? spread.nameRu : spread.nameEn) : row.spreadKey
-              return (
-                <li key={row.id}>
-                  <Link to={`/history/${row.id}`}>{name}</Link>
-                  <span> — {formatDate(row.createdAt, lang)}</span>
-                </li>
-              )
-            })}
-          </ul>
-          <button type="button" disabled={clearing} onClick={handleClear}>
-            {t.historyClear}
+      <section data-testid="history" className="page-shell list-page">
+        <header className="page-hero page-hero--compact">
+          <span className="eyebrow">{t.appTitle}</span>
+          <h1>{t.historyTitle}</h1>
+        </header>
+        {error && (
+          <p role="alert" className="form-alert">
+            {error}
+          </p>
+        )}
+        {error && retry && (
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={() => {
+              const action = retry
+              setError(null)
+              setRetry(null)
+              action.run()
+            }}
+          >
+            {t.uxRetry}
           </button>
-        </>
-      )}
+        )}
+        {rows === null && !error && <p className="muted">{t.historyLoading}</p>}
+        {rows !== null && rows.length === 0 && (
+          <div className="panel empty-state">
+            <p>{t.historyEmpty}</p>
+            <Link to="/" className="btn btn--primary">
+              {t.uxBackCatalog}
+            </Link>
+          </div>
+        )}
+        {rows !== null && rows.length > 0 && (
+          <>
+            <ul className="card-list">
+              {rows.map((row) => {
+                const spread = getSpread(row.spreadKey)
+                const name = spread ? (lang === 'ru' ? spread.nameRu : spread.nameEn) : row.spreadKey
+                return (
+                  <li key={row.id}>
+                    <Link to={`/history/${row.id}`} className="card-list__title">
+                      {name}
+                    </Link>
+                    <span className="muted"> {formatDate(row.createdAt, lang)}</span>
+                  </li>
+                )
+              })}
+            </ul>
+            <div>
+              <button
+                type="button"
+                className="btn btn--ghost"
+                disabled={clearing}
+                onClick={handleClear}
+              >
+                {t.historyClear}
+              </button>
+            </div>
+          </>
+        )}
       </section>
     </>
   )
@@ -243,12 +268,19 @@ export function HistoryReadingPage({
     )
   }
   return (
-    <article data-testid="history-reading">
+    <article data-testid="history-reading" className="page-shell history-reading">
       <BackHomeLink />
-      <Link to="/history">{t.historyTitle}</Link>
+      <Link to="/history" className="btn btn--ghost btn--sm">
+        {t.historyTitle}
+      </Link>
       <h1>{reading.spreadName}</h1>
       <ReadingView reading={reading} />
-      <FavoriteButton favorites={favorites} signedIn={signedIn} targetType="reading" targetKey={row.id} />
+      <FavoriteButton
+        favorites={favorites}
+        signedIn={signedIn}
+        targetType="reading"
+        targetKey={row.id}
+      />
     </article>
   )
 }

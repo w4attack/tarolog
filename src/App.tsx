@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { HashRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { LangProvider, useLang, type Lang } from './i18n/lang'
 import { strings } from './i18n/strings'
@@ -7,12 +7,14 @@ import { SpreadDetailPage } from './pages/SpreadDetailPage'
 import { HistoryListPage, HistoryReadingPage } from './pages/HistoryPage'
 import { FavoritesPage } from './pages/FavoritesPage'
 import { ProfilePage } from './pages/ProfilePage'
+import { AuthPage } from './pages/AuthPage'
 import { ConsultantPage } from './pages/ConsultantPage'
 import { NotFound } from './ui/NotFound'
 import { ThemeProvider } from './theme/ThemeProvider'
 import { Header, ConsultantBubble } from './ui/Header'
 import type { ThemeApi } from './api/theme'
 import { StaffGuard } from './ui/StaffGuard'
+import type { AuthService, AuthStatus } from './api/auth'
 import { loadCatalog, type CatalogSource } from './catalog/data'
 import type { ContentOverrides } from './api/admin/contentAdmin'
 import type { LanguageApi } from './api/language'
@@ -59,6 +61,7 @@ interface AppRoutesProps {
   signedIn?: boolean
   spendEnabled?: boolean
   drawFn?: (cardCount: number) => SpreadDraw
+  auth?: AuthService
 }
 
 export function AppRoutes({
@@ -77,10 +80,21 @@ export function AppRoutes({
   signedIn = false,
   spendEnabled = false,
   drawFn,
+  auth,
 }: AppRoutesProps = {}) {
   const { lang } = useLang()
   const t = strings[lang]
   const location = useLocation()
+  const [authStatus, setAuthStatus] = useState<AuthStatus>(() => auth?.getStatus() ?? 'unknown')
+  const effectiveSignedIn = auth ? authStatus === 'signedIn' : signedIn
+
+  useEffect(() => {
+    if (!auth) return
+    const unsubscribe = auth.subscribe(setAuthStatus)
+    if (auth.getStatus() === 'unknown') void auth.restore()
+    return unsubscribe
+  }, [auth])
+
   const isAdminRoute = location.pathname === '/admin' || location.pathname.startsWith('/admin/')
   const consultantOn = isFeatureEnabled(features, 'consultant')
   const starsSpendingOn = isFeatureEnabled(features, 'stars_spending')
@@ -93,9 +107,9 @@ export function AppRoutes({
       base(catalogLang).filter((spread) => !inactive.has(spread.key))
   }, [source, inactiveKey])
   return (
-    <ThemeProvider api={theme} signedIn={signedIn}>
+    <ThemeProvider api={theme} signedIn={effectiveSignedIn}>
     <>
-      {!isAdminRoute && <Header features={features} />}
+      {!isAdminRoute && <Header features={features} signedIn={effectiveSignedIn} />}
       <main className="site-main">
         <Routes>
           <Route path="/" element={<CatalogPage source={effectiveSource} />} />
@@ -104,7 +118,7 @@ export function AppRoutes({
             element={
               <SpreadDetailPage
                 source={effectiveSource}
-                signedIn={signedIn}
+                signedIn={effectiveSignedIn}
                 history={history}
                 purchase={purchase}
                 weekly={weekly}
@@ -113,26 +127,33 @@ export function AppRoutes({
               />
             }
           />
-          <Route path="/history" element={<HistoryListPage history={history} signedIn={signedIn} />} />
+          <Route
+            path="/history"
+            element={<HistoryListPage history={history} signedIn={effectiveSignedIn} />}
+          />
           <Route
             path="/history/:id"
             element={
               <HistoryReadingPage
                 history={history}
-                signedIn={signedIn}
+                signedIn={effectiveSignedIn}
                 favorites={favorites}
                 overrides={overrides}
               />
             }
           />
-          <Route path="/favorites" element={<FavoritesPage favorites={favorites} signedIn={signedIn} />} />
+          <Route
+            path="/favorites"
+            element={<FavoritesPage favorites={favorites} signedIn={effectiveSignedIn} />}
+          />
+          <Route path="/auth" element={<AuthPage auth={auth} />} />
           <Route
             path="/consultant"
             element={
               consultantOn ? (
                 <ConsultantPage
                   history={history}
-                  signedIn={signedIn}
+                  signedIn={effectiveSignedIn}
                   drawFn={drawFn}
                   overrides={overrides}
                 />
@@ -147,7 +168,8 @@ export function AppRoutes({
               <ProfilePage
                 stars={stars}
                 profile={profile}
-                signedIn={signedIn}
+                auth={auth}
+                signedIn={effectiveSignedIn}
                 spendEnabled={spendEnabled || starsSpendingOn}
               />
             }
@@ -174,14 +196,16 @@ export function AppRoutes({
 function App({
   language,
   signedIn = false,
+  auth,
 }: {
   language?: LanguageApi
   signedIn?: boolean
+  auth?: AuthService
 } = {}) {
   return (
     <LangProvider api={language} signedIn={signedIn}>
       <HashRouter>
-        <AppRoutes signedIn={signedIn} />
+        <AppRoutes signedIn={signedIn} auth={auth} />
       </HashRouter>
     </LangProvider>
   )

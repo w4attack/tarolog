@@ -2,6 +2,12 @@ import { useEffect, useState } from 'react'
 import { useLang } from '../i18n/lang'
 import { strings } from '../i18n/strings'
 import type { FavoriteTargetType, FavoritesApi } from '../api/favorites'
+import {
+  getFavoritesIconMode,
+  subscribeDisplayPrefs,
+  type FavoritesIconMode,
+} from './displayPrefs'
+import { FavoritesIcon } from './icons'
 
 interface FavoriteButtonProps {
   favorites?: FavoritesApi
@@ -19,6 +25,9 @@ export function FavoriteButton({ favorites, signedIn = false, targetType, target
   const [error, setError] = useState<string | null>(null)
   const [retry, setRetry] = useState<{ run: () => void } | null>(null)
   const [reloadToken, setReloadToken] = useState(0)
+  const [iconMode, setIconMode] = useState<FavoritesIconMode>(() => getFavoritesIconMode())
+
+  useEffect(() => subscribeDisplayPrefs(() => setIconMode(getFavoritesIconMode())), [])
 
   useEffect(() => {
     if (!favorites || !signedIn) return
@@ -46,9 +55,14 @@ export function FavoriteButton({ favorites, signedIn = false, targetType, target
 
   if (!signedIn) {
     return (
-      <p>
-        <button type="button" onClick={() => setPrompted(true)}>
-          {t.favAdd}
+      <p className="favorite-action">
+        <button
+          type="button"
+          className="btn btn--ghost favorite-button"
+          onClick={() => setPrompted(true)}
+        >
+          <FavoritesIcon mode={iconMode} className="btn-icon" />
+          <span>{t.favAdd}</span>
         </button>
         {prompted && <span data-testid="favorite-signin"> {t.favSignIn}</span>}
       </p>
@@ -82,9 +96,15 @@ export function FavoriteButton({ favorites, signedIn = false, targetType, target
   }
 
   return (
-    <p>
-      <button type="button" disabled={pending || favorited === null} onClick={handleToggle}>
-        {favorited === null ? t.favLoading : favorited ? t.favRemove : t.favAdd}
+    <p className="favorite-action">
+      <button
+        type="button"
+        className="btn btn--ghost favorite-button"
+        disabled={pending || favorited === null}
+        onClick={handleToggle}
+      >
+        <FavoritesIcon mode={iconMode} filled={favorited === true} className="btn-icon" />
+        <span>{favorited === null ? t.favLoading : favorited ? t.favRemove : t.favAdd}</span>
       </button>
       {error && <span role="alert"> {error}</span>}
       {error && retry && (

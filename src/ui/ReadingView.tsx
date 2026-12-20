@@ -22,7 +22,7 @@ export function ReadingView({
   const shown = revealMode === 'step' ? reading.entries.slice(0, visible) : reading.entries
   return (
     <div className="reading-view">
-      <ol data-testid="reading-entries">
+      <ol data-testid="reading-entries" className="reading-entries">
         {shown.map((entry) => (
           <li
             key={entry.positionIndex}

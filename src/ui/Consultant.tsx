@@ -114,52 +114,73 @@ export function Consultant({
   }
 
   return (
-    <section data-testid="consultant">
-      <h1>{t.consultantTitle}</h1>
-      <p>
-        <label>
-          {t.consultantQuestionLabel}
-          <br />
+    <section data-testid="consultant" className="page-shell consultant-page">
+      <header className="page-hero page-hero--compact">
+        <span className="eyebrow">{t.appTitle}</span>
+        <h1>{t.consultantTitle}</h1>
+      </header>
+      <div className="panel consultant-form">
+        <div className="field">
+          <label htmlFor="consultant-question">{t.consultantQuestionLabel}</label>
           <textarea
+            id="consultant-question"
+            className="textarea"
             rows={3}
             value={question}
             maxLength={CONSULTANT_QUESTION_MAX}
             placeholder={t.consultantQuestionPlaceholder}
             onChange={(event) => setQuestion(event.target.value.slice(0, CONSULTANT_QUESTION_MAX))}
           />
-        </label>
-      </p>
-      {question.trim() === '' && <p data-testid="consultant-empty-hint">{t.consultantQuestionHint}</p>}
-      <p>
-        <label>
-          {t.consultantCountLabel}
-          <br />
-          <select value={cardCount} onChange={(event) => setCardCount(Number(event.target.value))}>
+        </div>
+        {question.trim() === '' && (
+          <p data-testid="consultant-empty-hint" className="field__hint">
+            {t.consultantQuestionHint}
+          </p>
+        )}
+        <div className="field">
+          <label htmlFor="consultant-count">{t.consultantCountLabel}</label>
+          <select
+            id="consultant-count"
+            className="select"
+            value={cardCount}
+            onChange={(event) => setCardCount(Number(event.target.value))}
+          >
             {CONSULTANT_CARD_COUNTS.map((count) => (
               <option key={count} value={count}>
                 {formatCardCount(lang, count)}
               </option>
             ))}
           </select>
-        </label>
-      </p>
-      <button type="button" onClick={handleDraw}>
-        {reading ? t.redrawButton : t.drawButton}
-      </button>
-      {error && <p role="alert">{error}</p>}
+        </div>
+        <button type="button" className="btn btn--primary btn--lg" onClick={handleDraw}>
+          {reading ? t.redrawButton : t.drawButton}
+        </button>
+      </div>
+      {error && (
+        <p role="alert" className="form-alert">
+          {error}
+        </p>
+      )}
       {reading && draw && (
-        <div>
+        <div className="panel consultant-result">
           {drawnQuestion && (
-            <p data-testid="consultant-question">
+            <p data-testid="consultant-question" className="consultant-question">
               <strong>{t.consultantQuestionLabel}:</strong> {drawnQuestion}
             </p>
           )}
           <ReadingView key={drawVersion} reading={reading} revealMode={revealMode} />
-          <button type="button" disabled={saving} onClick={handleSave}>
-            {t.consultantSave}
-          </button>
-          {prompted && <span data-testid="consultant-signin"> {t.consultantSignIn}</span>}
-          {saved && <p data-testid="consultant-saved">{t.consultantSaved}</p>}
+          <div className="consultant-actions">
+            <button
+              type="button"
+              className="btn btn--primary"
+              disabled={saving}
+              onClick={handleSave}
+            >
+              {t.consultantSave}
+            </button>
+            {prompted && <span data-testid="consultant-signin"> {t.consultantSignIn}</span>}
+            {saved && <p data-testid="consultant-saved">{t.consultantSaved}</p>}
+          </div>
         </div>
       )}
     </section>

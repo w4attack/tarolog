@@ -30,14 +30,19 @@ export function LangSwitcher() {
 
   if (mode === 'toggle') {
     return (
-      <button type="button" aria-label={next.toUpperCase()} onClick={() => setLang(next)}>
+      <button
+        type="button"
+        className="lang-toggle"
+        aria-label={next.toUpperCase()}
+        onClick={() => setLang(next)}
+      >
         {next.toUpperCase()}
       </button>
     )
   }
 
   return (
-    <div ref={rootRef} style={{ position: 'relative' }}>
+    <div ref={rootRef} className="lang-switcher">
       <button
         type="button"
         data-testid="lang-switcher"
@@ -48,24 +53,7 @@ export function LangSwitcher() {
         {lang.toUpperCase()} ▾
       </button>
       {open && (
-        <div
-          data-testid="lang-menu"
-          role="menu"
-          style={{
-            position: 'absolute',
-            right: 0,
-            top: 'calc(100% + 4px)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.25rem',
-            padding: '0.25rem',
-            border: '1px solid var(--border)',
-            borderRadius: '4px',
-            background: 'var(--surface)',
-            color: 'var(--fg)',
-            zIndex: 10,
-          }}
-        >
+        <div data-testid="lang-menu" role="menu" className="lang-menu">
           <button
             type="button"
             role="menuitem"

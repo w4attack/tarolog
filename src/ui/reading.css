@@ -1,9 +1,49 @@
+.reading-view {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.reading-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: reading-entry;
+}
+
 .reading-entry {
-  border: 1px solid #8884;
-  border-radius: 8px;
-  padding: 0.75rem;
-  margin-bottom: 0.75rem;
+  position: relative;
+  counter-increment: reading-entry;
+  padding: 1rem 1.05rem 1rem 1.2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
   animation: reading-flip 0.45s ease both;
+  transform-origin: center left;
+}
+
+.reading-entry::before {
+  content: counter(reading-entry);
+  position: absolute;
+  top: 0.9rem;
+  right: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  color: var(--accent-2);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--accent-2) 13%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent-2) 30%, var(--border));
+  border-radius: 50%;
 }
 
 @keyframes reading-flip {
@@ -24,35 +64,56 @@
 }
 
 .reading-position {
-  font-size: 0.85rem;
-  opacity: 0.7;
+  padding-right: 2.25rem;
+  color: var(--accent-2);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .reading-card {
   display: flex;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.7rem;
   align-items: baseline;
-  margin-top: 0.25rem;
+  margin-top: 0.3rem;
+}
+
+.reading-card strong {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.2;
 }
 
 .reading-orientation {
-  font-size: 0.8rem;
-  border: 1px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.55rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
   border-radius: 999px;
-  padding: 0 0.5rem;
 }
 
 .reading-orientation--reversed {
-  opacity: 0.75;
-  text-decoration: line-through;
+  color: var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent-2) 34%, var(--border));
 }
 
 .reading-keyword {
-  margin-top: 0.25rem;
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
   font-style: italic;
-  opacity: 0.85;
+}
+
+.reading-entry p {
+  margin-top: 0.45rem;
+  font-size: 0.94rem;
 }
 
 .reading-step-controls {
@@ -60,13 +121,28 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-top: 0.5rem;
-  padding-right: 4.25rem;
+  padding: 0.65rem 0.8rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.reading-step-controls span {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
 .reading-step-controls button {
+  min-height: 2.35rem;
+  padding: 0.45rem 1rem;
+  color: var(--accent-fg);
+  font-weight: 700;
   background: var(--accent);
-  color: #fffbea;
-  border-color: var(--accent-2);
-  font-weight: 600;
+  border-color: var(--accent);
+  border-radius: 999px;
+}
+
+.reading-step-controls button:hover {
+  filter: brightness(1.07);
 }

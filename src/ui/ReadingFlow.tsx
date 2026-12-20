@@ -68,16 +68,20 @@ export function ReadingFlow({
   }
 
   return (
-    <section data-testid="reading-flow">
-      <button type="button" onClick={handleDraw}>
+    <section data-testid="reading-flow" className="reading-flow">
+      <button type="button" className="btn btn--primary btn--lg" onClick={handleDraw}>
         {reading ? t.redrawButton : t.drawButton}
       </button>
       {saveError && (
-        <p role="alert">
+        <p role="alert" className="form-alert">
           {t.consultantSaveError} {saveError}
         </p>
       )}
-      {saved && <p data-testid="reading-saved">{t.consultantSaved}</p>}
+      {saved && (
+        <p data-testid="reading-saved" className="form-success">
+          {t.consultantSaved}
+        </p>
+      )}
       {reading && <ReadingView key={drawVersion} reading={reading} revealMode={revealMode} />}
     </section>
   )
