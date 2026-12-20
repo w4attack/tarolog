@@ -98,6 +98,7 @@ export interface Strings {
   adminStatsPeriod30d: string
   adminStatsPeriodAll: string
   adminStatsDemo: string
+  adminStatsDemoTag: string
   adminStatsRevenue: string
   adminStatsActiveUsers: string
   adminStatsDraws: string
@@ -377,6 +378,7 @@ const catalogs: Record<Lang, Strings> = {
     adminStatsPeriod30d: '30 дней',
     adminStatsPeriodAll: 'Всё время',
     adminStatsDemo: 'Демо-данные: суммы не являются реальными платежами.',
+    adminStatsDemoTag: 'демо',
     adminStatsRevenue: 'Выручка (демо)',
     adminStatsActiveUsers: 'Активные пользователи',
     adminStatsDraws: 'Расклады',
@@ -658,6 +660,7 @@ const catalogs: Record<Lang, Strings> = {
     adminStatsPeriod30d: '30 days',
     adminStatsPeriodAll: 'All time',
     adminStatsDemo: 'Demo data: totals are not real payments.',
+    adminStatsDemoTag: 'demo',
     adminStatsRevenue: 'Revenue (demo)',
     adminStatsActiveUsers: 'Active users',
     adminStatsDraws: 'Draws',

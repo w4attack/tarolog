@@ -195,7 +195,7 @@ export default function StatsPage({ api, currentRole = null, now }: StatsPagePro
             <div style={cardStyle} data-testid="stats-revenue">
               <span>{t.adminStatsRevenue}</span>
               <strong data-testid="stats-revenue-value">{revenueText}</strong>
-              <span style={{ color: 'var(--muted)' }}>{lang === 'ru' ? 'демо' : 'demo'}</span>
+              <span style={{ color: 'var(--muted)' }}>{t.adminStatsDemoTag}</span>
             </div>
             <div style={cardStyle} data-testid="stats-active-users">
               <span>{t.adminStatsActiveUsers}</span>
