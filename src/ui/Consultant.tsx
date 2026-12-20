@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { drawSpread, type SpreadDraw } from '../engine/draw'
 import { buildReading } from '../engine/reading'
 import { formatCardCount } from '../i18n/format'
@@ -7,6 +7,7 @@ import { strings } from '../i18n/strings'
 import type { HistoryApi } from '../api/history'
 import type { ContentOverrides } from '../api/admin/contentAdmin'
 import { ReadingView } from './ReadingView'
+import { getReadingRevealMode } from './displayPrefs'
 import './reading.css'
 
 /** Canonical card counts the consultant offers (map to canonical spreads). */
@@ -62,11 +63,17 @@ export function Consultant({
   const [saving, setSaving] = useState(false)
   const [prompted, setPrompted] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [revealMode] = useState(() => getReadingRevealMode())
+  const [drawVersion, setDrawVersion] = useState(0)
 
-  const reading = draw ? buildReading(draw, lang, { overrides }) : null
+  const reading = useMemo(
+    () => (draw ? buildReading(draw, lang, { overrides }) : null),
+    [draw, drawVersion, lang, overrides],
+  )
 
   function handleDraw() {
     setDraw(drawFn(cardCount))
+    setDrawVersion((current) => current + 1)
     setDrawnQuestion(question.trim())
     setSaved(false)
     setPrompted(false)
@@ -147,7 +154,7 @@ export function Consultant({
               <strong>{t.consultantQuestionLabel}:</strong> {drawnQuestion}
             </p>
           )}
-          <ReadingView reading={reading} />
+          <ReadingView key={drawVersion} reading={reading} revealMode={revealMode} />
           <button type="button" disabled={saving} onClick={handleSave}>
             {t.consultantSave}
           </button>

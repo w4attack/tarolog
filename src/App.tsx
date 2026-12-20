@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo } from 'react'
-import { HashRouter, Link, Route, Routes } from 'react-router-dom'
+import { HashRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { LangProvider, useLang, type Lang } from './i18n/lang'
 import { strings } from './i18n/strings'
 import { CatalogPage } from './pages/CatalogPage'
@@ -9,9 +9,8 @@ import { FavoritesPage } from './pages/FavoritesPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { ConsultantPage } from './pages/ConsultantPage'
 import { NotFound } from './ui/NotFound'
-import { LangSwitcher } from './ui/LangSwitcher'
-import { ThemeToggle } from './ui/ThemeToggle'
 import { ThemeProvider } from './theme/ThemeProvider'
+import { Header, ConsultantBubble } from './ui/Header'
 import type { ThemeApi } from './api/theme'
 import { StaffGuard } from './ui/StaffGuard'
 import { loadCatalog, type CatalogSource } from './catalog/data'
@@ -32,57 +31,6 @@ import {
 
 // Admin code is a separate chunk: fetched only when a staff member opens /admin (T-050).
 const AdminSection = lazy(() => import('./ui/admin/AdminSection'))
-
-function Header({ features }: { features?: Partial<FeatureToggles> }) {
-  const { lang } = useLang()
-  const t = strings[lang]
-  const consultantOn = isFeatureEnabled(features, 'consultant')
-  const switcherOn = isFeatureEnabled(features, 'language_switcher')
-  return (
-    <header
-      style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        gap: '1rem',
-        padding: '0.75rem 1rem',
-        borderBottom: '1px solid var(--border)',
-      }}
-    >
-      <strong>{t.appTitle}</strong>
-      <nav style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
-        {consultantOn ? (
-          <Link to="/consultant">{t.consultantTitle}</Link>
-        ) : (
-          <span
-            data-testid="nav-consultant-disabled"
-            aria-disabled="true"
-            title={t.adminSoon}
-            style={{ opacity: 0.5 }}
-          >
-            {`${t.consultantTitle} (${t.adminSoon})`}
-          </span>
-        )}
-        <Link to="/profile">{t.profileTitle}</Link>
-        <Link to="/favorites">{t.favTitle}</Link>
-        <Link to="/history">{t.historyTitle}</Link>
-        {switcherOn ? (
-          <LangSwitcher />
-        ) : (
-          <span
-            data-testid="lang-switcher-disabled"
-            aria-disabled="true"
-            title={t.adminSoon}
-            style={{ opacity: 0.5 }}
-          >
-            {`${lang.toUpperCase()} (${t.adminSoon})`}
-          </span>
-        )}
-        <ThemeToggle />
-      </nav>
-    </header>
-  )
-}
 
 function DisabledFeature({ title, testId }: { title: string; testId: string }) {
   const { lang } = useLang()
@@ -132,6 +80,8 @@ export function AppRoutes({
 }: AppRoutesProps = {}) {
   const { lang } = useLang()
   const t = strings[lang]
+  const location = useLocation()
+  const isAdminRoute = location.pathname === '/admin' || location.pathname.startsWith('/admin/')
   const consultantOn = isFeatureEnabled(features, 'consultant')
   const starsSpendingOn = isFeatureEnabled(features, 'stars_spending')
   const inactiveKey = (inactiveSpreads ?? []).join('\u0000')
@@ -145,8 +95,8 @@ export function AppRoutes({
   return (
     <ThemeProvider api={theme} signedIn={signedIn}>
     <>
-      <Header features={features} />
-      <main style={{ padding: '1rem', maxWidth: 720, margin: '0 auto' }}>
+      {!isAdminRoute && <Header features={features} />}
+      <main className="site-main">
         <Routes>
           <Route path="/" element={<CatalogPage source={effectiveSource} />} />
           <Route
@@ -215,6 +165,7 @@ export function AppRoutes({
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
+      <ConsultantBubble features={features} />
     </>
     </ThemeProvider>
   )

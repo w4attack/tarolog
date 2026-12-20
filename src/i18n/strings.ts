@@ -2,6 +2,9 @@ import { DEFAULT_LANG, type Lang } from './lang'
 
 export interface Strings {
   appTitle: string
+  homeLink: string
+  navAria: string
+  readingNextCard: string
   catalogTitle: string
   positions: string
   empty: string
@@ -286,11 +289,22 @@ export interface Strings {
   adminTogglesSwitcherToggle: string
   adminTogglesSwitcherCurrent: string
   adminTogglesSwitcherForbidden: string
+  adminDisplaySection: string
+  adminDisplayHomeLabel: string
+  adminDisplayHomeLabelHome: string
+  adminDisplayHomeLabelBrand: string
+  adminDisplayRevealMode: string
+  adminDisplayRevealAll: string
+  adminDisplayRevealStep: string
+  adminDisplayForbidden: string
 }
 
 const catalogs: Record<Lang, Strings> = {
   ru: {
     appTitle: 'Таролог',
+    homeLink: 'Главная',
+    navAria: 'Навигация по сайту',
+    readingNextCard: 'Следующая карта',
     catalogTitle: 'Каталог раскладов',
     positions: 'Позиции',
     empty: 'Расклады скоро появятся — загляните позже.',
@@ -579,9 +593,21 @@ const catalogs: Record<Lang, Strings> = {
     adminTogglesSwitcherCurrent: 'Текущий режим',
     adminTogglesSwitcherForbidden:
       'Менять режим переключателя могут только владелец и администратор.',
+    adminDisplaySection: 'Визуал и анимации',
+    adminDisplayHomeLabel: 'Кнопка «Главная»',
+    adminDisplayHomeLabelHome: 'Главная',
+    adminDisplayHomeLabelBrand: 'Таролог',
+    adminDisplayRevealMode: 'Показ карт в раскладе',
+    adminDisplayRevealAll: 'Все карты сразу',
+    adminDisplayRevealStep: 'По одной карте (кнопка «Следующая карта»)',
+    adminDisplayForbidden:
+      'Менять визуал и анимации могут только владелец и администратор.',
   },
   en: {
     appTitle: 'Tarolog',
+    homeLink: 'Home',
+    navAria: 'Site navigation',
+    readingNextCard: 'Next card',
     catalogTitle: 'Spread catalog',
     positions: 'Positions',
     empty: 'Spreads coming soon — check back later.',
@@ -866,6 +892,14 @@ const catalogs: Record<Lang, Strings> = {
     adminTogglesSwitcherToggle: 'Toggle',
     adminTogglesSwitcherCurrent: 'Current mode',
     adminTogglesSwitcherForbidden: 'Only the owner and admin can change the switcher mode.',
+    adminDisplaySection: 'Visuals and animations',
+    adminDisplayHomeLabel: 'Home button label',
+    adminDisplayHomeLabelHome: 'Home',
+    adminDisplayHomeLabelBrand: 'Tarolog',
+    adminDisplayRevealMode: 'Spread card reveal',
+    adminDisplayRevealAll: 'All cards at once',
+    adminDisplayRevealStep: 'One card at a time ("Next card" button)',
+    adminDisplayForbidden: 'Only the owner and admin can change visuals and animations.',
   },
 }
 

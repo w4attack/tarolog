@@ -54,3 +54,19 @@
   font-style: italic;
   opacity: 0.85;
 }
+
+.reading-step-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding-right: 4.25rem;
+}
+
+.reading-step-controls button {
+  background: var(--accent);
+  color: #fffbea;
+  border-color: var(--accent-2);
+  font-weight: 600;
+}

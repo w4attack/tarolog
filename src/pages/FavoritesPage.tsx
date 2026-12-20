@@ -4,6 +4,7 @@ import { getSpread } from '../content/spreads'
 import type { FavoriteEntry, FavoritesApi } from '../api/favorites'
 import { useLang } from '../i18n/lang'
 import { strings } from '../i18n/strings'
+import { BackHomeLink } from '../ui/BackHome'
 
 export function FavoritesPage({
   favorites,
@@ -50,10 +51,13 @@ export function FavoritesPage({
 
   if (!signedIn) {
     return (
-      <section data-testid="favorites">
-        <h1>{t.favTitle}</h1>
-        <p>{t.favSignIn}</p>
-      </section>
+      <>
+        <BackHomeLink />
+        <section data-testid="favorites">
+          <h1>{t.favTitle}</h1>
+          <p>{t.favSignIn}</p>
+        </section>
+      </>
     )
   }
 
@@ -110,9 +114,11 @@ export function FavoritesPage({
   }
 
   return (
-    <section data-testid="favorites">
-      <h1>{t.favTitle}</h1>
-      {error && <p role="alert">{error}</p>}
+    <>
+      <BackHomeLink />
+      <section data-testid="favorites">
+        <h1>{t.favTitle}</h1>
+        {error && <p role="alert">{error}</p>}
       {error && retry && (
         <button
           type="button"
@@ -149,6 +155,7 @@ export function FavoritesPage({
           ))}
         </ul>
       )}
-    </section>
+      </section>
+    </>
   )
 }

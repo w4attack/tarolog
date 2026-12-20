@@ -6,6 +6,14 @@ import {
   setLangSwitcherMode,
   type LangSwitcherMode,
 } from '../../i18n/switcherMode'
+import {
+  getHomeLabelMode,
+  getReadingRevealMode,
+  setHomeLabelMode,
+  setReadingRevealMode,
+  type HomeLabelMode,
+  type ReadingRevealMode,
+} from '../../ui/displayPrefs'
 import type { Role } from '../../api/roles'
 import {
   DEFAULT_FEATURES,
@@ -73,6 +81,12 @@ export default function TogglesPage({ api, currentRole }: TogglesPageProps = {})
   const pendingRef = useRef(false)
   const [switcherMode, setSwitcherModeState] = useState<LangSwitcherMode>(() =>
     getLangSwitcherMode(),
+  )
+  const [homeLabelMode, setHomeLabelModeState] = useState<HomeLabelMode>(() =>
+    getHomeLabelMode(),
+  )
+  const [readingRevealMode, setReadingRevealModeState] = useState<ReadingRevealMode>(() =>
+    getReadingRevealMode(),
   )
 
   const canManageSwitcher = currentRole != null && MANAGE_ROLES.includes(currentRole)
@@ -153,6 +167,18 @@ export default function TogglesPage({ api, currentRole }: TogglesPageProps = {})
     if (!canManageSwitcher) return
     setLangSwitcherMode(next)
     setSwitcherModeState(next)
+  }
+
+  function handleHomeLabelChange(next: HomeLabelMode) {
+    if (!canManageSwitcher) return
+    setHomeLabelMode(next)
+    setHomeLabelModeState(next)
+  }
+
+  function handleRevealModeChange(next: ReadingRevealMode) {
+    if (!canManageSwitcher) return
+    setReadingRevealMode(next)
+    setReadingRevealModeState(next)
   }
 
   const switcherModeLabel =
@@ -281,6 +307,53 @@ export default function TogglesPage({ api, currentRole }: TogglesPageProps = {})
         {!canManageSwitcher && (
           <p data-testid="toggles-switcher-forbidden" style={{ margin: 0, color: 'var(--muted)' }}>
             {t.adminTogglesSwitcherForbidden}
+          </p>
+        )}
+      </div>
+
+      <div
+        data-testid="toggles-display"
+        style={{
+          border: '1px solid var(--border)',
+          borderRadius: '4px',
+          padding: '0.75rem',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '0.5rem',
+        }}
+      >
+        <h3 style={{ margin: 0 }}>{t.adminDisplaySection}</h3>
+        <label htmlFor="toggles-home-label" style={boxStyle}>
+          {t.adminDisplayHomeLabel}
+          <select
+            id="toggles-home-label"
+            data-testid="toggles-home-label"
+            value={homeLabelMode}
+            disabled={!canManageSwitcher}
+            onChange={(event) => handleHomeLabelChange(event.target.value as HomeLabelMode)}
+            style={{ ...inputStyle, maxWidth: '16rem' }}
+          >
+            <option value="home">{t.adminDisplayHomeLabelHome}</option>
+            <option value="brand">{t.adminDisplayHomeLabelBrand}</option>
+          </select>
+        </label>
+        <label htmlFor="toggles-reveal-mode" style={boxStyle}>
+          {t.adminDisplayRevealMode}
+          <select
+            id="toggles-reveal-mode"
+            data-testid="toggles-reveal-mode"
+            value={readingRevealMode}
+            disabled={!canManageSwitcher}
+            onChange={(event) => handleRevealModeChange(event.target.value as ReadingRevealMode)}
+            style={{ ...inputStyle, maxWidth: '16rem' }}
+          >
+            <option value="all">{t.adminDisplayRevealAll}</option>
+            <option value="step">{t.adminDisplayRevealStep}</option>
+          </select>
+        </label>
+        {!canManageSwitcher && (
+          <p data-testid="toggles-display-forbidden" style={{ margin: 0, color: 'var(--muted)' }}>
+            {t.adminDisplayForbidden}
           </p>
         )}
       </div>

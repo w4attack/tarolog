@@ -10,6 +10,7 @@ import { strings } from '../i18n/strings'
 import { NotFound } from '../ui/NotFound'
 import { ReadingView } from '../ui/ReadingView'
 import { FavoriteButton } from '../ui/FavoriteButton'
+import { BackHomeLink } from '../ui/BackHome'
 
 function formatDate(iso: string, lang: Lang): string {
   return new Date(iso).toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-GB', {
@@ -23,10 +24,13 @@ function GuestHint() {
   const { lang } = useLang()
   const t = strings[lang]
   return (
-    <section data-testid="history">
-      <h1>{t.historyTitle}</h1>
-      <p>{t.historySignIn}</p>
-    </section>
+    <>
+      <BackHomeLink />
+      <section data-testid="history">
+        <h1>{t.historyTitle}</h1>
+        <p>{t.historySignIn}</p>
+      </section>
+    </>
   )
 }
 
@@ -97,9 +101,11 @@ export function HistoryListPage({ history, signedIn = false }: { history?: Histo
   }
 
   return (
-    <section data-testid="history">
-      <h1>{t.historyTitle}</h1>
-      {error && <p role="alert">{error}</p>}
+    <>
+      <BackHomeLink />
+      <section data-testid="history">
+        <h1>{t.historyTitle}</h1>
+        {error && <p role="alert">{error}</p>}
       {error && retry && (
         <button
           type="button"
@@ -139,7 +145,8 @@ export function HistoryListPage({ history, signedIn = false }: { history?: Histo
           </button>
         </>
       )}
-    </section>
+      </section>
+    </>
   )
 }
 
@@ -193,6 +200,7 @@ export function HistoryReadingPage({
   if (error) {
     return (
       <section data-testid="history-reading-error">
+        <BackHomeLink />
         <p role="alert">{error}</p>
         {retry && (
           <button
@@ -228,6 +236,7 @@ export function HistoryReadingPage({
   if (!reading) {
     return (
       <section data-testid="history-reading-unavailable">
+        <BackHomeLink />
         <h1>{t.uxReadingUnavailable}</h1>
         <Link to="/history">{t.historyTitle}</Link>
       </section>
@@ -235,6 +244,7 @@ export function HistoryReadingPage({
   }
   return (
     <article data-testid="history-reading">
+      <BackHomeLink />
       <Link to="/history">{t.historyTitle}</Link>
       <h1>{reading.spreadName}</h1>
       <ReadingView reading={reading} />
