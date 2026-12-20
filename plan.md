@@ -164,8 +164,8 @@
 - [x] **T-900** Edge-case sweep from `spec.md` section 9 (tests for each: empty, wrong input, no internet, large data, repeated actions, concurrent use, unknown id)
   - Status 2026-12-18: T-900a/T-900c merged; T-900b merged (`1a24836`, fixes `ff7021a`, auth conflict resolved in `359b2ec`); **open contract conflict D-013**: `weekly.validation.test.ts` (T-913) vs `edge.test.ts` (T-900b) on `claim('')` — 1 red test pending Owner decision; T-900d (new UI/admin) later.
   - Findings from T-900c → covered by T-916.
-- [~] **T-910** Full suite + lint/type-check + security pass: `.env` ignored, no secrets/debug leftovers, dependency review, input validation
-  - 2026-12-18 read-only audit done (findings below); remaining → T-913..T-915.
+- [x] **T-910** Full suite + lint/type-check + security pass: `.env` ignored, no secrets/debug leftovers, dependency review, input validation
+  - 2026-12-18 read-only audit done; fixes T-913..T-915 completed. Final pass 2026-12-20: `1194/1194` tests / 97 files green, lint/typecheck/build green, `npm audit` 0 vulnerabilities, `.env` ignored and not tracked, no secret/debug leftovers in app code; remaining SQL policy note requires Owner OK (T-915).
 
 ### Audit / edge-sweep fixes (from T-910 audit + T-900 sweeps)
 - [x] **T-911** Favorites + readings Supabase adapters must persist `user_id` on insert (audit #1 HIGH) — done `4279cbf`
