@@ -192,6 +192,7 @@
 - [x] **T-952** Sign-in/sign-up page: `/auth` route with `AuthService` (env runtime wiring in `src/main.tsx`), guest CTA on profile/favorites/history, unavailable state when Supabase env is absent — done (`353d8e6`).
 - [x] **T-953** Admin display settings: theme control mode (icon default / words / slider) and favorites icon mode (heart default / bookmark) via localStorage + live subscription; profile balance star currency uses `⭐` with Apple Color Emoji font stack — done (`353d8e6`, D-020).
 - [x] **T-954** Visual refresh: original outline SVG icon set, editorial light/dark palette, responsive card/list/auth/profile/consultant/reading styling; 1194 tests / 97 files green, lint/typecheck/build green, Edge 390x844 + 1440x900 0 overflow/0 console errors, screenshots `artifacts/redesign-*.png` — done (`353d8e6`).
+- [x] **T-955** Tri-state entitlement read errors: Supabase `hasEntitlement` throws on select error, `PurchaseService` propagates for `isUnlocked` and returns an error result for `purchase` without calling the gateway — done (D-021): 3 new tests in `src/api/purchase.errors.test.ts`, full suite 1197/98 green, lint/typecheck/build green; no SQL/RLS/UI changes; commit `b872715`.
 
 ## Parallel work map (orchestration waves — autopilot, Owner approved 2026-12-18)
 > Each wave = parallel subagents in isolated worktrees; lead merges, runs the full suite, tags milestone ends. Shared files (`src/App.tsx`, `src/i18n/strings.ts`) stay append-only in children.

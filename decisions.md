@@ -116,7 +116,7 @@
 - Decision:
   - Fixed HIGH: `selectReadings`, `selectLedger`, `selectBalance` and `hasEntitlement` now filter by the signed-in `user_id`/`id`; adapter tests/mocks updated with Owner permission (`4f5d0e1`).
   - Fixed MED/LOW in code: `ProfileApi` + display-name edit and profile fields/links on `/profile` (`9a2dd3a`), spread draws auto-save to history when signed in (`9a2dd3a`), no-op transaction mapping cleaned (`4f5d0e1`).
-  - Deferred to Owner-approved SQL/live wiring (no SQL or RLS changed): profiles INSERT trigger on sign-up, `app_config` loader for weekly mode config, tri-state entitlement error handling, and live auth/RPC wiring. Existing `0001_init.sql` still needs the pending T-915 policy review.
+  - Deferred to Owner-approved SQL/live wiring (no SQL or RLS changed): profiles INSERT trigger on sign-up, `app_config` loader for weekly mode config, and live auth/RPC wiring. Existing `0001_init.sql` still needs the pending T-915 policy review. Tri-state entitlement error handling is no longer deferred (fixed code-only in T-955 / D-021).
   - Release gate: T-930 final visual/performance smoke + T-940 docs/tag.
 - Status: active
 
@@ -145,4 +145,11 @@
   - Star currency uses the native `⭐` emoji with an Apple Color Emoji-first font stack (no bundled proprietary assets or new dependencies).
   - Visual refresh uses an original inline SVG icon set, light/dark editorial palette, and responsive CSS; no SQL/RLS or transport-layer behavior changed.
 - Verification: 1194 tests / 97 files green; lint/typecheck/build green; Edge smoke at 390x844 and 1440x900 (home light/dark, words/slider/bookmark modes, guest auth/profile/favorites/history/consultant, spread detail/draw) with 0 overflow and 0 console/failed-request errors; screenshots `artifacts/redesign-*.png`.
+- Status: active
+
+## D-021 Entitlement read errors are surfaced, not treated as "not entitled" (T-955)
+- Date: 2026-12-20 | Decided by: lead (autopilot C) | Approved by: Owner: yes (Owner said to continue remaining code work)
+- Context: D-017 deferred tri-state entitlement handling; `supabase-purchase.ts` returned `false` on any entitlement select error, which could show a purchase button to an already-entitled user during an outage.
+- Decision: `hasEntitlement` throws on select error; `PurchaseService.isUnlocked` propagates the rejection so `SpreadDetail` shows the localized network error with retry (existing T-916 path); `PurchaseService.purchase` catches entitlement read errors and returns `{ status: 'error', error }` without calling the payment gateway.
+- Verification: new `src/api/purchase.errors.test.ts` (3 tests; no existing tests edited). Full suite 1197 tests / 98 files green; lint/typecheck/build green. No SQL/RLS, dependencies or UI changes. Commit `b872715`.
 - Status: active
