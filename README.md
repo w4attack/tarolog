@@ -34,17 +34,19 @@ Tarot reading web service (RU/EN): canonical spreads (Card of the Day, Single Pu
 - Reading flow with localized interpretations, favorites, and reading history.
 - Tarot Consultant: optional question (max 300 chars), card count 1/3/7/10, save to history.
 - Weekly free spread (atomic claim per ISO week), paid-spread demo purchase with idempotent order + entitlement.
+- Sign-in/sign-up page (`/auth`) with validation, email-confirmation state, and clear unavailable state when Supabase env is not configured.
 - Stars: balance and ledger; spending UI is greyed "in development" (feature toggle).
 - RU/EN with RU default, local + per-account persistence, RU fallback for missing strings.
-- Dark/light/system theme with OS default and reload persistence.
+- Dark/light/system theme with OS default and reload persistence; admin-configurable theme control (icon / words / slider) and favorites icon (heart / bookmark) per browser.
 - Admin panel (lazy-loaded chunk): roles, users, grants, content overrides, spreads/prices, feature toggles, pricing, transactions log, stats dashboard with CSV export.
 - Feature toggles and inactive spreads wired into user screens; staff routes fail closed with 403 for guests.
 
 ## Current runtime status (important)
-- The shipped app boots in **guest/demo mode**: Supabase adapters exist and are unit-tested, but the live auth UI + adapter wiring in `src/main.tsx` are not connected because there is no live Supabase project/RPC yet. Profile/stars/purchase/weekly/favorites/history flows are reachable through props and component tests; staff admin pages require a live staff role API for browser checks (guest `/admin` → 403 verified).
+- Without `.env`, the app boots in **guest/demo mode** and `/auth` shows an unavailable notice with disabled fields. With `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set, the auth page signs in/up through `AuthService`.
+- Profile/stars/purchase/weekly/favorites/history flows are reachable through props and component tests; their live adapters still need Owner-approved RPC/policies and live wiring. Staff admin pages require a live staff role API for browser checks (guest `/admin` → 403 verified).
 - `supabase/migrations/0001_init.sql` (15 tables + RLS) and `supabase/seed.sql` must be applied to a live Supabase project. The schema requires Owner-approved server-side RPC/policies for live star issuance/adjust, admin writes, and `transaction_log` writes.
 - Demo purchases record orders/entitlements only; no real money is processed.
-- Remaining Owner decisions: SQL `profiles` DELETE revoke / staff-read policy review (D-016), adding a sign-up profile-row trigger / `app_config` loader, and the major dependency upgrade T-914.
+- Remaining Owner decisions: SQL `profiles` DELETE revoke / staff-read policy review (D-016), adding a sign-up profile-row trigger / `app_config` loader, and server-side RPC wiring. T-914 dependency upgrade is complete (`npm audit` 0 vulnerabilities).
 
 ## Project structure
 ```
@@ -72,9 +74,9 @@ prompts/           handoff/reviewer/orchestrator prompts
 ```
 
 ## Tests and quality
-- `npm test`: **1164 tests / 89 files, all passing** (Vitest + Testing Library + happy-dom).
+- `npm test`: **1194 tests / 97 files, all passing** (Vitest + Testing Library + happy-dom).
 - `npm run lint`, `npm run typecheck`, `npm run build`: green.
-- Final headless Edge check (production preview, 390x844 and 1440x900): catalog → spread → draw/reading → consultant → profile guest → admin 403 → RU/EN switch; 0 horizontal overflow, 0 console errors, 5 catalog links, 3 consultant cards. Screenshots in `artifacts/final-*.png`.
+- Final headless Edge visual check (390x844 and 1440x900): home light/dark, theme words/slider modes, favorites bookmark icon, `/auth`, guest profile/favorites/history, consultant, spread detail and reading; 0 horizontal overflow, 0 console errors; screenshots in `artifacts/redesign-*.png`.
 - Performance smoke on the catalog: FCP ~0.33s mobile / ~0.14s desktop, initial transfer ~85 KB, 2 resources (local preview). Lighthouse CLI is not installed in the repo; run it separately if a full score is required.
 - Browser checks use headless Edge via Playwright from the local skills folder; temporary scripts live outside the repo.
 
