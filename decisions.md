@@ -153,3 +153,13 @@
 - Decision: `hasEntitlement` throws on select error; `PurchaseService.isUnlocked` propagates the rejection so `SpreadDetail` shows the localized network error with retry (existing T-916 path); `PurchaseService.purchase` catches entitlement read errors and returns `{ status: 'error', error }` without calling the payment gateway.
 - Verification: new `src/api/purchase.errors.test.ts` (3 tests; no existing tests edited). Full suite 1197 tests / 98 files green; lint/typecheck/build green. No SQL/RLS, dependencies or UI changes. Commit `b872715`.
 - Status: active
+
+## D-022 Live Supabase project wiring and runtime configuration (T-956)
+- Date: 2026-12-21 | Decided by: lead (autopilot C) | Approved by: Owner: yes (hosted SQL apply + live project setup approved in chat)
+- Context: hosted project `xilcewgfkdoicckiaari` was fresh; local app had only auth wired. T-920/D-017 left the sign-up profile trigger, `app_config` weekly loader and live services for Owner-approved SQL/live wiring.
+- Decision:
+  - Applied `0001_init.sql`, `seed.sql`, `0002_mvp.sql` and `0003_api_grants.sql` through Supabase CLI. `0002` adds the `security definer` `handle_new_user()` trigger on `auth.users` insert and revokes `profiles` DELETE; `0003` grants public reads on content/config and authenticated write/read scopes needed by RLS. `security definer` is the approved, documented exception for the sign-up trigger.
+  - One Supabase client is created at startup (`main.tsx`) to avoid multiple GoTrueClient instances; `RuntimeApp` forwards public/user/admin APIs to `AppRoutes`, creates user-scoped services only after the signed-in session user id, and loads public settings with safe local fallbacks.
+  - Weekly/pricing config is not invented at runtime: missing `weekly_spread` keeps weekly unavailable; `NULL` prices hide purchase. These stay Owner decisions on the hosted DB.
+- Verification: 1208 tests / 100 files; typecheck/lint/build; guest live browser smoke (mobile/desktop) with settings GET 200; wrong-password sign-in returned expected `Invalid login credentials` (400). Signed-in smoke pending confirmed email user.
+- Status: active

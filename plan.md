@@ -194,6 +194,10 @@
 - [x] **T-954** Visual refresh: original outline SVG icon set, editorial light/dark palette, responsive card/list/auth/profile/consultant/reading styling; 1194 tests / 97 files green, lint/typecheck/build green, Edge 390x844 + 1440x900 0 overflow/0 console errors, screenshots `artifacts/redesign-*.png` — done (`353d8e6`).
 - [x] **T-955** Tri-state entitlement read errors: Supabase `hasEntitlement` throws on select error, `PurchaseService` propagates for `isUnlocked` and returns an error result for `purchase` without calling the gateway — done (D-021): 3 new tests in `src/api/purchase.errors.test.ts`, full suite 1197/98 green, lint/typecheck/build green; no SQL/RLS/UI changes; commit `b872715`.
 
+## Live Supabase MVP wiring (T-956, 2026-12-21)
+- [x] **T-956** Live Supabase runtime + hosted schema: applied `0001_init.sql`, `0002_mvp.sql`, `seed.sql`, `0003_api_grants.sql` via Supabase CLI to project `xilcewgfkdoicckiaari` (fresh DB, no data lost). `src/RuntimeApp.tsx` (one client from `main.tsx`) wires auth/public APIs, user-scoped history/favorites/stars/purchase/weekly after session userId, public settings loader (`weekly_mode`, `week_boundary`, `weekly_spread`, prices, overrides, features, inactive spreads), and admin content/pricing/spreads/toggles APIs. 1208 tests / 100 files green; lint/typecheck/build green; guest browser smoke 390x844 + 1440x900 + live auth error path (only expected 400) clean. Code commit `67071aa`.
+  - Remaining: signed-in live smoke needs a confirmed email user (`mailer_autoconfirm=False`); hosted `weekly_spread` missing (set to chosen spread, e.g. `three-card`), all prices `NULL` (purchase hidden); roles/users/grants/stats/transactions admin APIs still need RPC/policy work.
+
 ## Parallel work map (orchestration waves — autopilot, Owner approved 2026-12-18)
 > Each wave = parallel subagents in isolated worktrees; lead merges, runs the full suite, tags milestone ends. Shared files (`src/App.tsx`, `src/i18n/strings.ts`) stay append-only in children.
 > Each job owns ONLY its listed files. Delegate run limit ≈10 min → commit early, resume if cut.
