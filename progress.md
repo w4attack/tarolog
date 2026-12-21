@@ -73,12 +73,13 @@
 | T-956 | Live Supabase runtime wiring (auth/public/user/admin APIs, public settings loader, weekly config parser) + hosted 0002/0003 apply | done (signed-in smoke pending confirmed email) | `67071aa` |
 
 ## Next steps (max 3)
-1. Owner registers through `/auth` and confirms email (or provides an existing confirmed test account); then verify live signed-in profile, history, favorites, stars and admin-role flows.
+1. Configure custom SMTP (Owner provider + credentials) and verify real email sign-up/confirmation; signed-in live smoke already passed with the Admin-API confirmed test user.
 2. Decide and apply `weekly_spread` (e.g. `three-card`) and spread prices; both are currently unset in hosted `app_config`/`spreads`, so weekly and paid purchase stay hidden until configured.
 3. Finish remaining live admin API wiring (roles/users/grants/stats/transactions) when their RPC/policies are approved; then GitHub Pages deployment.
 
 ## Blocked / waiting for the Owner
-- Confirmed Supabase user needed for signed-in browser verification (`mailer_autoconfirm=False`; email confirmation enabled).
+- Custom SMTP blocked on provider/credentials (Gmail App Password or Resend API key + verified sender); hosted built-in email hit `email rate limit exceeded` and rejects test domains.
+- Signed-in live smoke passed via temporary Admin-API confirmed user `smoke.tarolog@example.com` (created without email; profile/display-name/history/favorite/reading/logout verified). Clean up or keep for Owner after SMTP setup.
 - Weekly free spread unavailable: hosted `app_config` has `weekly_mode='spread_of_week'` but no `weekly_spread` key; loader intentionally falls back to `spreadOfWeek:null`.
 - Paid purchase hidden: all hosted `spreads.price_amount` are `NULL`.
 - `roles/users/grants/stats/transactions` admin APIs remain unwired; they need approved RPC/RLS work (D-017/D-022).
@@ -120,6 +121,7 @@
 - Watch out: git repo was initialized inside the project folder (`C:\Users\msale\Desktop\tarolog`) — the parent home dir has its own unrelated git repo, do not mix them. Windows case-insensitive filesystem: AGENTS.md / agents.md are the same file — keep the name `AGENTS.md`.
 
 ## Session log (newest first)
+- 2026-12-21 opencode: T-956 signed-in live smoke after Owner OK — created confirmed test user `smoke.tarolog@example.com` via Admin API (no email), verified sign-up profile trigger, live login, profile display-name PATCH, reading + 3 cards save, favorite insert, history/favorites UI, logout guest fallback at 390x844 and 1440x900; DB counts match. Root cause of earlier signup failure: hosted Auth rejects `test@gmail.com` (`email_address_invalid`); then built-in email hit rate limit. Custom SMTP still needs provider creds (variant 3 pending).
 - 2026-12-21 opencode: T-956 live Supabase runtime (`67071aa`, D-022) — Supabase CLI linked to hosted project `xilcewgfkdoicckiaari`; applied `0001`, `0002_mvp` (sign-up profile trigger + profiles DELETE revoke), `seed`, `0003_api_grants`; REST checks: 78 cards, 5 spreads, private anon 401. Added `LiveApp`/runtime factory, one client at startup, user-scoped services after session userId, public settings loader with weekly config parser and safe fallbacks, admin content/pricing/spreads/toggles APIs; tests 1208/100 green, typecheck/lint/build green; live browser guest smoke 390x844 + 1440x900 and wrong-password auth error path (expected 400), console clean. Pending: confirmed email user, `weekly_spread`/prices config, remaining admin RPC/APIs.
 - 2026-12-20 opencode: T-955 tri-state entitlement errors (D-021) — `supabase-purchase.hasEntitlement` now throws on select error instead of returning false; `PurchaseService.isUnlocked` propagates rejection (SpreadDetail already shows localized network error + retry), `purchase` catches read errors and returns `{status:'error',error}` without calling the gateway; new `src/api/purchase.errors.test.ts` (3 tests, no existing tests edited); full suite **1197 tests / 98 files green**, lint/typecheck/build green; no SQL/RLS, dependency or UI changes. Remaining D-017 deferrals (sign-up profile trigger, app_config weekly loader, live wiring) still need Owner `.env`/SQL OK.
 - 2026-12-20 opencode: final T-910 verification pass — `1194/1194` tests / 97 files green, lint/typecheck/build green, `npm audit` 0 vulnerabilities, `.env` ignored/not tracked, only `.env.example` tracked, no app-code debug leftovers (seed generator log only); no code changes. T-910 marked done; only Owner-owned `.env` and SQL/RPC decisions remain.
