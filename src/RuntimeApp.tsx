@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import App from './App'
 import type { AuthStatus } from './api/auth'
+import type { Role } from './api/roles'
 import {
   createAdminApis,
   createCatalogSourceFromSettings,
@@ -20,6 +21,7 @@ export interface LiveAppProps {
 export default function LiveApp({ runtime = null }: LiveAppProps = {}) {
   const [status, setStatus] = useState<AuthStatus>(() => runtime?.auth.getStatus() ?? 'signedOut')
   const [userId, setUserId] = useState<string | null>(null)
+  const [role, setRole] = useState<Role | null>(null)
   const [settings, setSettings] = useState<PublicSettings>(defaultPublicSettings)
 
   useEffect(() => {
@@ -66,6 +68,25 @@ export default function LiveApp({ runtime = null }: LiveAppProps = {}) {
     }
   }, [runtime, status])
 
+  useEffect(() => {
+    if (!runtime || status !== 'signedIn') {
+      setRole(null)
+      return
+    }
+    let alive = true
+    runtime.roles.getRole().then(
+      (result) => {
+        if (alive) setRole(result.role ?? null)
+      },
+      () => {
+        if (alive) setRole(null)
+      },
+    )
+    return () => {
+      alive = false
+    }
+  }, [runtime, status])
+
   const user = useMemo(
     () =>
       runtime && userId
@@ -73,7 +94,10 @@ export default function LiveApp({ runtime = null }: LiveAppProps = {}) {
         : undefined,
     [runtime, userId, settings.weeklyConfig],
   )
-  const adminApis = useMemo(() => (runtime ? createAdminApis(runtime.client) : undefined), [runtime])
+  const adminApis = useMemo(
+    () => (runtime ? createAdminApis(runtime.client, role) : undefined),
+    [runtime, role],
+  )
   const source = useMemo(() => createCatalogSourceFromSettings(settings), [settings])
 
   if (!runtime) return <App signedIn={false} />

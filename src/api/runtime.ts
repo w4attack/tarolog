@@ -11,7 +11,7 @@ import { createSupabasePurchaseDb } from './supabase-purchase'
 import { PurchaseService } from './purchase'
 import { demoGateway } from './gateway'
 import { createSupabaseRolesDb } from './supabase-roles'
-import { RoleService, type RoleApi } from './roles'
+import { RoleService, type Role, type RoleApi } from './roles'
 import { createSupabaseStarsDb } from './supabase-stars'
 import { StarsService } from './stars'
 import { createSupabaseThemeApi, type ThemeApi } from './theme'
@@ -43,6 +43,8 @@ import {
   type FeatureToggles,
 } from './admin/togglesAdmin'
 import { createSupabaseTogglesAdminDb } from './admin/supabase-toggles-admin'
+import { TransactionsAdminService } from './admin/transactionsAdmin'
+import { createSupabaseTransactionsAdminDb } from './admin/supabase-transactions-admin'
 
 export const WEEKLY_MODE_CONFIG_KEY = 'weekly_mode'
 export const WEEK_BOUNDARY_CONFIG_KEY = 'week_boundary'
@@ -141,7 +143,7 @@ export function createUserRuntime(
 }
 
 /** Admin services that are ready for live configuration pages (staff-only via RLS). */
-export function createAdminApis(client: SupabaseClient): AdminApis {
+export function createAdminApis(client: SupabaseClient, role: Role | null = null): AdminApis {
   return {
     contentAdmin: new ContentAdminService(
       createSupabaseContentAdminDb(client) as ContentAdminDb,
@@ -153,6 +155,10 @@ export function createAdminApis(client: SupabaseClient): AdminApis {
       createSupabaseSpreadsAdminDb(client) as SpreadsAdminDb,
     ),
     togglesAdmin: new TogglesAdminService(createSupabaseTogglesAdminDb(client)),
+    transactionsAdmin: new TransactionsAdminService(
+      createSupabaseTransactionsAdminDb(client),
+      role,
+    ),
   }
 }
 
