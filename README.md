@@ -42,11 +42,12 @@ Tarot reading web service (RU/EN): canonical spreads (Card of the Day, Single Pu
 - Feature toggles and inactive spreads wired into user screens; staff routes fail closed with 403 for guests.
 
 ## Current runtime status (important)
-- Without `.env`, the app boots in **guest/demo mode** and `/auth` shows an unavailable notice with disabled fields. With `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set, the auth page signs in/up through `AuthService`.
-- Profile/stars/purchase/weekly/favorites/history flows are reachable through props and component tests; their live adapters still need Owner-approved RPC/policies and live wiring. Staff admin pages require a live staff role API for browser checks (guest `/admin` → 403 verified).
-- `supabase/migrations/0001_init.sql` (15 tables + RLS) and `supabase/seed.sql` must be applied to a live Supabase project. The schema requires Owner-approved server-side RPC/policies for live star issuance/adjust, admin writes, and `transaction_log` writes.
+- Without `.env`, the app boots in **guest/demo mode** and `/auth` shows an unavailable notice with disabled fields. With `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set, auth, profile, language, theme, stars, purchase, weekly, favorites and history are wired to Supabase; guest and signed-in live smoke checks passed.
+- Admin content/pricing/spreads/toggles APIs are wired live. The transactions log read API is wired for owner/admin/moderator (matching its RLS read policy); roles/users/grants/stats admin APIs, star issuance/adjust, grant writes and `transaction_log` writes still need Owner-approved RPC/policies. Guest `/admin` returns 403; staff-role browser smoke is pending a staff account.
+- `supabase/migrations/0001_init.sql` (15 tables + RLS), `0002_mvp.sql`, `seed.sql` and `0003_api_grants.sql` must be applied to a live Supabase project.
+- Custom SMTP is not configured yet (built-in Supabase email is rate-limited and only sends to team addresses); password reset and production email confirmation are pending.
 - Demo purchases record orders/entitlements only; no real money is processed.
-- Remaining Owner decisions: SQL `profiles` DELETE revoke / staff-read policy review (D-016), adding a sign-up profile-row trigger / `app_config` loader, and server-side RPC wiring. T-914 dependency upgrade is complete (`npm audit` 0 vulnerabilities).
+- Remaining decisions/config: custom SMTP provider + verified sender, `weekly_spread` and spread prices, and server-side RPC/policies for the remaining admin/stars/transaction writes. T-914 dependency upgrade is complete (`npm audit` 0 vulnerabilities).
 
 ## Project structure
 ```
@@ -74,7 +75,7 @@ prompts/           handoff/reviewer/orchestrator prompts
 ```
 
 ## Tests and quality
-- `npm test`: **1208 tests / 100 files, all passing** (Vitest + Testing Library + happy-dom).
+- `npm test`: **1211 tests / 102 files, all passing** (Vitest + Testing Library + happy-dom).
 - `npm run lint`, `npm run typecheck`, `npm run build`: green.
 - Final headless Edge visual check (390x844 and 1440x900): home light/dark, theme words/slider modes, favorites bookmark icon, `/auth`, guest profile/favorites/history, consultant, spread detail and reading; 0 horizontal overflow, 0 console errors; screenshots in `artifacts/redesign-*.png`.
 - Performance smoke on the catalog: FCP ~0.33s mobile / ~0.14s desktop, initial transfer ~85 KB, 2 resources (local preview). Lighthouse CLI is not installed in the repo; run it separately if a full score is required.
