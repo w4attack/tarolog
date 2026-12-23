@@ -43,6 +43,15 @@ export interface GrantsAdminApi {
   grantSpread(input: GrantSpreadInput): Promise<GrantSpreadResult>
 }
 
+/** Preferred storage port when the backend exposes an atomic grant RPC. */
+export interface GrantsAdminAtomicDb {
+  grantSpread(input: GrantSpreadInput): Promise<GrantSpreadResult>
+}
+
+function isAtomicGrantsDb(db: GrantsAdminDb | GrantsAdminAtomicDb): db is GrantsAdminAtomicDb {
+  return typeof (db as Partial<GrantsAdminAtomicDb>).grantSpread === 'function'
+}
+
 export function isKnownSpreadKey(spreadKey: string): boolean {
   return spreads.some((spread) => spread.key === spreadKey)
 }
@@ -53,7 +62,7 @@ export function isKnownSpreadKey(spreadKey: string): boolean {
  */
 export class GrantsAdminService implements GrantsAdminApi {
   constructor(
-    private readonly db: GrantsAdminDb,
+    private readonly db: GrantsAdminDb | GrantsAdminAtomicDb,
     private readonly role: Role | null | undefined,
     private readonly now: () => string = () => new Date().toISOString(),
   ) {}
@@ -70,6 +79,15 @@ export class GrantsAdminService implements GrantsAdminApi {
       return { status: 'error', error: 'invalid-spread' }
     }
     if (!staffId) return { status: 'error', error: 'missing-staff' }
+
+    if (isAtomicGrantsDb(this.db)) {
+      return this.db.grantSpread({
+        userId,
+        spreadKey,
+        staffId,
+        ...(input.meta ? { meta: input.meta } : {}),
+      })
+    }
 
     const existing = await this.db.hasEntitlement(userId, spreadKey)
     if (existing.error) return { status: 'error', error: existing.error }

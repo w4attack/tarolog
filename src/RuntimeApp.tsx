@@ -95,8 +95,8 @@ export default function LiveApp({ runtime = null }: LiveAppProps = {}) {
     [runtime, userId, settings.weeklyConfig],
   )
   const adminApis = useMemo(
-    () => (runtime ? createAdminApis(runtime.client, role) : undefined),
-    [runtime, role],
+    () => (runtime ? createAdminApis(runtime.client, role, userId) : undefined),
+    [runtime, role, userId],
   )
   const source = useMemo(() => createCatalogSourceFromSettings(settings), [settings])
 

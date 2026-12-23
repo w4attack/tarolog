@@ -45,6 +45,14 @@ import {
 import { createSupabaseTogglesAdminDb } from './admin/supabase-toggles-admin'
 import { TransactionsAdminService } from './admin/transactionsAdmin'
 import { createSupabaseTransactionsAdminDb } from './admin/supabase-transactions-admin'
+import { RolesAdminService } from './admin/rolesAdmin'
+import { createSupabaseRolesAdminRpcDb } from './admin/supabase-roles-admin-rpc'
+import { UsersAdminService } from './admin/usersAdmin'
+import { createSupabaseUsersAdminRpcDb } from './admin/supabase-users-admin-rpc'
+import { GrantsAdminService } from './admin/grantsAdmin'
+import { createSupabaseGrantsAdminRpcDb } from './admin/supabase-grants-admin-rpc'
+import { StatsAdminService } from './admin/statsAdmin'
+import { createSupabaseStatsAdminRpcDb } from './admin/supabase-stats-admin-rpc'
 
 export const WEEKLY_MODE_CONFIG_KEY = 'weekly_mode'
 export const WEEK_BOUNDARY_CONFIG_KEY = 'week_boundary'
@@ -142,8 +150,12 @@ export function createUserRuntime(
   }
 }
 
-/** Admin services that are ready for live configuration pages (staff-only via RLS). */
-export function createAdminApis(client: SupabaseClient, role: Role | null = null): AdminApis {
+/** Admin services that are ready for live configuration pages (staff-only via RLS/RPC). */
+export function createAdminApis(
+  client: SupabaseClient,
+  role: Role | null = null,
+  userId: string | null = null,
+): AdminApis {
   return {
     contentAdmin: new ContentAdminService(
       createSupabaseContentAdminDb(client) as ContentAdminDb,
@@ -159,6 +171,10 @@ export function createAdminApis(client: SupabaseClient, role: Role | null = null
       createSupabaseTransactionsAdminDb(client),
       role,
     ),
+    rolesAdmin: new RolesAdminService(createSupabaseRolesAdminRpcDb(client), userId),
+    usersAdmin: new UsersAdminService(createSupabaseUsersAdminRpcDb(client), role),
+    grantsAdmin: new GrantsAdminService(createSupabaseGrantsAdminRpcDb(client), role),
+    statsAdmin: new StatsAdminService(createSupabaseStatsAdminRpcDb(client)),
   }
 }
 
