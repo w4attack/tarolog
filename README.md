@@ -74,17 +74,21 @@ prompts/           handoff/reviewer/orchestrator prompts
 ```
 
 ## Tests and quality
-- `npm test`: **1197 tests / 98 files, all passing** (Vitest + Testing Library + happy-dom).
+- `npm test`: **1208 tests / 100 files, all passing** (Vitest + Testing Library + happy-dom).
 - `npm run lint`, `npm run typecheck`, `npm run build`: green.
 - Final headless Edge visual check (390x844 and 1440x900): home light/dark, theme words/slider modes, favorites bookmark icon, `/auth`, guest profile/favorites/history, consultant, spread detail and reading; 0 horizontal overflow, 0 console errors; screenshots in `artifacts/redesign-*.png`.
 - Performance smoke on the catalog: FCP ~0.33s mobile / ~0.14s desktop, initial transfer ~85 KB, 2 resources (local preview). Lighthouse CLI is not installed in the repo; run it separately if a full score is required.
 - Browser checks use headless Edge via Playwright from the local skills folder; temporary scripts live outside the repo.
 
-## Deployment
-- Static build output: `dist/` (Vite `base: '/tarolog/'`, matching GitHub Pages project path).
-- Routing uses `HashRouter`, so GitHub Pages needs no SPA rewrite rules.
-- Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` at build time for live data.
-- Apply Supabase migration/seed before enabling live adapters; never bypass RLS or move staff checks client-side.
+## Deployment (GitHub Pages + Supabase)
+- Workflow `.github/workflows/deploy.yml` runs on push to `master` or manually (Actions → Deploy to GitHub Pages → Run workflow): `npm ci`, lint/typecheck, tests, build, then deploy `dist/`.
+- One-time setup:
+  1. Push the repo to GitHub with default branch `master`, repo name `tarolog` (Vite `base: '/tarolog/'`); if the repo name differs, update `base` in `vite.config.ts`.
+  2. Repo → Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+  3. Repo → Settings → Secrets and variables → Actions → Variables: add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (public build-time values; never put `service_role` in the frontend).
+  4. Supabase Dashboard → Authentication → URL Configuration: set Site URL to `https://<username>.github.io/tarolog/` and add the same URL to Redirect URLs.
+- Routing uses `HashRouter`, so GitHub Pages needs no SPA rewrite rules. Site URL: `https://<username>.github.io/tarolog/`.
+- Apply Supabase migration/seed before enabling live adapters; never bypass RLS or move staff checks client-side. Do not commit `.env`.
 
 ## Docs
 `spec.md` (what), `plan.md` (order), `progress.md` (status), `decisions.md` (why), `AGENTS.md` (rules for AI agents), `prompts/HANDOFF.md` (continuation prompt).
