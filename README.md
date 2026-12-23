@@ -43,11 +43,11 @@ Tarot reading web service (RU/EN): canonical spreads (Card of the Day, Single Pu
 
 ## Current runtime status (important)
 - Without `.env`, the app boots in **guest/demo mode** and `/auth` shows an unavailable notice with disabled fields. With `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set, auth, profile, language, theme, stars, purchase, weekly, favorites and history are wired to Supabase; guest and signed-in live smoke checks passed.
-- Admin content/pricing/spreads/toggles APIs are wired live. The transactions log read API is wired for owner/admin/moderator (matching its RLS read policy). Roles, users, grants and stats now use RPC adapters in local code, but they need Owner-approved `supabase/migrations/0004_admin_rpc.sql` applied before live use; star issuance/adjust and purchase `transaction_log` writes still need separate RPC/policies. Guest `/admin` returns 403; staff-role browser smoke is pending a staff account.
-- `supabase/migrations/0001_init.sql` (15 tables + RLS), `0002_mvp.sql`, `seed.sql` and `0003_api_grants.sql` must be applied to a live Supabase project. `0004_admin_rpc.sql` is a local draft awaiting Owner approval (not applied).
+- Admin content/pricing/spreads/toggles APIs are wired live. The transactions log read API is wired for owner/admin/moderator (matching its RLS read policy). Roles, users, grants and stats use live RPC adapters backed by `supabase/migrations/0004_admin_rpc.sql`, applied to the hosted project on 2026-12-24; star issuance/adjust and purchase `transaction_log` writes still need separate RPC/policies. Guest `/admin` returns 403; staff-role browser smoke is pending a staff account.
+- `supabase/migrations/0001_init.sql` (15 tables + RLS), `0002_mvp.sql`, `seed.sql`, `0003_api_grants.sql` and `0004_admin_rpc.sql` must be applied to a live Supabase project (hosted project has all four).
 - Custom SMTP is not configured yet (built-in Supabase email is rate-limited and only sends to team addresses); password reset and production email confirmation are pending.
 - Demo purchases record orders/entitlements only; no real money is processed.
-- Remaining decisions/config: custom SMTP provider + verified sender (postponed), `weekly_spread` and spread prices, Owner approval/apply of the draft admin RPC (`0004_admin_rpc.sql`), and server-side RPC/policies for stars issue/adjust and purchase `transaction_log` writes. T-914 dependency upgrade is complete (`npm audit` 0 vulnerabilities).
+- Remaining decisions/config: custom SMTP provider + verified sender (postponed), `weekly_spread` and spread prices, staff-role browser smoke of the live admin RPCs, and server-side RPC/policies for stars issue/adjust, purchase `transaction_log` writes and blocked sign-in enforcement. T-914 dependency upgrade is complete (`npm audit` 0 vulnerabilities).
 
 ## Project structure
 ```
