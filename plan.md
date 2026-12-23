@@ -201,8 +201,9 @@
 ## GitHub Pages deployment prep (T-957, 2026-12-23)
 - [x] **T-957** Add `.github/workflows/deploy.yml` (push `master` + manual dispatch): Node 24, repository Variables `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` with early check, `npm ci`, lint/typecheck, tests, build, upload/deploy Pages artifact; README one-time Pages/Supabase URL setup — done (`093577a`). Deferred: actual deploy waits for Owner GitHub remote, Pages source `GitHub Actions`, and repository variables.
 
-## Live admin wiring increment (T-958, 2026-12-23)
+## Live admin wiring increment (T-958/T-959, 2026-12-23)
 - [x] **T-958** Wire live transactions log API using existing staff-read RLS: `createAdminApis(client, role)` adds `TransactionsAdminService(createSupabaseTransactionsAdminDb(client), role)`; `RuntimeApp` loads the signed-in role and rebuilds admin APIs; unit tests cover allowed/denied roles. Done (`6819a1a`). Still blocked on Owner-approved RPC/policies: roles/users/grants/stats admin APIs, star issue/adjust, grant and `transaction_log` writes.
+- [ ] **T-959** Local admin RPC draft + adapters/wiring for roles/users/grants/stats (NOT applied hosted): `supabase/migrations/0004_admin_rpc.sql` defines six security-definer staff RPCs with server-side `auth.uid()`/role/blocked checks, pinned search path, execute restricted to `authenticated`, and atomic entitlement + `transaction_log` grant; new RPC adapters replace live wiring for roles/users/grants/stats, `RuntimeApp` passes userId as actor. Tests cover adapters, atomic grant service path, runtime/role wiring and static SQL gates. Code draft `4be89d1`; full suite 1244/110 green. Hosted apply waits for explicit Owner approval of the SQL; blocked sign-in enforcement, star issue/adjust and purchase `transaction_log` writes remain separate gaps.
 
 ## Parallel work map (orchestration waves — autopilot, Owner approved 2026-12-18)
 > Each wave = parallel subagents in isolated worktrees; lead merges, runs the full suite, tags milestone ends. Shared files (`src/App.tsx`, `src/i18n/strings.ts`) stay append-only in children.
