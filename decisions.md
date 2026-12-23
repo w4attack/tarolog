@@ -163,3 +163,10 @@
   - Weekly/pricing config is not invented at runtime: missing `weekly_spread` keeps weekly unavailable; `NULL` prices hide purchase. These stay Owner decisions on the hosted DB.
 - Verification: 1208 tests / 100 files; typecheck/lint/build; guest live browser smoke (mobile/desktop) with settings GET 200; wrong-password sign-in returned expected `Invalid login credentials` (400). Signed-in smoke pending confirmed email user.
 - Status: active
+
+## D-023 GitHub Pages deployment via Actions and repository Variables (T-957)
+- Date: 2026-12-23 | Decided by: lead (autopilot C; Owner asked to do another task while SMTP is postponed) | Approved by: Owner: no explicit approval requested (planned deployment prep, no hosted changes)
+- Context: Tarolog is a static Vite SPA with `base: '/tarolog/'` and no git remote yet. Supabase URL and anon key are build-time values; the anon key is public, but the service-role key must never enter the frontend or repository.
+- Decision: add `.github/workflows/deploy.yml` triggered by pushes to `master` and manual dispatch. CI uses Node 24, `npm ci`, lint/typecheck, tests and production build, then uploads `dist` with GitHub Pages Actions. `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` come from GitHub Actions repository Variables and the build fails early if either is missing. Pages source must be set to `GitHub Actions`; repo should be named `tarolog` or Vite `base` must be updated. `HashRouter` needs no SPA rewrite.
+- Verification: full suite 1208 tests / 100 files green; lint/typecheck/build green; `dist/index.html` asset URLs are under `/tarolog/`. Actual deployment pending Owner creating/pushing the GitHub repo, enabling Pages Actions, setting repository Variables, and updating Supabase Auth Site/Redirect URLs.
+- Status: active
