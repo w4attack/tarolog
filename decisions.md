@@ -181,3 +181,13 @@
   - No table grants or RLS policies changed. Hosted migration history now includes 0004. Known separate gaps: actual blocked sign-in enforcement, stars issue/adjust RPC, purchase `transaction_log` writes and a live staff-role browser smoke.
 - Verification: 33 new tests across 8 files; full suite 1244 tests / 110 files green; lint/typecheck/build green (existing >500 kB chunk warning only). No existing tests edited. Local code commit `4be89d1`. Hosted apply via `npx supabase db push --remote --yes` applied only `0004_admin_rpc.sql`; migration list matches 0001-0004; anon POST to each RPC returned `401` with code `42501` `permission denied for function ...`, confirming the functions exist and public/anon execute is blocked.
 - Status: applied to hosted (2026-12-24); live staff-role browser smoke pending a staff account.
+
+## D-025 Paid-order `transaction_log` trigger draft (T-960)
+- Date: 2026-12-24 | Decided by: lead (autopilot C; Owner said "продолжай работу") | Approved by: Owner: pending (local draft only, hosted Supabase unchanged)
+- Context: AC-7.3/AC-16.1 require every demo purchase to be recorded in `transaction_log`, but clients have no INSERT privilege/policy there and the existing purchase flow only inserts `orders` + `entitlements`. A static host cannot safely write the log client-side.
+- Decision:
+  - Add local draft `supabase/migrations/0005_purchase_transaction_log.sql` (not applied to `xilcewgfkdoicckiaari`) with `public.log_purchase_transaction()` as `security definer` and pinned `search_path = public`, executed by an `after insert` trigger on `public.orders` only when `new.status = 'paid'`.
+  - The trigger inserts one `transaction_log` row: `user_id = new.user_id`, `type = 'purchase'`, `subject = new.spread_key`, `amount = new.amount`, `currency_code = new.currency_code`, `meta = {order_id, spread_key, idempotency_key}`. The unique `orders.idempotency_key` keeps double-tap to one order, so one paid order produces one log row.
+  - Execute on the trigger helper is revoked from `public`, `anon`, `authenticated`; no client write grants or RLS policies change.
+- Verification: 4 static SQL contract tests in `src/db/purchase-log-migration.test.ts` (function security/search path, paid-only trigger, log fields, non-callability); full suite 1248 tests / 111 files green; lint/typecheck/build green. No existing tests edited. Code commit `32e62f0`.
+- Status: local draft; hosted apply requires explicit Owner approval.
