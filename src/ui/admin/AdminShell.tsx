@@ -16,6 +16,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     { to: '/admin/spreads', label: t.adminNavSpreads },
     { to: '/admin/pricing', label: t.adminNavPricing },
     { to: '/admin/transactions', label: t.adminNavTransactions },
+    { to: '/admin/stars', label: t.adminNavStars },
     { to: '/admin/toggles', label: t.adminNavFeatures },
     { to: '/admin/stats', label: t.adminNavStats },
   ]

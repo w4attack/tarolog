@@ -53,6 +53,8 @@ import { GrantsAdminService } from './admin/grantsAdmin'
 import { createSupabaseGrantsAdminRpcDb } from './admin/supabase-grants-admin-rpc'
 import { StatsAdminService } from './admin/statsAdmin'
 import { createSupabaseStatsAdminRpcDb } from './admin/supabase-stats-admin-rpc'
+import { AdminStarsService } from './admin/starsAdmin'
+import { createSupabaseStarsAdminRpcDb } from './admin/supabase-stars-admin-rpc'
 
 export const WEEKLY_MODE_CONFIG_KEY = 'weekly_mode'
 export const WEEK_BOUNDARY_CONFIG_KEY = 'week_boundary'
@@ -175,6 +177,7 @@ export function createAdminApis(
     usersAdmin: new UsersAdminService(createSupabaseUsersAdminRpcDb(client), role),
     grantsAdmin: new GrantsAdminService(createSupabaseGrantsAdminRpcDb(client), role),
     statsAdmin: new StatsAdminService(createSupabaseStatsAdminRpcDb(client)),
+    starsAdmin: new AdminStarsService(createSupabaseStarsAdminRpcDb(client), role),
   }
 }
 

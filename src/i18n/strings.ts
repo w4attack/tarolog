@@ -97,7 +97,30 @@ export interface Strings {
   adminNavContent: string
   adminNavPricing: string
   adminNavTransactions: string
+  adminNavStars: string
   adminNavStats: string
+  adminStarsTitle: string
+  adminStarsLoading: string
+  adminStarsEmpty: string
+  adminStarsLoadError: string
+  adminStarsNoApi: string
+  adminStarsForbidden: string
+  adminStarsUser: string
+  adminStarsMode: string
+  adminStarsModeIssue: string
+  adminStarsModeAdjust: string
+  adminStarsAmount: string
+  adminStarsReason: string
+  adminStarsSubmit: string
+  adminStarsPending: string
+  adminStarsBalance: string
+  adminStarsSuccess: string
+  adminStarsChangeError: string
+  adminStarsInvalidAmount: string
+  adminStarsInvalidUser: string
+  adminStarsInvalidReason: string
+  adminStarsInsufficient: string
+  adminStarsOwnerProtected: string
   validationQuestionTooLong: string
   adminPricingTitle: string
   adminPricingLoading: string
@@ -422,7 +445,30 @@ const catalogs: Record<Lang, Strings> = {
     adminNavContent: 'Контент',
     adminNavPricing: 'Цены',
     adminNavTransactions: 'Транзакции',
+    adminNavStars: 'Звёзды',
     adminNavStats: 'Статистика',
+    adminStarsTitle: 'Звёзды',
+    adminStarsLoading: 'Загрузка…',
+    adminStarsEmpty: 'Пользователей пока нет.',
+    adminStarsLoadError: 'Не удалось загрузить пользователей.',
+    adminStarsNoApi: 'Сервис звёзд недоступен.',
+    adminStarsForbidden: 'Недостаточно прав: менять звёзды могут только владелец и администратор.',
+    adminStarsUser: 'Пользователь',
+    adminStarsMode: 'Операция',
+    adminStarsModeIssue: 'Начислить',
+    adminStarsModeAdjust: 'Скорректировать',
+    adminStarsAmount: 'Сумма',
+    adminStarsReason: 'Причина',
+    adminStarsSubmit: 'Применить',
+    adminStarsPending: 'Применяем…',
+    adminStarsBalance: 'Звёзды:',
+    adminStarsSuccess: 'Звёзды обновлены. Новый баланс: {balance}.',
+    adminStarsChangeError: 'Не удалось изменить звёзды. Попробуйте ещё раз.',
+    adminStarsInvalidAmount: 'Укажите целое число, не равное нулю (начисление — больше нуля).',
+    adminStarsInvalidUser: 'Выберите пользователя.',
+    adminStarsInvalidReason: 'Причина слишком длинная: максимум 200 символов.',
+    adminStarsInsufficient: 'Нельзя уменьшить баланс ниже нуля.',
+    adminStarsOwnerProtected: 'Менять звёзды владельца может только владелец.',
     validationQuestionTooLong: 'Вопрос слишком длинный: максимум 300 символов.',
     adminPricingTitle: 'Цены и подписка',
     adminPricingLoading: 'Загрузка настроек цен…',
@@ -750,7 +796,30 @@ const catalogs: Record<Lang, Strings> = {
     adminNavContent: 'Content',
     adminNavPricing: 'Pricing',
     adminNavTransactions: 'Transactions',
+    adminNavStars: 'Stars',
     adminNavStats: 'Stats',
+    adminStarsTitle: 'Stars',
+    adminStarsLoading: 'Loading…',
+    adminStarsEmpty: 'No users found.',
+    adminStarsLoadError: 'Could not load users.',
+    adminStarsNoApi: 'Stars service is unavailable.',
+    adminStarsForbidden: 'Not enough permissions: only the owner and admin can change stars.',
+    adminStarsUser: 'User',
+    adminStarsMode: 'Operation',
+    adminStarsModeIssue: 'Issue',
+    adminStarsModeAdjust: 'Adjust',
+    adminStarsAmount: 'Amount',
+    adminStarsReason: 'Reason',
+    adminStarsSubmit: 'Apply',
+    adminStarsPending: 'Applying…',
+    adminStarsBalance: 'Stars:',
+    adminStarsSuccess: 'Stars updated. New balance: {balance}.',
+    adminStarsChangeError: 'Could not change stars. Try again.',
+    adminStarsInvalidAmount: 'Enter a non-zero integer amount (issue must be positive).',
+    adminStarsInvalidUser: 'Choose a user.',
+    adminStarsInvalidReason: 'Reason is too long: maximum 200 characters.',
+    adminStarsInsufficient: 'Cannot reduce balance below zero.',
+    adminStarsOwnerProtected: 'Only the owner can change the owner stars balance.',
     validationQuestionTooLong: 'Question is too long: maximum 300 characters.',
     adminPricingTitle: 'Pricing & subscription',
     adminPricingLoading: 'Loading pricing settings…',

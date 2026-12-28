@@ -14,6 +14,7 @@ import type { ContentAdminApi } from '../../api/admin/contentAdmin'
 import type { SpreadsAdminApi } from '../../api/admin/spreadsAdmin'
 import type { TogglesAdminApi } from '../../api/admin/togglesAdmin'
 import type { TransactionsAdminApi } from '../../api/admin/transactionsAdmin'
+import type { StarsAdminApi } from '../../api/admin/starsAdmin'
 
 const AdminHome = lazy(() => import('./AdminHome'))
 const RolesPage = lazy(() => import('../../pages/admin/RolesPage'))
@@ -25,6 +26,7 @@ const ContentPage = lazy(() => import('../../pages/admin/ContentPage'))
 const SpreadsAdminPage = lazy(() => import('../../pages/admin/SpreadsAdminPage'))
 const TogglesPage = lazy(() => import('../../pages/admin/TogglesPage'))
 const TransactionsPage = lazy(() => import('../../pages/admin/TransactionsPage'))
+const StarsPage = lazy(() => import('../../pages/admin/StarsPage'))
 
 export interface AdminApis {
   rolesAdmin?: RolesAdminApi
@@ -36,6 +38,7 @@ export interface AdminApis {
   spreadsAdmin?: SpreadsAdminApi
   togglesAdmin?: TogglesAdminApi
   transactionsAdmin?: TransactionsAdminApi
+  starsAdmin?: StarsAdminApi
 }
 
 export interface AdminSectionProps {
@@ -106,6 +109,10 @@ export default function AdminSection({ roles, apis, currentUserId }: AdminSectio
           <Route
             path="transactions"
             element={<TransactionsPage api={apis?.transactionsAdmin} currentRole={role} />}
+          />
+          <Route
+            path="stars"
+            element={<StarsPage api={apis?.starsAdmin} currentRole={role} />}
           />
           <Route path="stats" element={<StatsPage api={apis?.statsAdmin} currentRole={role} />} />
           <Route
