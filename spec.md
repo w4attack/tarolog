@@ -1,7 +1,7 @@
 # spec.md: Specification — Tarolog
 
 - Project name: Tarolog
-- Version of this spec: 1.0 | Date: 2026-12-16 | Status: DRAFT (waiting for Owner approval)
+- Version of this spec: 1.1 | Date: 2026-12-16 | Status: DRAFT (waiting for Owner approval) | Updated 2026-12-29: FR-1/FR-2 switched to username login with email linking marked "in development" (Owner request)
 
 ## 1. Overview
 
@@ -44,18 +44,18 @@ Tarolog is a bilingual (RU/EN) tarot web application. A user opens canonical tar
 ## 4. Functional requirements
 
 ### FR-1: Authentication (MUST)
-- Description: Sign up / sign in / sign out with email + password via Supabase Auth. One account works across multiple devices.
+- Description: Sign up / sign in / sign out with username + password via Supabase Auth. One account works across multiple devices. Linking a real email is planned for profile settings and is shown as "in development" until implemented.
 - Acceptance criteria:
-  - AC-1.1: Given a new email, when sign-up is submitted, then the account is created and the user is signed in.
-  - AC-1.2: Given a registered user, when valid credentials are submitted, then the user is signed in on any device.
+  - AC-1.1: Given a new username (3–24 chars: Latin letters, digits, underscore) and password, when sign-up is submitted, then the account is created and the user is signed in.
+  - AC-1.2: Given a registered user, when valid username and password are submitted, then the user is signed in on any device.
   - AC-1.3: Given a signed-in user, when sign-out is requested, then the session is closed and protected areas are inaccessible.
   - AC-1.4: Given a signed-out user, when a protected action is attempted (favorites, purchases), then the app prompts to sign in.
-- Edge cases: wrong password (clear error), already-registered email, empty fields, no internet (Supabase-offline = action fails with a readable message).
+- Edge cases: wrong password (clear error), already-registered username, invalid username, empty fields, no internet (Supabase-offline = action fails with a readable message). Sign-up must complete without email confirmation while email linking is unavailable.
 
 ### FR-2: Profile (MUST)
-- Description: Signed-in user has a profile: display name, language, theme, stars balance, spread history, favorites list.
+- Description: Signed-in user has a profile: display name, language, theme, stars balance, spread history, favorites list, and an Email row marked "in development" (email linking will be added later).
 - Acceptance criteria:
-  - AC-2.1: Given a signed-in user, when the profile is opened, then all profile fields are shown.
+  - AC-2.1: Given a signed-in user, when the profile is opened, then all profile fields are shown (Email shows the "in development" marker).
   - AC-2.2: Given a signed-in user, when display name/language/theme are changed, then they persist on the account.
   - AC-2.3: Given a signed-in user with history, when history is opened, then past readings are listed with date and spread.
 - Edge cases: empty profile = sensible placeholder; removed items update the list.
@@ -218,7 +218,7 @@ Tarolog is a bilingual (RU/EN) tarot web application. A user opens canonical tar
 
 - Language/framework: TypeScript + React 18 + Vite (SPA, static export). Why: boring, popular, fast, ideal for GitHub Pages; simple for a small team.
 - Storage: Supabase (PostgreSQL + Auth + Row Level Security). Why: real SQL and accounts without owning a server; works with a static frontend; the Owner chose accounts for multi-device use.
-- Auth: Supabase Auth (email + password).
+- Auth: Supabase Auth with username + password; the username maps to a deterministic internal address (`<username>@tarolog.local`) because Supabase Auth requires an email; real email linking is "in development".
 - Hosting: GitHub Pages (public static). Admin data protection relies on Supabase RLS (server-side), not on hiding files.
 - Styling: minimalistic; CSS variables for dark/light themes; no heavy UI framework (plain CSS/CSS modules), custom minimal components.
 - i18n: lightweight i18n (e.g. react-i18next or a minimal custom store) with RU/EN.
@@ -248,7 +248,7 @@ Tarolog is a bilingual (RU/EN) tarot web application. A user opens canonical tar
 ## 9. Errors and edge cases
 
 - Empty state: catalog/history/favorites/logs show a friendly empty message with an action.
-- Wrong input: invalid email/password → readable error; empty meaning edits → rejected; negative stars → rejected.
+- Wrong input: invalid username/password → readable error; empty meaning edits → rejected; negative stars → rejected.
 - No internet: a readable offline/connection error with retry; no silent failures.
 - Very large data: stats/log tables are paginated/filtered; CSV export streams without freezing the page.
 - Repeated actions: double-tap buy/favorite/purchase is idempotent (single order/ledger entry).

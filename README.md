@@ -34,7 +34,7 @@ Tarot reading web service (RU/EN): canonical spreads (Card of the Day, Single Pu
 - Reading flow with localized interpretations, favorites, and reading history.
 - Tarot Consultant: optional question (max 300 chars), card count 1/3/7/10, save to history.
 - Weekly free spread (atomic claim per ISO week), paid-spread demo purchase with idempotent order + entitlement.
-- Sign-in/sign-up page (`/auth`) with validation, email-confirmation state, and clear unavailable state when Supabase env is not configured.
+- Sign-in/sign-up page (`/auth`) with username + password (3–24 chars: Latin letters, digits, underscore), validation, and clear unavailable state when Supabase env is not configured. Usernames map to an internal `@tarolog.local` Auth address; linking a real email is marked "in development" in profile.
 - Stars: balance and ledger; spending UI is greyed "in development" (feature toggle).
 - RU/EN with RU default, local + per-account persistence, RU fallback for missing strings.
 - Dark/light/system theme with OS default and reload persistence; admin-configurable theme control (icon / words / slider) and favorites icon (heart / bookmark) per browser.
@@ -45,7 +45,7 @@ Tarot reading web service (RU/EN): canonical spreads (Card of the Day, Single Pu
 - Without `.env`, the app boots in **guest/demo mode** and `/auth` shows an unavailable notice with disabled fields. With `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set, auth, profile, language, theme, stars, purchase, weekly, favorites and history are wired to Supabase; guest and signed-in live smoke checks passed.
 - Admin content/pricing/spreads/toggles APIs are wired live. The transactions log read API is wired for owner/admin/moderator (matching its RLS read policy). Roles, users, grants and stats use live RPC adapters backed by `supabase/migrations/0004_admin_rpc.sql`, applied to the hosted project on 2026-12-24. Admin stars issue/adjust is drafted locally in `supabase/migrations/0006_stars_admin.sql` with an `/admin/stars` page and RPC adapter; purchase `transaction_log` logging is drafted in `supabase/migrations/0005_purchase_transaction_log.sql` (local, pending Owner approval). Guest `/admin` returns 403; staff-role browser smoke is pending a staff account.
 - `supabase/migrations/0001_init.sql` (15 tables + RLS), `0002_mvp.sql`, `seed.sql`, `0003_api_grants.sql` and `0004_admin_rpc.sql` must be applied to a live Supabase project (hosted project has all four). `0005_purchase_transaction_log.sql` and `0006_stars_admin.sql` are local drafts pending Owner approval.
-- Custom SMTP is not configured yet (built-in Supabase email is rate-limited and only sends to team addresses); password reset and production email confirmation are pending.
+- Custom SMTP is not configured yet (built-in Supabase email is rate-limited and only sends to team addresses); password reset and production email confirmation are pending. For username sign-up to work without email, **Confirm email must be disabled** in Supabase Dashboard → Authentication → Sign In / Providers → Email (the T-962 smoke is pending that Owner action).
 - Demo purchases record orders/entitlements only; no real money is processed.
 - Remaining decisions/config: custom SMTP provider + verified sender (Owner registered Mailjet 2026-12-24; Brevo proposed as fallback, credentials pending), `weekly_spread` and spread prices, staff-role browser smoke of the live admin RPCs and `/admin/stars`, Owner approval/apply of `0005_purchase_transaction_log.sql` and `0006_stars_admin.sql`, and blocked sign-in enforcement. T-914 dependency upgrade is complete (`npm audit` 0 vulnerabilities).
 
@@ -75,7 +75,7 @@ prompts/           handoff/reviewer/orchestrator prompts
 ```
 
 ## Tests and quality
-- `npm test`: **1244 tests / 110 files, all passing** (Vitest + Testing Library + happy-dom).
+- `npm test`: **1300 tests / 119 files, all passing** (Vitest + Testing Library + happy-dom).
 - `npm run lint`, `npm run typecheck`, `npm run build`: green.
 - Final headless Edge visual check (390x844 and 1440x900): home light/dark, theme words/slider modes, favorites bookmark icon, `/auth`, guest profile/favorites/history, consultant, spread detail and reading; 0 horizontal overflow, 0 console errors; screenshots in `artifacts/redesign-*.png`.
 - Performance smoke on the catalog: FCP ~0.33s mobile / ~0.14s desktop, initial transfer ~85 KB, 2 resources (local preview). Lighthouse CLI is not installed in the repo; run it separately if a full score is required.
