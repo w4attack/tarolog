@@ -37,21 +37,21 @@ function renderAuth(auth?: AuthService) {
   )
 }
 
-describe('auth page (T-960)', () => {
+describe('auth page (T-952, username login T-962)', () => {
   it('explains that auth is unavailable without a Supabase connection', () => {
     renderAuth()
     expect(screen.getByTestId('auth-unavailable').textContent).toBe(strings.ru.authUnavailable)
-    expect((screen.getByTestId('auth-email') as HTMLInputElement).disabled).toBe(true)
+    expect((screen.getByTestId('auth-username') as HTMLInputElement).disabled).toBe(true)
     expect((screen.getByTestId('auth-password') as HTMLInputElement).disabled).toBe(true)
     expect((screen.getByTestId('auth-submit') as HTMLButtonElement).disabled).toBe(true)
   })
 
-  it('signs in with email and password and goes to the profile', async () => {
+  it('signs in with username and password and goes to the profile', async () => {
     const client = makeClient()
     const auth = new AuthService(client)
     renderAuth(auth)
-    fireEvent.change(screen.getByTestId('auth-email'), {
-      target: { value: ' user@example.com ' },
+    fireEvent.change(screen.getByTestId('auth-username'), {
+      target: { value: ' tarot_user ' },
     })
     fireEvent.change(screen.getByTestId('auth-password'), {
       target: { value: 'secret123' },
@@ -60,7 +60,7 @@ describe('auth page (T-960)', () => {
 
     await waitFor(() =>
       expect(client.signInWithPassword).toHaveBeenCalledWith({
-        email: 'user@example.com',
+        email: 'tarot_user@tarolog.local',
         password: 'secret123',
       }),
     )
@@ -68,7 +68,7 @@ describe('auth page (T-960)', () => {
     expect(await screen.findByTestId('profile-arrived')).toBeTruthy()
   })
 
-  it('switches to registration and shows email confirmation feedback', async () => {
+  it('switches to registration and signs up with the mapped username email', async () => {
     const client = makeClient({
       signUp: vi.fn().mockResolvedValue({ data: { user: { id: 'u1' }, session: null }, error: null }),
     })
@@ -77,17 +77,39 @@ describe('auth page (T-960)', () => {
     fireEvent.click(screen.getByTestId('auth-mode-toggle'))
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(strings.ru.authSignUp)
 
-    fireEvent.change(screen.getByTestId('auth-email'), {
-      target: { value: 'new@example.com' },
+    fireEvent.change(screen.getByTestId('auth-username'), {
+      target: { value: 'new_user' },
     })
     fireEvent.change(screen.getByTestId('auth-password'), {
       target: { value: 'secret123' },
     })
     fireEvent.click(screen.getByTestId('auth-submit'))
 
-    await waitFor(() => expect(client.signUp).toHaveBeenCalled())
+    await waitFor(() =>
+      expect(client.signUp).toHaveBeenCalledWith({
+        email: 'new_user@tarolog.local',
+        password: 'secret123',
+      }),
+    )
     expect(await screen.findByTestId('auth-confirmation')).toBeTruthy()
     expect(screen.queryByTestId('profile-arrived')).toBeNull()
+  })
+
+  it('rejects an invalid username before calling the client', async () => {
+    const client = makeClient()
+    const auth = new AuthService(client)
+    renderAuth(auth)
+    fireEvent.change(screen.getByTestId('auth-username'), {
+      target: { value: 'no spaces!' },
+    })
+    fireEvent.change(screen.getByTestId('auth-password'), {
+      target: { value: 'secret123' },
+    })
+    fireEvent.click(screen.getByTestId('auth-submit'))
+
+    const alert = await screen.findByTestId('auth-error')
+    expect(alert.textContent).toBeTruthy()
+    expect(client.signInWithPassword).not.toHaveBeenCalled()
   })
 
   it('shows validation and API errors', async () => {
@@ -99,8 +121,8 @@ describe('auth page (T-960)', () => {
     })
     const auth = new AuthService(client)
     renderAuth(auth)
-    fireEvent.change(screen.getByTestId('auth-email'), {
-      target: { value: 'user@example.com' },
+    fireEvent.change(screen.getByTestId('auth-username'), {
+      target: { value: 'user_name' },
     })
     fireEvent.change(screen.getByTestId('auth-password'), {
       target: { value: 'wrongpass' },

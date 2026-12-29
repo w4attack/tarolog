@@ -12,7 +12,7 @@ export function AuthPage({ auth }: { auth?: AuthService }) {
   const t = strings[lang]
   const navigate = useNavigate()
   const [mode, setMode] = useState<AuthMode>('signIn')
-  const [email, setEmail] = useState('')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -28,7 +28,9 @@ export function AuthPage({ auth }: { auth?: AuthService }) {
     setConfirmation(false)
     try {
       const result =
-        mode === 'signIn' ? await auth.signIn(email, password) : await auth.signUp(email, password)
+        mode === 'signIn'
+          ? await auth.signInWithUsername(username, password)
+          : await auth.signUpWithUsername(username, password)
       if (!result.ok) {
         setError(result.error ?? t.uxNetworkError)
         return
@@ -71,19 +73,23 @@ export function AuthPage({ auth }: { auth?: AuthService }) {
         )}
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
-          <label className="field" htmlFor="auth-email">
-            <span>{t.authEmail}</span>
+          <label className="field" htmlFor="auth-username">
+            <span>{t.authUsername}</span>
             <input
-              id="auth-email"
-              data-testid="auth-email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              value={email}
+              id="auth-username"
+              data-testid="auth-username"
+              type="text"
+              inputMode="text"
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              value={username}
               disabled={unavailable || pending}
-              placeholder="name@example.com"
-              onChange={(event) => setEmail(event.target.value)}
+              placeholder="tarot_reader"
+              onChange={(event) => setUsername(event.target.value)}
             />
+            <span className="field__hint">{t.authUsernameHint}</span>
           </label>
 
           <label className="field" htmlFor="auth-password">

@@ -56,11 +56,15 @@ export interface Strings {
   profileTheme: string
   profileHistoryLink: string
   profileFavoritesLink: string
+  profileEmail: string
+  profileEmailSoon: string
   authTitle: string
   authSubtitle: string
   authSignIn: string
   authSignUp: string
   authEmail: string
+  authUsername: string
+  authUsernameHint: string
   authPassword: string
   authPasswordHint: string
   authSwitchToSignUp: string
@@ -403,11 +407,15 @@ const catalogs: Record<Lang, Strings> = {
     profileTheme: 'Тема',
     profileHistoryLink: 'История раскладов',
     profileFavoritesLink: 'Избранное',
+    profileEmail: 'Email',
+    profileEmailSoon: 'Привязка в разработке',
     authTitle: 'Вход и регистрация',
     authSubtitle: 'Сохраняйте расклады, избранное и баланс звёзд в своём аккаунте.',
     authSignIn: 'Войти',
     authSignUp: 'Создать аккаунт',
     authEmail: 'Email',
+    authUsername: 'Имя пользователя',
+    authUsernameHint: '3–24 символа: латинские буквы, цифры и _.',
     authPassword: 'Пароль',
     authPasswordHint: 'Минимум 6 символов.',
     authSwitchToSignUp: 'Нет аккаунта? Зарегистрироваться',
@@ -754,11 +762,15 @@ const catalogs: Record<Lang, Strings> = {
     profileTheme: 'Theme',
     profileHistoryLink: 'Reading history',
     profileFavoritesLink: 'Favorites',
-    authTitle: 'Sign in & sign up',
-    authSubtitle: 'Keep your readings, favorites, and star balance in one account.',
+    profileEmail: 'Email',
+    profileEmailSoon: 'Linking in development',
+    authTitle: 'Sign in and registration',
+    authSubtitle: 'Keep your readings, favorites and stars balance in one account.',
     authSignIn: 'Sign in',
     authSignUp: 'Create account',
     authEmail: 'Email',
+    authUsername: 'Username',
+    authUsernameHint: '3–24 characters: Latin letters, digits and _.',
     authPassword: 'Password',
     authPasswordHint: 'At least 6 characters.',
     authSwitchToSignUp: 'No account? Sign up',

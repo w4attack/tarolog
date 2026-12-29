@@ -23,6 +23,9 @@ export interface AuthClient {
 const EMPTY_FIELDS = 'Email and password are required'
 const INVALID_EMAIL = 'Enter a valid email address'
 const EMAIL_TOO_LONG = 'Email is too long'
+const EMPTY_USERNAME_FIELDS = 'Username and password are required'
+const INVALID_USERNAME = 'Username must be 3-24 characters: Latin letters, digits or underscore'
+const USERNAME_PATTERN = /^[a-z0-9_]+$/
 const PASSWORD_TOO_SHORT = 'Password must be at least 6 characters'
 const PASSWORD_TOO_LONG = 'Password must be at most 72 characters'
 const INVALID_CREDENTIALS = 'Invalid login credentials'
@@ -37,6 +40,27 @@ function messageOf(error: unknown): string {
 export const AUTH_EMAIL_MAX = 254
 export const AUTH_PASSWORD_MIN = 6
 export const AUTH_PASSWORD_MAX = 72
+export const AUTH_USERNAME_MIN = 3
+export const AUTH_USERNAME_MAX = 24
+export const AUTH_USERNAME_EMAIL_DOMAIN = 'tarolog.local'
+
+/** Usernames are case-insensitive and stored lowercase (T-962). */
+export function normalizeUsername(username: string): string {
+  return username.trim().toLowerCase()
+}
+
+/** Supabase Auth needs an email; usernames map to a deterministic internal address (T-962). */
+export function usernameToEmail(username: string): string {
+  return `${normalizeUsername(username)}@${AUTH_USERNAME_EMAIL_DOMAIN}`
+}
+
+function passwordError(password: string, requireMinPassword: boolean): string | null {
+  if (password.length > AUTH_PASSWORD_MAX) return PASSWORD_TOO_LONG
+  if (password.length < AUTH_PASSWORD_MIN) {
+    return requireMinPassword ? PASSWORD_TOO_SHORT : INVALID_CREDENTIALS
+  }
+  return null
+}
 
 function validate(email: unknown, password: unknown, requireMinPassword: boolean): AuthResult | null {
   if (typeof email !== 'string' || typeof password !== 'string') {
@@ -48,11 +72,31 @@ function validate(email: unknown, password: unknown, requireMinPassword: boolean
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
     return { ok: false, error: INVALID_EMAIL }
   }
-  if (password.length > AUTH_PASSWORD_MAX) return { ok: false, error: PASSWORD_TOO_LONG }
-  if (password.length < AUTH_PASSWORD_MIN) {
-    return { ok: false, error: requireMinPassword ? PASSWORD_TOO_SHORT : INVALID_CREDENTIALS }
-  }
+  const passwordInvalid = passwordError(password, requireMinPassword)
+  if (passwordInvalid) return { ok: false, error: passwordInvalid }
   return null
+}
+
+function validateUsername(
+  username: unknown,
+  password: unknown,
+  requireMinPassword: boolean,
+): { email: string } | { error: string } {
+  if (typeof username !== 'string' || typeof password !== 'string') {
+    return { error: EMPTY_USERNAME_FIELDS }
+  }
+  const normalized = normalizeUsername(username)
+  if (!normalized || !password) return { error: EMPTY_USERNAME_FIELDS }
+  if (
+    normalized.length < AUTH_USERNAME_MIN ||
+    normalized.length > AUTH_USERNAME_MAX ||
+    !USERNAME_PATTERN.test(normalized)
+  ) {
+    return { error: INVALID_USERNAME }
+  }
+  const passwordInvalid = passwordError(password, requireMinPassword)
+  if (passwordInvalid) return { error: passwordInvalid }
+  return { email: `${normalized}@${AUTH_USERNAME_EMAIL_DOMAIN}` }
 }
 
 /**
@@ -85,10 +129,21 @@ export class AuthService {
   async signUp(email: string, password: string): Promise<AuthResult> {
     const invalid = validate(email, password, true)
     if (invalid) return invalid
+    return this.performSignUp(email.trim(), password)
+  }
+
+  /** Sign up with a username (mapped to the internal Supabase Auth email, T-962). */
+  async signUpWithUsername(username: string, password: string): Promise<AuthResult> {
+    const checked = validateUsername(username, password, true)
+    if ('error' in checked) return { ok: false, error: checked.error }
+    return this.performSignUp(checked.email, password)
+  }
+
+  private async performSignUp(email: string, password: string): Promise<AuthResult> {
     let data: { user: unknown; session: unknown }
     let error: { message: string } | null
     try {
-      const result = await this.client.signUp({ email: email.trim(), password })
+      const result = await this.client.signUp({ email, password })
       data = result.data
       error = result.error
     } catch (err) {
@@ -113,10 +168,24 @@ export class AuthService {
       this.setStatus('signedOut')
       return invalid
     }
+    return this.performSignIn(email.trim(), password)
+  }
+
+  /** Sign in with a username (mapped to the internal Supabase Auth email, T-962). */
+  async signInWithUsername(username: string, password: string): Promise<AuthResult> {
+    const checked = validateUsername(username, password, false)
+    if ('error' in checked) {
+      this.setStatus('signedOut')
+      return { ok: false, error: checked.error }
+    }
+    return this.performSignIn(checked.email, password)
+  }
+
+  private async performSignIn(email: string, password: string): Promise<AuthResult> {
     let data: { user: unknown; session: unknown }
     let error: { message: string } | null
     try {
-      const result = await this.client.signInWithPassword({ email: email.trim(), password })
+      const result = await this.client.signInWithPassword({ email, password })
       data = result.data
       error = result.error
     } catch (err) {

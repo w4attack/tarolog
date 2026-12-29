@@ -207,6 +207,10 @@ export function ProfilePage({
                 {theme === 'dark' ? t.themeDark : t.themeLight}
               </dd>
             </div>
+            <div>
+              <dt>{t.profileEmail}</dt>
+              <dd data-testid="profile-email">{t.profileEmailSoon}</dd>
+            </div>
           </dl>
           <p className="profile-links">
             <Link to="/history">{t.profileHistoryLink}</Link>{' '}
