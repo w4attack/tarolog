@@ -34,7 +34,7 @@ Tarot reading web service (RU/EN): canonical spreads (Card of the Day, Single Pu
 - Reading flow with localized interpretations, favorites, and reading history.
 - Tarot Consultant: optional question (max 300 chars), card count 1/3/7/10, save to history.
 - Weekly free spread (atomic claim per ISO week), paid-spread demo purchase with idempotent order + entitlement.
-- Sign-in/sign-up page (`/auth`) with username + password (3–24 chars: Latin letters, digits, underscore), validation, and clear unavailable state when Supabase env is not configured. Usernames map to an internal `@tarolog.local` Auth address; linking a real email is marked "in development" in profile.
+- Sign-in/sign-up page (`/auth`) with username + password (3–24 chars: Latin letters, digits, underscore), validation, and clear unavailable state when Supabase env is not configured. Usernames map to an internal `@tarolog.local` Auth address; linking a real email is marked "in development" in profile. Blocked accounts are signed out on sign-in/restore and shown a localized block message; RLS denies their protected actions.
 - Stars: balance and ledger; spending UI is greyed "in development" (feature toggle).
 - RU/EN with RU default, local + per-account persistence, RU fallback for missing strings.
 - Dark/light/system theme with OS default and reload persistence; admin-configurable theme control (icon / words / slider) and favorites icon (heart / bookmark) per browser.
@@ -43,11 +43,11 @@ Tarot reading web service (RU/EN): canonical spreads (Card of the Day, Single Pu
 
 ## Current runtime status (important)
 - Without `.env`, the app boots in **guest/demo mode** and `/auth` shows an unavailable notice with disabled fields. With `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set, auth, profile, language, theme, stars, purchase, weekly, favorites and history are wired to Supabase; guest and signed-in live smoke checks passed.
-- Admin content/pricing/spreads/toggles APIs are wired live. The transactions log read API is wired for owner/admin/moderator (matching its RLS read policy). Roles, users, grants and stats use live RPC adapters backed by `supabase/migrations/0004_admin_rpc.sql`, applied to the hosted project on 2026-12-24. Admin stars issue/adjust (`/admin/stars` page + RPC adapter) and purchase `transaction_log` logging were applied to hosted on 2026-12-30 (`0006_stars_admin.sql`, `0005_purchase_transaction_log.sql`); anon RPC calls return 401, authenticated non-staff list returns `[]` and change returns 403. Guest `/admin` returns 403; staff-role browser smoke is pending a staff account.
-- `supabase/migrations/0001_init.sql` (15 tables + RLS), `0002_mvp.sql`, `seed.sql`, `0003_api_grants.sql`, `0004_admin_rpc.sql`, `0005_purchase_transaction_log.sql` and `0006_stars_admin.sql` must be applied to a live Supabase project (hosted project has all six).
+- Admin content/pricing/spreads/toggles APIs are wired live. The transactions log read API is wired for owner/admin/moderator (matching its RLS read policy). Roles, users, grants and stats use live RPC adapters backed by `supabase/migrations/0004_admin_rpc.sql`, applied to the hosted project on 2026-12-24. Admin stars issue/adjust (`/admin/stars` page + RPC adapter) and purchase `transaction_log` logging were applied to hosted on 2026-12-30 (`0006_stars_admin.sql`, `0005_purchase_transaction_log.sql`); anon RPC calls return 401, authenticated non-staff list returns `[]` and change returns 403. Blocked-account enforcement (`0007_blocked_enforcement.sql`) is live: `is_active_user()` RLS helper gates personal/staff policies, client sign-in/restore rejects blocked accounts with a localized message. Guest `/admin` returns 403; staff-role browser smoke is pending a staff account.
+- `supabase/migrations/0001_init.sql` (15 tables + RLS), `0002_mvp.sql`, `seed.sql`, `0003_api_grants.sql`, `0004_admin_rpc.sql`, `0005_purchase_transaction_log.sql`, `0006_stars_admin.sql` and `0007_blocked_enforcement.sql` must be applied to a live Supabase project (hosted project has all seven).
 - Username sign-up is live: hosted Auth "Confirm email" is disabled (2026-12-30) so `<username>@tarolog.local` accounts are confirmed immediately; live smoke passed (sign-up, profile row, display-name save, sign-out, uppercase-username sign-in). Custom SMTP is still not configured (built-in Supabase email is rate-limited and only sends to team addresses), so real-email linking/password reset email remain pending.
 - Demo purchases record orders/entitlements only; no real money is processed.
-- Remaining decisions/config: custom SMTP provider + verified sender (Owner registered Mailjet 2026-12-24; Brevo proposed as fallback, credentials pending), `weekly_spread` and spread prices, staff-role browser smoke of the live admin RPCs and `/admin/stars` (needs a staff account), blocked sign-in enforcement, and GitHub Pages host config (`site_url` is still `http://localhost:3000`). T-914 dependency upgrade is complete (`npm audit` 0 vulnerabilities).
+- Remaining decisions/config: custom SMTP provider + verified sender (Owner registered Mailjet 2026-12-24; Brevo proposed as fallback, credentials pending), `weekly_spread` and spread prices, staff-role browser smoke of the live admin RPCs and `/admin/stars` plus a real blocked-user check (needs a staff account), and GitHub Pages host config (`site_url` is still `http://localhost:3000`). T-914 dependency upgrade is complete (`npm audit` 0 vulnerabilities).
 
 ## Project structure
 ```
@@ -75,7 +75,7 @@ prompts/           handoff/reviewer/orchestrator prompts
 ```
 
 ## Tests and quality
-- `npm test`: **1300 tests / 119 files, all passing** (Vitest + Testing Library + happy-dom).
+- `npm test`: **1314 tests / 123 files, all passing** (Vitest + Testing Library + happy-dom).
 - `npm run lint`, `npm run typecheck`, `npm run build`: green.
 - Final headless Edge visual check (390x844 and 1440x900): home light/dark, theme words/slider modes, favorites bookmark icon, `/auth`, guest profile/favorites/history, consultant, spread detail and reading; 0 horizontal overflow, 0 console errors; screenshots in `artifacts/redesign-*.png`.
 - Performance smoke on the catalog: FCP ~0.33s mobile / ~0.14s desktop, initial transfer ~85 KB, 2 resources (local preview). Lighthouse CLI is not installed in the repo; run it separately if a full score is required.
