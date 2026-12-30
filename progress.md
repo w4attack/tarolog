@@ -181,3 +181,4 @@
 - 2026-12-16 opencode: M0 finished — build artifacts kept out of git (`tsBuildInfoFile`/`outDir` in `node_modules/.tmp`), `typecheck` fixed, tests and build green, untracked root emit files removed. Tagged `stable-M0`.
 - 2026-12-16 nemotron-3-ultra: M0 complete — Vite+React+TS scaffolded, Vitest + happy-dom configured, smoke test passes, build succeeds. Ready for `stable-M0` tag.
 - 2026-12-16 deepseek-v4-flash: Phase 0 settings captured; Phase 1 interview done; Phase 2 docs created (spec, plan, AGENTS.md, progress, decisions, README, .gitignore, .env.example); git repo initialized; awaiting approval.
+- 2026-12-30 opencode: Vercel auto-deploy connected — Vercel project `tarolog` linked to GitHub `w4attack/tarolog` (production branch `master`) via `POST /v9/projects/tarolog/link`; `gitProviderOptions.createDeployments=enabled` and git comments on commit/PR enabled via PATCH. GitHub App connection (login-connections) done by Owner. Verified by push auto-deploy.
