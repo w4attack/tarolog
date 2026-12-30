@@ -41,3 +41,5 @@ data/local/
 # Editors
 .vscode/
 .idea/
+
+.vercel

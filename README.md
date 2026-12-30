@@ -94,7 +94,7 @@ prompts/           handoff/reviewer/orchestrator prompts
 ## Vercel deployment (primary) + GitHub mirror
 The same app is deployed in two places (same code, same Supabase project, same accounts):
 - **Vercel (primary)** — `vercel.json` sets the build (`npm run build`, output `dist`); `vite.config.ts` detects `VERCEL` and serves from `/` (root). Import the GitHub repo in Vercel (or deploy with a Vercel token) and add Environment Variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Production + Preview). Preview deployments are created automatically for every push/PR.
-- **GitHub Pages (mirror)** — `.github/workflows/deploy.yml` builds with base `/tarolog/` and publishes `dist`; repo Variables `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are required (Settings → Secrets and variables → Actions → Variables). Pages source: GitHub Actions. Site URL: `https://<username>.github.io/tarolog/`.
+- **GitHub Pages (mirror)** — `.github/workflows/deploy.yml` builds with base `/tarolog/` and force-pushes `dist` to the `gh-pages` branch; repo Variables `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are required (Settings → Secrets and variables → Actions → Variables). Pages source: **Deploy from a branch** → `gh-pages` / `/ (root)`. Site URL: `https://<username>.github.io/tarolog/` (for this repo: `https://w4attack.github.io/tarolog/`).
 - Update Supabase Dashboard → Authentication → URL Configuration (Site URL + Redirect URLs) to include the Vercel production URL and the GitHub Pages URL. Never put `service_role` in frontend env vars or commit `.env`.
 - GitHub Pages and Vercel both use `HashRouter`, so no server-side SPA rewrite rules are required (Vercel still includes a fallback rewrite).
 
