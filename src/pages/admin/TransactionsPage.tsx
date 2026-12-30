@@ -97,9 +97,15 @@ function buildQuery(page: number, type: string, user: string): TransactionListQu
 export interface TransactionsPageProps {
   api?: TransactionsAdminApi
   currentRole?: Role | null
+  /** Optional actor label lookup (username/display name) used next to the user id. */
+  resolveActor?: (userId: string | null) => string | undefined
 }
 
-export default function TransactionsPage({ api, currentRole = null }: TransactionsPageProps = {}) {
+export default function TransactionsPage({
+  api,
+  currentRole = null,
+  resolveActor,
+}: TransactionsPageProps = {}) {
   const { lang } = useLang()
   const t = strings[lang]
   const allowed = canViewTransactions(currentRole)
@@ -325,7 +331,9 @@ export default function TransactionsPage({ api, currentRole = null }: Transactio
                     {rows.map((entry) => (
                       <tr key={entry.id} data-testid={`transaction-row-${entry.id}`}>
                         <td style={cellStyle}>{typeLabel(entry.type, t)}</td>
-                        <td style={cellStyle}>{entry.userId ?? '—'}</td>
+                        <td style={cellStyle}>
+                          {resolveActor?.(entry.userId) ?? entry.userId ?? '—'}
+                        </td>
                         <td style={cellStyle}>{entry.item}</td>
                         <td style={cellStyle}>{formatAmount(entry)}</td>
                         <td style={cellStyle}>{formatCurrencyOrDash(entry)}</td>

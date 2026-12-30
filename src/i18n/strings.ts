@@ -349,6 +349,55 @@ export interface Strings {
   adminDisplayFavoritesHeart: string
   adminDisplayFavoritesBookmark: string
   adminDisplayForbidden: string
+  adminSettings: string
+  adminSettingsOpen: string
+  adminSettingsClose: string
+  adminSettingsSearch: string
+  adminSettingsRestore: string
+  adminSettingsRedirect: string
+  adminSettingsRedirectDesc: string
+  adminSettingsInterface: string
+  adminSettingsInterfaceDesc: string
+  adminInterface1: string
+  adminInterface2: string
+  adminSettingsDensity: string
+  adminDensityComfortable: string
+  adminDensityCompact: string
+  adminDensityFocus: string
+  adminSettingsTheme: string
+  adminSettingsThemeDesc: string
+  adminSettingsSyncTheme: string
+  adminSettingsSyncThemeDesc: string
+  adminSettingsThemeToggle: string
+  adminGroupAccess: string
+  adminGroupWorkspace: string
+  adminGroupSystem: string
+  adminSecGeneral: string
+  adminSecAppearance: string
+  adminSecAudit: string
+  adminSecRoles: string
+  adminSecUsers: string
+  adminSecGrant: string
+  adminSecContent: string
+  adminSecSpreads: string
+  adminSecPricing: string
+  adminSecFeatures: string
+  adminSecStars: string
+  adminSecStats: string
+  adminSettingsSubscriptions: string
+  adminSettingsAddPlan: string
+  adminSettingsPlanName: string
+  adminSettingsPlanPrice: string
+  adminSettingsPlanCurrency: string
+  adminSettingsPlanPeriod: string
+  adminSettingsPlanMonthly: string
+  adminSettingsPlanYearly: string
+  adminSettingsPlanForever: string
+  adminSettingsPlanSave: string
+  adminSettingsPlansEmpty: string
+  adminSettingsPlanDelete: string
+  adminSettingsPlanError: string
+  adminSettingsSaved: string
 }
 
 const catalogs: Record<Lang, Strings> = {
@@ -707,6 +756,56 @@ const catalogs: Record<Lang, Strings> = {
     adminDisplayFavoritesBookmark: 'Закладка',
     adminDisplayForbidden:
       'Менять визуал и анимации могут только владелец и администратор.',
+    adminSettings: 'Настройки',
+    adminSettingsOpen: 'Открыть настройки',
+    adminSettingsClose: 'Закрыть настройки',
+    adminSettingsSearch: 'Поиск',
+    adminSettingsRestore: 'Сбросить по умолчанию',
+    adminSettingsRedirect: 'Режим переадресации',
+    adminSettingsRedirectDesc:
+      'Выкл: настройки открываются поверх интерфейса. Вкл: открываются отдельной страницей /admin/settings.',
+    adminSettingsInterface: 'Вид админки',
+    adminSettingsInterfaceDesc: 'Интерфейс 1 — плавающее меню настроек. Интерфейс 2 — отдельные страницы с верхними вкладками.',
+    adminInterface1: 'Интерфейс 1',
+    adminInterface2: 'Интерфейс 2',
+    adminSettingsDensity: 'Плотность',
+    adminDensityComfortable: 'Обычная',
+    adminDensityCompact: 'Компактная',
+    adminDensityFocus: 'Фокус',
+    adminSettingsTheme: 'Тема админки',
+    adminSettingsThemeDesc: 'Светлая, тёмная или как в системе. Не меняет тему обычного сайта.',
+    adminSettingsSyncTheme: 'Одна тема для сайта и админки',
+    adminSettingsSyncThemeDesc: 'Когда включено, тема сайта и тема админки меняются вместе.',
+    adminSettingsThemeToggle: 'Переключить тему админки',
+    adminGroupAccess: 'Доступ',
+    adminGroupWorkspace: 'Рабочие разделы',
+    adminGroupSystem: 'Система',
+    adminSecGeneral: 'Основные',
+    adminSecAppearance: 'Внешний вид',
+    adminSecAudit: 'Журнал действий',
+    adminSecRoles: 'Роли',
+    adminSecUsers: 'Пользователи',
+    adminSecGrant: 'Выдать расклад',
+    adminSecContent: 'Контент',
+    adminSecSpreads: 'Расклады',
+    adminSecPricing: 'Цены и подписки',
+    adminSecFeatures: 'Функции',
+    adminSecStars: 'Звёзды',
+    adminSecStats: 'Статистика',
+    adminSettingsSubscriptions: 'Позиции подписок',
+    adminSettingsAddPlan: 'Добавить позицию',
+    adminSettingsPlanName: 'Название',
+    adminSettingsPlanPrice: 'Цена',
+    adminSettingsPlanCurrency: 'Валюта',
+    adminSettingsPlanPeriod: 'Период',
+    adminSettingsPlanMonthly: 'Месяц',
+    adminSettingsPlanYearly: 'Год',
+    adminSettingsPlanForever: 'Навсегда',
+    adminSettingsPlanSave: 'Сохранить',
+    adminSettingsPlansEmpty: 'Пока нет позиций подписок',
+    adminSettingsPlanDelete: 'Удалить',
+    adminSettingsPlanError: 'Проверьте название и цену',
+    adminSettingsSaved: 'Сохранено',
   },
   en: {
     appTitle: 'Tarolog',
@@ -1058,6 +1157,56 @@ const catalogs: Record<Lang, Strings> = {
     adminDisplayFavoritesHeart: 'Heart',
     adminDisplayFavoritesBookmark: 'Bookmark',
     adminDisplayForbidden: 'Only the owner and admin can change visuals and animations.',
+    adminSettings: 'Settings',
+    adminSettingsOpen: 'Open settings',
+    adminSettingsClose: 'Close settings',
+    adminSettingsSearch: 'Search',
+    adminSettingsRestore: 'Restore defaults',
+    adminSettingsRedirect: 'Redirect mode',
+    adminSettingsRedirectDesc:
+      'Off: settings open over the interface. On: settings open on the separate /admin/settings page.',
+    adminSettingsInterface: 'Admin interface',
+    adminSettingsInterfaceDesc: 'Interface 1 — floating settings menu. Interface 2 — separate pages with top tabs.',
+    adminInterface1: 'Interface 1',
+    adminInterface2: 'Interface 2',
+    adminSettingsDensity: 'Density',
+    adminDensityComfortable: 'Comfortable',
+    adminDensityCompact: 'Compact',
+    adminDensityFocus: 'Focus',
+    adminSettingsTheme: 'Admin theme',
+    adminSettingsThemeDesc: 'Light, dark or system. Does not change the regular site theme.',
+    adminSettingsSyncTheme: 'One theme for site and admin',
+    adminSettingsSyncThemeDesc: 'When on, the site theme and the admin theme change together.',
+    adminSettingsThemeToggle: 'Toggle admin theme',
+    adminGroupAccess: 'Access',
+    adminGroupWorkspace: 'Workspace',
+    adminGroupSystem: 'System',
+    adminSecGeneral: 'General',
+    adminSecAppearance: 'Appearance',
+    adminSecAudit: 'Activity / Audit',
+    adminSecRoles: 'Roles',
+    adminSecUsers: 'Users',
+    adminSecGrant: 'Grant a spread',
+    adminSecContent: 'Content',
+    adminSecSpreads: 'Spreads',
+    adminSecPricing: 'Pricing & subscriptions',
+    adminSecFeatures: 'Features',
+    adminSecStars: 'Stars',
+    adminSecStats: 'Stats',
+    adminSettingsSubscriptions: 'Subscription plans',
+    adminSettingsAddPlan: 'Add plan',
+    adminSettingsPlanName: 'Name',
+    adminSettingsPlanPrice: 'Price',
+    adminSettingsPlanCurrency: 'Currency',
+    adminSettingsPlanPeriod: 'Period',
+    adminSettingsPlanMonthly: 'Month',
+    adminSettingsPlanYearly: 'Year',
+    adminSettingsPlanForever: 'Forever',
+    adminSettingsPlanSave: 'Save',
+    adminSettingsPlansEmpty: 'No subscription plans yet',
+    adminSettingsPlanDelete: 'Delete',
+    adminSettingsPlanError: 'Check the name and price',
+    adminSettingsSaved: 'Saved',
   },
 }
 

@@ -91,6 +91,20 @@ prompts/           handoff/reviewer/orchestrator prompts
 - Routing uses `HashRouter`, so GitHub Pages needs no SPA rewrite rules. Site URL: `https://<username>.github.io/tarolog/`.
 - Apply Supabase migration/seed before enabling live adapters; never bypass RLS or move staff checks client-side. Do not commit `.env`.
 
+## Vercel deployment (primary) + GitHub mirror
+The same app is deployed in two places (same code, same Supabase project, same accounts):
+- **Vercel (primary)** — `vercel.json` sets the build (`npm run build`, output `dist`); `vite.config.ts` detects `VERCEL` and serves from `/` (root). Import the GitHub repo in Vercel (or deploy with a Vercel token) and add Environment Variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Production + Preview). Preview deployments are created automatically for every push/PR.
+- **GitHub Pages (mirror)** — `.github/workflows/deploy.yml` builds with base `/tarolog/` and publishes `dist`; repo Variables `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are required (Settings → Secrets and variables → Actions → Variables). Pages source: GitHub Actions. Site URL: `https://<username>.github.io/tarolog/`.
+- Update Supabase Dashboard → Authentication → URL Configuration (Site URL + Redirect URLs) to include the Vercel production URL and the GitHub Pages URL. Never put `service_role` in frontend env vars or commit `.env`.
+- GitHub Pages and Vercel both use `HashRouter`, so no server-side SPA rewrite rules are required (Vercel still includes a fallback rewrite).
+
+## Admin settings (interface 1 / interface 2)
+- Open `/admin` as a staff user (`owner`/`admin`/`moderator`/`support`). The gear button opens the floating dark **Settings** overlay (default) without changing the URL; enable **Redirect mode** (General) to open the same settings on `/admin/settings` instead.
+- Sections: General (display prefs + redirect mode), Appearance (admin interface 1/2, density Comfortable/Compact/Focus, admin theme, site/admin theme sync), Activity / Audit (transactions with actor usernames), Access (roles, users, grant), Workspace (content, spreads, pricing + subscription plans, features), System (stars, stats).
+- Admin theme is separate from the site theme by default (dark on first open); the header has separate theme toggle buttons on the site and in admin, and the Appearance section can link them into one value per user. Preferences persist in `localStorage` and in `profiles.admin_prefs`.
+- Subscription plans are editable in Workspace → Pricing & subscriptions (add/edit/delete rows: name, price, currency, period month/year/forever; saved to `app_config.subscription_plans`; owner/admin only).
+- **Staff credentials example (seed/config, never hardcode in production):** a starter staff account can be generated with a random username like `adm_9x4k2m` and a strong random password (16+ chars), then its profile role set to `owner` via SQL/seed; change the password after the first sign-in and never commit real credentials. A local staff account `owner_093wp3` (role `owner`) was provisioned for the Owner; its password is not stored in the repo.
+
 ## Docs
 `spec.md` (what), `plan.md` (order), `progress.md` (status), `decisions.md` (why), `AGENTS.md` (rules for AI agents), `prompts/HANDOFF.md` (continuation prompt).
 

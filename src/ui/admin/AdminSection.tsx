@@ -1,20 +1,17 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Route, Routes, useNavigate } from 'react-router-dom'
 import { AdminShell } from './AdminShell'
 import { NotFound } from '../NotFound'
 import { strings } from '../../i18n/strings'
 import { useLang } from '../../i18n/lang'
 import type { Role, RoleApi } from '../../api/roles'
-import type { RolesAdminApi } from '../../api/admin/rolesAdmin'
-import type { UsersAdminApi } from '../../api/admin/usersAdmin'
-import type { GrantsAdminApi } from '../../api/admin/grantsAdmin'
-import type { PricingAdminApi } from '../../api/admin/pricingAdmin'
-import type { StatsAdminApi } from '../../api/admin/statsAdmin'
-import type { ContentAdminApi } from '../../api/admin/contentAdmin'
-import type { SpreadsAdminApi } from '../../api/admin/spreadsAdmin'
-import type { TogglesAdminApi } from '../../api/admin/togglesAdmin'
-import type { TransactionsAdminApi } from '../../api/admin/transactionsAdmin'
-import type { StarsAdminApi } from '../../api/admin/starsAdmin'
+import type { AdminApis } from './adminApis'
+import { getAdminPrefs, setAdminTheme, subscribeAdminPrefs, type AdminPrefs } from './adminPrefs'
+import SettingsOverlay from './SettingsOverlay'
+import { useTheme } from '../../theme/ThemeProvider'
+import { applyTheme, getSystemTheme, resolveTheme, type ThemeMode } from '../../theme/theme'
+
+export type { AdminApis } from './adminApis'
 
 const AdminHome = lazy(() => import('./AdminHome'))
 const RolesPage = lazy(() => import('../../pages/admin/RolesPage'))
@@ -28,19 +25,6 @@ const TogglesPage = lazy(() => import('../../pages/admin/TogglesPage'))
 const TransactionsPage = lazy(() => import('../../pages/admin/TransactionsPage'))
 const StarsPage = lazy(() => import('../../pages/admin/StarsPage'))
 
-export interface AdminApis {
-  rolesAdmin?: RolesAdminApi
-  usersAdmin?: UsersAdminApi
-  grantsAdmin?: GrantsAdminApi
-  pricingAdmin?: PricingAdminApi
-  statsAdmin?: StatsAdminApi
-  contentAdmin?: ContentAdminApi
-  spreadsAdmin?: SpreadsAdminApi
-  togglesAdmin?: TogglesAdminApi
-  transactionsAdmin?: TransactionsAdminApi
-  starsAdmin?: StarsAdminApi
-}
-
 export interface AdminSectionProps {
   roles?: RoleApi
   apis?: AdminApis
@@ -51,7 +35,48 @@ export interface AdminSectionProps {
 export default function AdminSection({ roles, apis, currentUserId }: AdminSectionProps = {}) {
   const { lang } = useLang()
   const t = strings[lang]
+  const navigate = useNavigate()
+  const siteTheme = useTheme()
   const [role, setRole] = useState<Role | null | undefined>(undefined)
+  const [prefs, setPrefs] = useState<AdminPrefs>(() => getAdminPrefs())
+  const [overlayOpen, setOverlayOpen] = useState(false)
+  const prefsLoadedRef = useRef(false)
+
+  const prefsApi = apis?.adminPrefs
+  useEffect(() => {
+    if (!prefsApi) return
+    let alive = true
+    prefsApi.get().then(
+      () => {
+        if (!alive) return
+        prefsLoadedRef.current = true
+        setPrefs(getAdminPrefs())
+      },
+      () => {
+        if (alive) prefsLoadedRef.current = true
+      },
+    )
+    return () => {
+      alive = false
+    }
+  }, [prefsApi])
+
+  useEffect(() => {
+    if (!prefsLoadedRef.current || !prefsApi) return
+    prefsApi.set(prefs).catch(() => {
+      // account write failed: local choice still applies
+    })
+  }, [prefs, prefsApi])
+
+  const resolvedAdmin =
+    prefs.syncTheme ? siteTheme.theme : resolveTheme(prefs.themeAdmin, getSystemTheme())
+
+  useEffect(() => subscribeAdminPrefs(() => setPrefs(getAdminPrefs())), [])
+
+  useEffect(() => {
+    applyTheme(resolvedAdmin)
+    return () => applyTheme(siteTheme.theme)
+  }, [resolvedAdmin, siteTheme.theme])
 
   useEffect(() => {
     let alive = true
@@ -72,13 +97,60 @@ export default function AdminSection({ roles, apis, currentUserId }: AdminSectio
     }
   }, [roles])
 
+  const changeAdminTheme = (mode: ThemeMode) => {
+    setAdminTheme(mode)
+    if (prefs.syncTheme) siteTheme.setMode(mode)
+  }
+
+  const toggleTheme = () => {
+    const next: ThemeMode = resolvedAdmin === 'dark' ? 'light' : 'dark'
+    setAdminTheme(next)
+    if (prefs.syncTheme) siteTheme.setMode(next)
+  }
+
+  const openSettings = () => {
+    if (prefs.redirectMode) navigate('/admin/settings')
+    else setOverlayOpen(true)
+  }
+
+  const closeOverlay = () => setOverlayOpen(false)
+
+  const settingsProps = {
+    role: role ?? null,
+    apis,
+    currentUserId,
+    adminTheme: prefs.themeAdmin,
+    onAdminThemeChange: changeAdminTheme,
+    onThemeToggle: toggleTheme,
+  }
+
   if (role === undefined) return <p data-testid="admin-role-loading">{t.adminLoading}</p>
 
   return (
-    <AdminShell>
+    <AdminShell
+      interfaceVersion={prefs.interfaceVersion}
+      density={prefs.density}
+      onOpenSettings={openSettings}
+      onToggleTheme={toggleTheme}
+      overlay={
+        overlayOpen ? (
+          <SettingsOverlay variant="overlay" {...settingsProps} onClose={closeOverlay} />
+        ) : undefined
+      }
+    >
       <Suspense fallback={<p data-testid="admin-suspense">{t.adminLoading}</p>}>
         <Routes>
           <Route index element={<AdminHome />} />
+          <Route
+            path="settings"
+            element={
+              <SettingsOverlay
+                variant="page"
+                {...settingsProps}
+                onClose={() => navigate('/admin')}
+              />
+            }
+          />
           <Route
             path="roles"
             element={

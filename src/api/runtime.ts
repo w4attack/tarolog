@@ -35,6 +35,8 @@ import {
 import { createSupabaseContentAdminDb } from './admin/supabase-content-admin'
 import { PricingAdminService, type PricingAdminDb } from './admin/pricingAdmin'
 import { createSupabasePricingAdminDb } from './admin/supabase-pricing-admin'
+import { SubscriptionPlansService } from './admin/subscriptionPlans'
+import { createSupabaseAdminPrefsApi } from './adminPrefs'
 import { SpreadsAdminService, inactiveSpreadKeys, type SpreadsAdminDb } from './admin/spreadsAdmin'
 import { createSupabaseSpreadsAdminDb } from './admin/supabase-spreads-admin'
 import {
@@ -176,6 +178,11 @@ export function createAdminApis(
     pricingAdmin: new PricingAdminService(
       createSupabasePricingAdminDb(client) as PricingAdminDb,
     ),
+    subscriptionPlansAdmin: new SubscriptionPlansService(
+      createSupabasePricingAdminDb(client),
+      role,
+    ),
+    adminPrefs: createSupabaseAdminPrefsApi(client),
     spreadsAdmin: new SpreadsAdminService(
       createSupabaseSpreadsAdminDb(client) as SpreadsAdminDb,
     ),
