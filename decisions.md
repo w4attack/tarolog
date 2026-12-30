@@ -107,8 +107,8 @@
 - Date: 2026-12-20 | Decided by: lead (autopilot C) | Approved by: Owner: pending
 - Context: T-915 asks for a lint script (ESLint or documented decision); adding ESLint would be a new dependency not in `plan.md`.
 - Decision: `npm run lint` = `tsc -b` (same strict TypeScript gate as `typecheck`); no linter dependency added. Production build sourcemaps off (`vite.config.ts` `sourcemap: false`). No secrets tracked; `.env*` ignored except `.env.example` (names only).
-- Open: SQL migration to revoke `profiles` DELETE / review staff read policies not edited (requires Owner OK to change Supabase RLS).
-- Status: active
+- SQL policy review closed 2026-12-30 with Owner approval ("4 все сделай закрой старый хвост"): `0002_mvp.sql` revokes `profiles` DELETE from `anon, authenticated`; `0007_blocked_enforcement.sql` gates every staff read/write policy on role (`owner/admin/moderator` for reads, `owner/admin` for writes) and `not is_blocked`. Live hosted review verified: `profiles` table ACL for `authenticated` is SELECT-only (no DELETE/INSERT/UPDATE), column grants only `id`, `display_name`, `language`, `theme`, `admin_prefs`; no anon table grants on private tables; all staff policies match `0007`. Regression test `src/db/profile-delete-guard.test.ts`. No SQL change needed.
+- Status: closed (2026-12-30)
 
 ## D-017 T-920 review follow-up and release notes
 - Date: 2026-12-20 | Decided by: lead (autopilot C) | Approved by: Owner: pending
