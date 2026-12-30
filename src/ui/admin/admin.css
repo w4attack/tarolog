@@ -448,6 +448,11 @@ html[data-theme="light"] .admin-root {
     text-overflow: ellipsis;
   }
 
+  /* Interface 1 keeps navigation inside the floating settings overlay on phones. */
+  .admin-v1 .admin-nav {
+    display: none;
+  }
+
   .adm-settings-backdrop {
     padding: 8px;
   }
