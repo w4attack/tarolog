@@ -68,7 +68,18 @@ export function createAuthService(client: SupabaseClient): AuthService {
     signOut: () => client.auth.signOut(),
     getSession: () => client.auth.getSession(),
   }
-  return new AuthService(authClient)
+  const accountBlocked = async (): Promise<boolean> => {
+    const { data: userData, error: userError } = await client.auth.getUser()
+    if (userError || !userData.user) return false
+    const { data, error } = await client
+      .from('profiles')
+      .select('is_blocked')
+      .eq('id', userData.user.id)
+      .maybeSingle()
+    if (error) return false
+    return (data as { is_blocked?: unknown } | null)?.is_blocked === true
+  }
+  return new AuthService(authClient, accountBlocked)
 }
 
 /** Build the live auth service from Vite env; returns undefined when Supabase is not configured. */

@@ -32,7 +32,7 @@ export function AuthPage({ auth }: { auth?: AuthService }) {
           ? await auth.signInWithUsername(username, password)
           : await auth.signUpWithUsername(username, password)
       if (!result.ok) {
-        setError(result.error ?? t.uxNetworkError)
+        setError(result.blocked ? t.authBlocked : (result.error ?? t.uxNetworkError))
         return
       }
       if (result.needsConfirmation) {

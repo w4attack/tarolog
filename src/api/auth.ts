@@ -4,6 +4,7 @@ export interface AuthResult {
   ok: boolean
   error?: string
   needsConfirmation?: boolean
+  blocked?: boolean
 }
 
 /** Minimal shape of the Supabase auth API we use — easy to mock in tests. */
@@ -107,7 +108,10 @@ export class AuthService {
   private status: AuthStatus = 'unknown'
   private listeners: ((status: AuthStatus) => void)[] = []
 
-  constructor(private client: AuthClient) {}
+  constructor(
+    private client: AuthClient,
+    private accountBlocked?: () => Promise<boolean>,
+  ) {}
 
   getStatus(): AuthStatus {
     return this.status
@@ -197,11 +201,31 @@ export class AuthService {
       return { ok: false, error: error.message }
     }
     if (data.session) {
+      if (await this.isBlockedNow()) return this.rejectBlocked()
       this.setStatus('signedIn')
       return { ok: true }
     }
     this.setStatus('signedOut')
     return { ok: false, error: 'No session returned' }
+  }
+
+  private async isBlockedNow(): Promise<boolean> {
+    if (!this.accountBlocked) return false
+    try {
+      return (await this.accountBlocked()) === true
+    } catch {
+      return false
+    }
+  }
+
+  private async rejectBlocked(): Promise<AuthResult> {
+    try {
+      await this.client.signOut()
+    } catch {
+      // Sign-out is best-effort; the status must still drop to signedOut.
+    }
+    this.setStatus('signedOut')
+    return { ok: false, blocked: true, error: 'account-blocked' }
   }
 
   async signOut(): Promise<AuthResult> {
@@ -230,6 +254,15 @@ export class AuthService {
       return
     }
     if (error) {
+      this.setStatus('signedOut')
+      return
+    }
+    if (data.session && (await this.isBlockedNow())) {
+      try {
+        await this.client.signOut()
+      } catch {
+        // Best-effort cleanup of a blocked session.
+      }
       this.setStatus('signedOut')
       return
     }

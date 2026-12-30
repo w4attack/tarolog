@@ -71,6 +71,7 @@ export interface Strings {
   authSwitchToSignIn: string
   authUnavailable: string
   authConfirmation: string
+  authBlocked: string
   authSignOut: string
   authSigningIn: string
   authSigningUp: string
@@ -423,6 +424,7 @@ const catalogs: Record<Lang, Strings> = {
     authUnavailable:
       'Авторизация недоступна: не настроено подключение к Supabase. Добавьте VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY в .env.',
     authConfirmation: 'Проверьте почту и подтвердите аккаунт, затем войдите.',
+    authBlocked: 'Аккаунт заблокирован администратором.',
     authSignOut: 'Выйти',
     authSigningIn: 'Входим…',
     authSigningUp: 'Создаём аккаунт…',
@@ -778,6 +780,7 @@ const catalogs: Record<Lang, Strings> = {
     authUnavailable:
       'Sign-in is unavailable: Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.',
     authConfirmation: 'Check your email and confirm the account, then sign in.',
+    authBlocked: 'Your account has been blocked by an administrator.',
     authSignOut: 'Sign out',
     authSigningIn: 'Signing in…',
     authSigningUp: 'Creating account…',
