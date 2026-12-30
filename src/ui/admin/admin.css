@@ -240,6 +240,7 @@ html[data-theme="light"] .admin-root {
   flex-direction: column;
   flex: 1;
   min-width: 0;
+  min-height: 0;
   background: var(--adm-panel, #12151a);
 }
 
@@ -414,27 +415,130 @@ html[data-theme="light"] .admin-root {
 }
 
 @media (max-width: 720px) {
+  .admin-root {
+    padding: 12px;
+  }
+
+  .admin-root .admin-hud {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .admin-root .admin-hud h1 {
+    font-size: 1.05rem;
+  }
+
+  .admin-root .admin-hud-actions {
+    gap: 6px;
+  }
+
+  .admin-root .admin-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .admin-root .admin-nav a {
+    padding: 8px 10px;
+    text-align: center;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .adm-settings-backdrop {
     padding: 8px;
   }
+
   .adm-settings {
     flex-direction: column;
-    height: 92vh;
+    height: 92dvh;
+    max-height: 92dvh;
+    border-radius: 14px;
   }
+
   .adm-settings-side {
     width: 100%;
     flex: 0 0 auto;
-    max-height: 42vh;
+    max-height: 34dvh;
+    gap: 8px;
+    padding: 10px 12px;
     border-right: 0;
     border-bottom: 1px solid var(--adm-line, rgba(255, 255, 255, 0.08));
   }
+
+  .adm-settings-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 6px;
+  }
+
+  .adm-nav-group {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 6px;
+    padding-bottom: 6px;
+    margin-bottom: 2px;
+  }
+
+  .adm-nav-group-title {
+    grid-column: 1 / -1;
+    padding: 2px 2px 0;
+    font-size: 0.65rem;
+  }
+
+  .adm-nav-item {
+    gap: 6px;
+    min-width: 0;
+    padding: 7px 8px;
+    font-size: 0.8rem;
+  }
+
+  .adm-nav-item span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .adm-settings-crumbs {
+    padding: 10px 14px;
+    font-size: 0.82rem;
+  }
+
+  .adm-settings-content {
+    padding: 8px 14px 12px;
+  }
+
+  .adm-settings-footer {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
   .adm-row {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
+    padding: 10px 0;
   }
+
   .adm-row-control {
     width: 100%;
     justify-content: flex-start;
+  }
+
+  .adm-row-inline {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .adm-select {
+    max-width: 100%;
+  }
+
+  .adm-plan-row input {
+    width: 100%;
   }
 }
