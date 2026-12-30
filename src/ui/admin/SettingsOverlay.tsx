@@ -38,6 +38,11 @@ import StarsPage from '../../pages/admin/StarsPage'
 import SubscriptionPlansEditor from './SubscriptionPlansEditor'
 import type { UsersAdminApi } from '../../api/admin/usersAdmin'
 import type { TransactionsAdminApi } from '../../api/admin/transactionsAdmin'
+import {
+  LOGIN_REDIRECT_TARGETS,
+  type LoginRedirectApi,
+  type LoginRedirectTarget,
+} from '../../api/admin/loginRedirect'
 
 export type SettingsSectionId =
   | 'general'
@@ -246,6 +251,81 @@ function TransactionsPane({
   )
 }
 
+function redirectLabel(target: LoginRedirectTarget, t: (typeof strings)['ru']): string {
+  switch (target) {
+    case 'profile':
+      return t.adminLoginRedirectProfile
+    case 'history':
+      return t.adminLoginRedirectHistory
+    case 'favorites':
+      return t.adminLoginRedirectFavorites
+    case 'consultant':
+      return t.adminLoginRedirectConsultant
+    default:
+      return t.adminLoginRedirectHome
+  }
+}
+
+function LoginRedirectRow({
+  api,
+  currentRole,
+}: {
+  api?: LoginRedirectApi
+  currentRole: Role | null
+}) {
+  const { lang } = useLang()
+  const t = strings[lang]
+  const [target, setTarget] = useState<LoginRedirectTarget>('home')
+  const [status, setStatus] = useState('')
+  const canSave = currentRole === 'owner' || currentRole === 'admin'
+
+  useEffect(() => {
+    if (!api) return
+    let alive = true
+    api.get().then(
+      (result) => {
+        if (alive) setTarget(result.target)
+      },
+      () => {},
+    )
+    return () => {
+      alive = false
+    }
+  }, [api])
+
+  const change = (value: string) => {
+    const next = (LOGIN_REDIRECT_TARGETS as readonly string[]).includes(value)
+      ? (value as LoginRedirectTarget)
+      : 'home'
+    setTarget(next)
+    setStatus('')
+    if (!api || !canSave) return
+    api.save(next, currentRole).then(
+      (result) => setStatus(result.ok ? t.adminSettingsSaved : t.adminSettingsPlanError),
+      () => setStatus(t.adminSettingsPlanError),
+    )
+  }
+
+  return row(
+    t.adminSettingsLoginRedirect,
+    t.adminSettingsLoginRedirectDesc,
+    <div className="adm-row-inline">
+      <DisplaySelect
+        label={t.adminSettingsLoginRedirect}
+        testId="settings-login-redirect"
+        value={target}
+        onChange={change}
+        options={LOGIN_REDIRECT_TARGETS.map((value) => ({
+          value,
+          label: redirectLabel(value, t),
+        }))}
+      />
+      {status ? <span data-testid="settings-login-redirect-status">{status}</span> : null}
+    </div>,
+    'row-login-redirect',
+  )
+}
+
 export interface SettingsOverlayProps {
   variant?: 'overlay' | 'page'
   role: Role | null
@@ -393,6 +473,7 @@ export default function SettingsOverlay({
           />,
           'row-redirect-mode',
         )}
+        <LoginRedirectRow api={apis?.loginRedirectAdmin} currentRole={role} />
       </>
     )
   }

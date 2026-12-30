@@ -57,6 +57,7 @@ interface AppRoutesProps {
   theme?: ThemeApi
   roles?: RoleApi
   features?: Partial<FeatureToggles>
+  loginRedirect?: string
   overrides?: ContentOverrides | null
   inactiveSpreads?: readonly string[]
   signedIn?: boolean
@@ -78,6 +79,7 @@ export function AppRoutes({
   theme,
   roles,
   features,
+  loginRedirect = '/',
   overrides,
   inactiveSpreads,
   signedIn = false,
@@ -151,7 +153,7 @@ export function AppRoutes({
             path="/favorites"
             element={<FavoritesPage favorites={favorites} signedIn={effectiveSignedIn} />}
           />
-          <Route path="/auth" element={<AuthPage auth={auth} />} />
+          <Route path="/auth" element={<AuthPage auth={auth} redirectTo={loginRedirect} />} />
           <Route
             path="/consultant"
             element={

@@ -11,6 +11,7 @@ import {
   type PublicRuntime,
   type PublicSettings,
 } from './api/runtime'
+import { loginRedirectPath } from './api/admin/loginRedirect'
 
 export interface LiveAppProps {
   /** Runtime built once at startup; null means the app runs without Supabase. */
@@ -117,6 +118,7 @@ export default function LiveApp({ runtime = null }: LiveAppProps = {}) {
       theme={runtime.theme}
       roles={runtime.roles}
       features={settings.features}
+      loginRedirect={loginRedirectPath(settings.loginRedirect)}
       overrides={settings.overrides}
       inactiveSpreads={settings.inactiveSpreads}
       adminApis={adminApis}

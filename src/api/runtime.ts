@@ -45,6 +45,12 @@ import {
   type FeatureToggles,
 } from './admin/togglesAdmin'
 import { createSupabaseTogglesAdminDb } from './admin/supabase-toggles-admin'
+import {
+  LOGIN_REDIRECT_CONFIG_KEY,
+  LoginRedirectService,
+  parseLoginRedirect,
+  type LoginRedirectTarget,
+} from './admin/loginRedirect'
 import { TransactionsAdminService } from './admin/transactionsAdmin'
 import { createSupabaseTransactionsAdminDb } from './admin/supabase-transactions-admin'
 import { RolesAdminService } from './admin/rolesAdmin'
@@ -116,6 +122,7 @@ export interface PublicSettings {
   overrides: ContentOverrides | null
   features: FeatureToggles | undefined
   weeklyConfig: WeeklyConfig
+  loginRedirect: LoginRedirectTarget
 }
 
 export const defaultPublicSettings: PublicSettings = {
@@ -127,6 +134,7 @@ export const defaultPublicSettings: PublicSettings = {
     ...defaultWeeklyConfig,
     boundary: defaultWeekBoundary,
   },
+  loginRedirect: 'home',
 }
 
 /** Create the client-bound public APIs used by the live app. */
@@ -187,6 +195,10 @@ export function createAdminApis(
       createSupabaseSpreadsAdminDb(client) as SpreadsAdminDb,
     ),
     togglesAdmin: new TogglesAdminService(createSupabaseTogglesAdminDb(client)),
+    loginRedirectAdmin: new LoginRedirectService(
+      createSupabasePricingAdminDb(client),
+      role,
+    ),
     transactionsAdmin: new TransactionsAdminService(
       createSupabaseTransactionsAdminDb(client),
       role,
@@ -287,15 +299,17 @@ export async function loadPublicSettings(client: SupabaseClient): Promise<Public
   const contentDb = createSupabaseContentAdminDb(client)
   const togglesService = new TogglesAdminService(createSupabaseTogglesAdminDb(client))
 
-  const [pricingRes, statesRes, contentRes, togglesRes, weeklyConfig] = await Promise.all([
-    pricingDb.selectSpreadPrices().catch(() => ({ rows: [], error: 'network' })),
-    spreadsDb.selectSpreadStates().catch(() => ({ rows: [], error: 'network' })),
-    contentDb.selectContentOverrides().catch(() => ({ overrides: {}, error: 'network' })),
-    togglesService
-      .getToggles()
-      .catch((): GetTogglesResult => ({ error: 'network' })),
-    loadWeeklyConfig(client),
-  ])
+  const [pricingRes, statesRes, contentRes, togglesRes, weeklyConfig, loginRedirectRaw] =
+    await Promise.all([
+      pricingDb.selectSpreadPrices().catch(() => ({ rows: [], error: 'network' })),
+      spreadsDb.selectSpreadStates().catch(() => ({ rows: [], error: 'network' })),
+      contentDb.selectContentOverrides().catch(() => ({ overrides: {}, error: 'network' })),
+      togglesService
+        .getToggles()
+        .catch((): GetTogglesResult => ({ error: 'network' })),
+      loadWeeklyConfig(client),
+      readConfigValue(client, LOGIN_REDIRECT_CONFIG_KEY).catch(() => null),
+    ])
 
   const prices = emptyPrices()
   if (!pricingRes.error) {
@@ -310,6 +324,7 @@ export async function loadPublicSettings(client: SupabaseClient): Promise<Public
     overrides: contentRes.error ? null : contentRes.overrides,
     features: togglesRes.error ? undefined : togglesRes.toggles,
     weeklyConfig,
+    loginRedirect: parseLoginRedirect(loginRedirectRaw),
   }
 }
 

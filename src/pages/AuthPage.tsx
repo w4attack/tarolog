@@ -7,7 +7,13 @@ import { LogoMark } from '../ui/icons'
 
 type AuthMode = 'signIn' | 'signUp'
 
-export function AuthPage({ auth }: { auth?: AuthService }) {
+export function AuthPage({
+  auth,
+  redirectTo = '/',
+}: {
+  auth?: AuthService
+  redirectTo?: string
+}) {
   const { lang } = useLang()
   const t = strings[lang]
   const navigate = useNavigate()
@@ -40,7 +46,7 @@ export function AuthPage({ auth }: { auth?: AuthService }) {
         setPassword('')
         return
       }
-      navigate('/profile')
+      navigate(redirectTo)
     } catch {
       setError(t.uxNetworkError)
     } finally {

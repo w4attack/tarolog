@@ -5,6 +5,7 @@ import { LangProvider } from '../../i18n/lang'
 import SettingsOverlay from './SettingsOverlay'
 import { ADMIN_DENSITY_KEY, ADMIN_INTERFACE_KEY, ADMIN_REDIRECT_KEY } from './adminPrefs'
 import { FAVORITES_ICON_MODE_KEY } from '../displayPrefs'
+import type { AdminApis } from './adminApis'
 
 beforeEach(() => window.localStorage.clear())
 afterEach(() => {
@@ -12,12 +13,13 @@ afterEach(() => {
   window.localStorage.clear()
 })
 
-function renderOverlay(onClose = vi.fn(), onThemeToggle = vi.fn()) {
+function renderOverlay(onClose = vi.fn(), onThemeToggle = vi.fn(), apis?: AdminApis) {
   render(
     <MemoryRouter>
       <LangProvider initialLang="en">
         <SettingsOverlay
           role="owner"
+          apis={apis}
           adminTheme="dark"
           onAdminThemeChange={() => {}}
           onThemeToggle={onThemeToggle}
@@ -74,6 +76,22 @@ describe('admin settings overlay (interface 1 reference)', () => {
     fireEvent.click(screen.getByTestId('settings-restore'))
     expect(window.localStorage.getItem(ADMIN_REDIRECT_KEY)).toBe('0')
     expect((screen.getByTestId('settings-home-label') as HTMLSelectElement).value).toBe('home')
+  })
+
+  it('loads and saves the post-login redirect target from the general pane', async () => {
+    const save = vi.fn().mockResolvedValue({ ok: true, target: 'profile' })
+    const api = {
+      get: vi.fn().mockResolvedValue({ target: 'home' as const }),
+      save,
+    }
+    renderOverlay(vi.fn(), vi.fn(), { loginRedirectAdmin: api })
+    const select = await screen.findByTestId('settings-login-redirect')
+    expect((select as HTMLSelectElement).value).toBe('home')
+    fireEvent.change(select, { target: { value: 'profile' } })
+    await vi.waitFor(() => expect(save).toHaveBeenCalledWith('profile', 'owner'))
+    expect((await screen.findByTestId('settings-login-redirect-status')).textContent).toBe(
+      'Saved',
+    )
   })
 
   it('general pane edits display prefs (favorites icon)', () => {

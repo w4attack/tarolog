@@ -10,6 +10,7 @@ import type { TransactionsAdminApi } from '../../api/admin/transactionsAdmin'
 import type { StarsAdminApi } from '../../api/admin/starsAdmin'
 import type { SubscriptionPlansApi } from '../../api/admin/subscriptionPlans'
 import type { AdminPrefsApi } from '../../api/adminPrefs'
+import type { LoginRedirectApi } from '../../api/admin/loginRedirect'
 
 export interface AdminApis {
   rolesAdmin?: RolesAdminApi
@@ -24,4 +25,5 @@ export interface AdminApis {
   starsAdmin?: StarsAdminApi
   subscriptionPlansAdmin?: SubscriptionPlansApi
   adminPrefs?: AdminPrefsApi
+  loginRedirectAdmin?: LoginRedirectApi
 }

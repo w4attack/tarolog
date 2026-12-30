@@ -398,6 +398,13 @@ export interface Strings {
   adminSettingsPlanDelete: string
   adminSettingsPlanError: string
   adminSettingsSaved: string
+  adminSettingsLoginRedirect: string
+  adminSettingsLoginRedirectDesc: string
+  adminLoginRedirectHome: string
+  adminLoginRedirectProfile: string
+  adminLoginRedirectHistory: string
+  adminLoginRedirectFavorites: string
+  adminLoginRedirectConsultant: string
 }
 
 const catalogs: Record<Lang, Strings> = {
@@ -806,6 +813,13 @@ const catalogs: Record<Lang, Strings> = {
     adminSettingsPlanDelete: 'Удалить',
     adminSettingsPlanError: 'Проверьте название и цену',
     adminSettingsSaved: 'Сохранено',
+    adminSettingsLoginRedirect: 'Куда перенаправлять после входа',
+    adminSettingsLoginRedirectDesc: 'Страница, которая откроется сразу после входа или регистрации. По умолчанию — главная.',
+    adminLoginRedirectHome: 'Главная (расклады)',
+    adminLoginRedirectProfile: 'Профиль',
+    adminLoginRedirectHistory: 'История',
+    adminLoginRedirectFavorites: 'Избранное',
+    adminLoginRedirectConsultant: 'Консультант',
   },
   en: {
     appTitle: 'Tarolog',
@@ -1207,6 +1221,13 @@ const catalogs: Record<Lang, Strings> = {
     adminSettingsPlanDelete: 'Delete',
     adminSettingsPlanError: 'Check the name and price',
     adminSettingsSaved: 'Saved',
+    adminSettingsLoginRedirect: 'Redirect after sign-in',
+    adminSettingsLoginRedirectDesc: 'The page opened right after sign-in or sign-up. Default: Home.',
+    adminLoginRedirectHome: 'Home (spreads)',
+    adminLoginRedirectProfile: 'Profile',
+    adminLoginRedirectHistory: 'History',
+    adminLoginRedirectFavorites: 'Favorites',
+    adminLoginRedirectConsultant: 'Consultant',
   },
 }
 

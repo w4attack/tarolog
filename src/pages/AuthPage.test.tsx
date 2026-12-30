@@ -24,12 +24,13 @@ function makeClient(overrides: Partial<AuthClient> = {}): AuthClient {
   }
 }
 
-function renderAuth(auth?: AuthService) {
+function renderAuth(auth?: AuthService, redirectTo?: string) {
   return render(
     <MemoryRouter initialEntries={['/auth']}>
       <LangProvider initialLang="ru">
         <Routes>
-          <Route path="/auth" element={<AuthPage auth={auth} />} />
+          <Route path="/" element={<p data-testid="home-arrived">Home</p>} />
+          <Route path="/auth" element={<AuthPage auth={auth} redirectTo={redirectTo} />} />
           <Route path="/profile" element={<p data-testid="profile-arrived">Profile</p>} />
         </Routes>
       </LangProvider>
@@ -46,7 +47,7 @@ describe('auth page (T-952, username login T-962)', () => {
     expect((screen.getByTestId('auth-submit') as HTMLButtonElement).disabled).toBe(true)
   })
 
-  it('signs in with username and password and goes to the profile', async () => {
+  it('signs in with username and password and goes to the home page by default', async () => {
     const client = makeClient()
     const auth = new AuthService(client)
     renderAuth(auth)
@@ -65,6 +66,21 @@ describe('auth page (T-952, username login T-962)', () => {
       }),
     )
     expect(auth.getStatus()).toBe('signedIn')
+    expect(await screen.findByTestId('home-arrived')).toBeTruthy()
+    expect(screen.queryByTestId('profile-arrived')).toBeNull()
+  })
+
+  it('follows the configured redirect target after sign-in', async () => {
+    const client = makeClient()
+    const auth = new AuthService(client)
+    renderAuth(auth, '/profile')
+    fireEvent.change(screen.getByTestId('auth-username'), {
+      target: { value: 'tarot_user' },
+    })
+    fireEvent.change(screen.getByTestId('auth-password'), {
+      target: { value: 'secret123' },
+    })
+    fireEvent.click(screen.getByTestId('auth-submit'))
     expect(await screen.findByTestId('profile-arrived')).toBeTruthy()
   })
 
@@ -92,7 +108,7 @@ describe('auth page (T-952, username login T-962)', () => {
       }),
     )
     expect(await screen.findByTestId('auth-confirmation')).toBeTruthy()
-    expect(screen.queryByTestId('profile-arrived')).toBeNull()
+    expect(screen.queryByTestId('home-arrived')).toBeNull()
   })
 
   it('rejects an invalid username before calling the client', async () => {
