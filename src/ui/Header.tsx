@@ -49,9 +49,9 @@ export function Header({
 
   return (
     <header data-testid="site-header" className="site-header">
-      <Link to="/" data-testid="home-link" className="home-link">
+      <Link to="/" data-testid="home-link" className="home-link" aria-label={homeLabel}>
         <LogoMark />
-        <span>{homeLabel}</span>
+        <span className="home-label">{homeLabel}</span>
       </Link>
       <nav className="site-nav" aria-label={t.navAria}>
         <Link
