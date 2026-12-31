@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%231a1a2e'/%3E%3C/svg%3E" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1a1a2e" />
+    <meta name="description" content="Tarolog — канонические таро-расклады, Таро-консультант, бесплатный расклад в неделю" />
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      (function () {
+        var lang = 'ru';
+        try {
+          var storedLang = localStorage.getItem('tarolog.lang');
+          if (storedLang === 'ru' || storedLang === 'en') lang = storedLang;
+        } catch (e) {
+          lang = 'ru';
+        }
+        document.documentElement.lang = lang;
+        var theme = 'light';
+        try {
+          var stored = localStorage.getItem('tarolog.theme');
+          var mode = stored === 'light' || stored === 'dark' ? stored : 'system';
+          if (mode === 'system') {
+            theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          } else {
+            theme = mode;
+          }
+        } catch (e) {
+          theme = 'light';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+    <title>Tarolog</title>
+    <script type="module" crossorigin src="/tarolog/assets/index-BXjnB3_o.js"></script>
+    <link rel="stylesheet" crossorigin href="/tarolog/assets/index-DSQtNXXr.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

@@ -1,0 +1,1 @@
+import{J as e,K as t,Y as n}from"./index-BXjnB3_o.js";var r=n();function i(){let{lang:n}=e(),i=t[n];return r.jsxs(`section`,{"data-testid":`admin-home`,children:[r.jsx(`p`,{children:i.adminHomeHint}),r.jsx(`p`,{children:i.adminSoon})]})}export{i as default};
